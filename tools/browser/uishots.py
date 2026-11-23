@@ -14,7 +14,7 @@ async def main():
             if W==1920: await pg.screenshot(path=f'{OUT}/setup_{W}.png')
             await pg.click('[data-a=launch]');await pg.wait_for_timeout(300)
             if W==1920: await pg.screenshot(path=f'{OUT}/brief_{W}.png')
-            await pg.click('[data-a=command]');await pg.wait_for_timeout(600)
+            await pg.click('#paused [data-a=resume]');await pg.wait_for_timeout(600)
             await pg.evaluate("()=>{for(let i=0;i<300;i++)__gc.step(0.1)}");await pg.keyboard.press('Space');await pg.wait_for_timeout(700)
             await pg.screenshot(path=f'{OUT}/game_{W}.png')
             # click own capital

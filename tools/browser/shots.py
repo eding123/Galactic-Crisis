@@ -19,7 +19,7 @@ async def main():
         await pg.screenshot(path=f's_setup_{W}.png')
         await pg.click('[data-a=launch]');await pg.wait_for_timeout(900)
         await pg.screenshot(path=f's_brief_{W}.png')
-        await pg.click('[data-a=command]');await pg.wait_for_timeout(5000)
+        await pg.click('#paused [data-a=resume]');await pg.wait_for_timeout(5000)
         await pg.screenshot(path=f's_game_{W}.png')
         # click own capital
         pos=await pg.evaluate("""()=>{const G=__gc.G;const f=G.fac[G.human];const s=G.sys[f.cap>=0?f.cap:f.home];const p=__gc.toS(s.x,s.y);return {x:p[0],y:p[1]}}""")

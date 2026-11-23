@@ -80,6 +80,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='doload'){loadSave(el.dataset.k);return}
  if(a==='delsave'){const id=el.dataset.k;openModal('confirm',{title:'Delete this save?',text:'This cannot be undone.',ok:'Delete',warn:true,fn:()=>{try{localStorage.removeItem(SKEY(id))}catch(e){}openModal('saves',screen==='game'?'save':'load')}});return}
  if(a==='pausemenu'){openModal('pause');return}
+ if(a==='resume'){setSpeed(lastSpd||SET.speed||1);AU.play('click');renderUI();return}
  if(a==='endask'){openModal('confirm',{title:'End the game now?',text:'Every faction is scored on the badge it holds right now.',ok:'End and score',warn:true,fn:()=>{if(NET.on){netSend({t:'end'});return}simRun(()=>endGame());rebuildView();running=false;showResults()}});return}
  if(a==='exitask'){if(NET.on){openModal('confirm',{title:'Leave this multiplayer game?',text:'The AI takes command of your faction. You can rejoin from the same browser while the game runs.',ok:'Leave',fn:()=>leaveNet()});return}openModal('confirm',{title:'Exit to the title screen?',text:'Your game is autosaved first, so you can continue it later.',ok:'Exit',fn:()=>{writeSave('auto');startDemo();renderTitle()}});return}
  if(!G||me<0)return;
@@ -136,7 +137,7 @@ document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());
 /* ---------- game start ---------- */
 function begin(k){const seed=(Date.now()%100000)+1;newGame(seed,k,sizeChoice,{fog:SET.fog!==false});refresh();economySec();G.speed=0;useSim(G);sel=null;hover=null;panel={k:'none'};endArm=0;acc=0;lastPhase=1;lastEvN=G.evn||0;seenCards=new Set();histT=0;autoT=0;mode='pol';syncModes();terr.sig='';
- enterGame();renderBrief();homeView(true);AU.play('open')}
+ enterGame();homeView(true);AU.play('start');banner(G.fac[H_()].name,'Paused. Press Resume when you are ready.');renderUI()}
 function enterGame(){const f=G.fac[G.human];document.documentElement.style.setProperty('--me',f.color);$('#meEmb').innerHTML=EMB[f.key].replace(/C/g,f.color);$('#meName').textContent=f.name;$('#meType').textContent=PDEF[G.human].type;running=true;show('game');resize();terrUpdate(true);renderUI();layoutVars()}
 let running=false;
 /* ---------- events to sound ---------- */

@@ -10,7 +10,7 @@ async def main():
         await pg.click('[data-a=mpmenu]');await pg.wait_for_timeout(500);await pg.screenshot(path=f'{OUT}/mphub_1920.png')
         await pg.click('[data-a=totitle]');await pg.click('[data-a=newgame]');await pg.click('[data-a=pick][data-k=sol]');await pg.wait_for_timeout(300);await pg.screenshot(path=f'{OUT}/setup_1920.png')
         await pg.click('[data-a=launch]');await pg.wait_for_timeout(400);await pg.screenshot(path=f'{OUT}/brief_1920.png')
-        await pg.click('[data-a=command]');await pg.wait_for_timeout(500)
+        await pg.click('#paused [data-a=resume]');await pg.wait_for_timeout(500)
         await pg.keyboard.press('Escape');await pg.wait_for_timeout(300);await pg.screenshot(path=f'{OUT}/pause_1920.png')
         await pg.click('#modal [data-a=howto]');await pg.wait_for_timeout(300);await pg.screenshot(path=f'{OUT}/howto_1920.png')
         await pg.keyboard.press('Escape');await pg.wait_for_timeout(200);await pg.keyboard.press('Escape');await pg.wait_for_timeout(200)

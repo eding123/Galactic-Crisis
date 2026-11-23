@@ -163,7 +163,7 @@ function renderTop(){const me=H_(),f=G.fac[me];const net=f.inc-(f._paid||0)-f.up
  document.querySelectorAll('#tnav [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(panel.k===b.dataset.v||(b.dataset.v==='diplo'&&panel.k==='fac'))));
  setH($('#yr'),'Year '+Math.floor(G.t/YEAR));setH($('#phn'),'Phase '+['I','II','III'][G.phase-1]);
  const hostOnly=NET.on&&!NET.host;document.querySelectorAll('.spd button').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.s===G.speed));b.classList.toggle('lockd',hostOnly&&+b.dataset.s>0)});
- const pz=$('#paused');pz.classList.toggle('hidden',!!(NET.on?!gamePaused()||G.over:(G.speed!==0||modalOpen())));setH(pz,NET.on&&NET.paused?'Paused by '+esc(NET.paused)+' · Space to resume':'Paused · press Space to resume')}
+ const pz=$('#paused');pz.classList.toggle('hidden',!!(NET.on?!gamePaused()||G.over:(G.speed!==0||modalOpen())));setH(pz,(NET.on&&NET.paused?'Paused by '+esc(NET.paused):'Paused')+'<button data-a="resume">▶ Resume <kbd>Space</kbd></button>')}
 /* goal: where you stand and the very next thing to reach */
 function nextGoal(){const T=tiers[H_()];const k=T.tier;if(k>=3)return null;const cs=T.tiers[k];const open=cs.filter(c=>!c[1]);return{k:k+1,cs,open}}
 function renderGoal(){const T=tiers[H_()];const n=nextGoal();let h=`<div class="gw-now">${badge(T.tier,22)}<b style="color:${TIERC[T.tier]}">${TIERN[T.tier]}</b>`;let tip='The badge you would score if the game ended now.';

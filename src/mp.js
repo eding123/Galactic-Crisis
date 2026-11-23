@@ -7,26 +7,29 @@ function pollLan(){clearInterval(lanTimer);if(!NET.app)return;const go=async()=>
 function renderMP(){if(screen==='mp')renderMPScreen();else if(screen==='lobby')renderLobby()}
 const facDot=(k,sz)=>{const d=PDEF[PK.indexOf(k)];return d?`<span class="pdot" style="background:${d.color};color:${d.color};${sz?`width:${sz}px;height:${sz}px`:''}"></span>`:'<span class="pdot none"></span>'};
 /* ---------- hub ---------- */
-function renderMPScreen(fresh){if(fresh!==false&&/^https?:$/.test(location.protocol)){detectApp().then(()=>{if(screen==='mp')renderMPScreen(false)})}const app=NET.app,busy=NET.on&&NET.state==='connecting';const nm=myName();const rc=recent();
- const hostWhy=!app?'Hosting needs the Galactic Crisis app. You can still join a game by address.':app.dedicated?'This page comes from a dedicated server: join it with its address.':'';const reopen=app&&!app.dedicated&&app.open;
- $('#mp').innerHTML=`<div class="shead"><div><h2>Multiplayer</h2><div class="sub">Up to four commanders, one galaxy. The AI runs every faction nobody takes.</div></div><button class="btn" data-a="totitle">‹ Back</button></div>
+function renderMPScreen(fresh){if(fresh!==false&&/^https?:$/.test(location.protocol)){detectApp().then(()=>{if(screen==='mp')renderMPScreen(false)})}
+ const app=NET.app,busy=NET.on&&NET.state==='connecting';const nm=myName();const rc=recent();
+ const hostWhy=!app?'Needs the desktop app':app.dedicated?'This is a dedicated server: join it instead':'';const reopen=app&&!app.dedicated&&app.open;
+ const net='The host forwards TCP port 7733 on their router and shares their public IP. Or everyone joins one Tailscale or ZeroTier network. Or someone runs a dedicated server (see the README on GitHub).';
+ $('#mp').innerHTML=`<div class="mpw"><div class="shead"><div><h2>Multiplayer</h2><div class="sub">Up to four players. The AI plays every faction nobody takes.</div></div><button class="btn" data-a="totitle">‹ Back</button></div>
  <div class="mpgrid">
-  <div class="mpcol">
-   <section class="glass"><div class="ph cap">Your commander</div><div class="pbody"><label class="fl" for="mpname">Name other players see</label><input id="mpname" class="inp" maxlength="20" placeholder="Commander" value="${esc(nm)}" autocomplete="off" spellcheck="false"></div></section>
-   <section class="glass mphost"><div class="ph cap">Host a table</div><div class="pbody"><p>Open a game on this computer. Players on your network see it automatically; anyone else joins with your address.</p>
-    <button class="btn pri big" data-a="mphost" ${hostWhy||busy?'disabled':''}>${reopen?'Return to your table':'Host a game'}</button>${reopen?'<div class="sub" style="margin-top:8px">A table is already open on this computer'+(app.started?' and its game is running':'')+'.</div>':''}${hostWhy?`<div class="why">${esc(hostWhy)}</div>`:''}
-    ${app&&app.addr&&app.addr.length?`<div class="addrs"><span>This computer</span>${app.addr.map(a=>`<code>${esc(a)}</code>`).join('')}</div>`:''}</div></section>
-  </div>
-  <section class="glass mpjoin"><div class="ph cap">Join by address</div><div class="pbody"><label class="fl" for="mpaddr">Host address</label><div class="joinrow"><input id="mpaddr" class="inp" placeholder="192.168.1.20:7733" value="${esc(rc[0]||(app&&app.dedicated?location.host:''))}" autocomplete="off" spellcheck="false"><button class="btn pri" data-a="mpjoin" ${busy?'disabled':''}>${busy?'Connecting…':'Join'}</button></div>
-   ${rc.length?`<div class="sect">Recent</div><div class="chips">${rc.map(a=>`<button class="chip" data-a="mprecent" data-x="${esc(a)}">${esc(a)}</button>`).join('')}</div>`:''}
-   <div class="sect">Playing over the internet</div><ul class="tips"><li>The host forwards <b>TCP port 7733</b> on their router and shares their public address, or</li><li>everyone joins the same virtual network (Tailscale or ZeroTier) and uses those addresses, or</li><li>someone runs a <b>dedicated server</b> (see the README on GitHub) and everyone joins it.</li></ul></div></section>
-  <section class="glass mplan"><div class="ph cap">On your network<span class="r">${app?'<span class="scan"></span>':''}</span></div><div class="pbody scroll" id="lanlist">${lanRows()}</div></section>
- </div>`;show('mp');
+  <section class="mpmain">
+   <label class="fl" for="mpname">Your name</label><input id="mpname" class="inp" maxlength="20" placeholder="Commander" value="${esc(nm)}" autocomplete="off" spellcheck="false">
+   <h3>Host</h3>
+   <button class="btn pri big" data-a="mphost" ${hostWhy||busy?'disabled':''}${tipA('Host a game','Opens a table on this computer. Players on your network see it automatically.',hostWhy)}>${reopen?'Return to your table':'Host a game'}</button>
+   ${hostWhy?`<div class="why">${esc(hostWhy)}</div>`:app&&app.addr&&app.addr.length?`<div class="addrs">Your address ${app.addr.slice(0,2).map(a=>`<code>${esc(a)}</code>`).join('')}</div>`:''}
+   <h3>Join</h3>
+   <div class="joinrow"><input id="mpaddr" class="inp" placeholder="Host address, e.g. 192.168.1.20" value="${esc(rc[0]||(app&&app.dedicated?location.host:''))}" autocomplete="off" spellcheck="false"><button class="btn pri" data-a="mpjoin" ${busy?'disabled':''}>${busy?'Connecting…':'Join'}</button></div>
+   ${rc.length>1?`<div class="chips">${rc.slice(1).map(a=>`<button class="chip" data-a="mprecent" data-x="${esc(a)}">${esc(a)}</button>`).join('')}</div>`:''}
+   <span class="help"${tipA('Playing over the internet',net)}>Playing over the internet?</span>
+  </section>
+  <section class="mplan"><h3>On your network ${app?'<span class="scan"></span>':''}</h3><div class="scroll" id="lanlist">${lanRows()}</div></section>
+ </div></div>`;show('mp');
  const ni=$('#mpname');ni.addEventListener('input',()=>LS.set('gc.name',ni.value.trim()));
  const ai=$('#mpaddr');ai.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#mp [data-a=mpjoin]').click()}});pollLan()}
-function lanRows(){if(!NET.app)return`<div class="empty"><b>Scanning needs the app</b><span>Run Galactic Crisis from the app to find games on your network automatically. Joining by address works from anywhere.</span></div>`;
- const L=NET.lan||[];if(!L.length)return`<div class="empty radar"><i></i><b>Scanning your network</b><span>Tables hosted on this network appear here within a few seconds.</span></div>`;
- return L.map(g=>`<div class="lanrow"><div><b>${esc(g.name||'Galactic Crisis')}</b><div class="sub">${esc(g.addr)} · ${g.players} player${g.players===1?'':'s'} · ${g.started?'<span style="color:var(--warn)">in progress</span>':'<span style="color:var(--good)">in the lobby</span>'}${g.ver&&g.ver.slice(0,3)!==VERSION.slice(0,3)?' · <span style="color:var(--bad)">version '+esc(g.ver)+'</span>':''}</div></div><button class="btn sm pri" data-a="mplanjoin" data-x="${esc(g.addr)}">Join</button></div>`).join('')}
+function lanRows(){if(!NET.app)return`<div class="empty"><b>Needs the desktop app</b><span>Join by address instead.</span></div>`;
+ const L=NET.lan||[];if(!L.length)return`<div class="empty radar"><i></i><b>Looking for games…</b></div>`;
+ return L.map(g=>`<div class="lanrow"><div><b>${esc(g.name||'Galactic Crisis')}</b><div class="sub">${g.players} player${g.players===1?'':'s'} · ${g.started?'<span style="color:var(--warn)">playing</span>':'<span style="color:var(--good)">open</span>'}${g.ver&&g.ver.slice(0,3)!==VERSION.slice(0,3)?' · <span style="color:var(--bad)">version '+esc(g.ver)+'</span>':''}</div></div><button class="btn sm pri" data-a="mplanjoin" data-x="${esc(g.addr)}">Join</button></div>`).join('')}
 function needName(){const n=($('#mpname')&&$('#mpname').value.trim())||myName();if(!n){toast('Enter a name first',true);const i=$('#mpname');if(i)i.focus();return false}LS.set('gc.name',n);return true}
 function mpHost(){if(!needName())return;NET.create=true;netConnect(location.host);NET.create=false}
 function mpJoin(addr){if(!needName())return;addr=(addr||'').trim();if(!addr){toast('Enter the host address',true);return}addRecent(addr);netConnect(addr)}

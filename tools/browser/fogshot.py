@@ -12,7 +12,7 @@ async def main():
         await pg.goto(PAGE+'#autotest');await pg.wait_for_timeout(800)
         await pg.click('[data-a=newgame]');await pg.click('[data-a=pick][data-k=dex]');await pg.click('[data-a=size][data-k=large]')
         await pg.screenshot(path=OUT+'/setup.png')
-        await pg.click('[data-a=launch]');await pg.wait_for_timeout(400);await pg.click('[data-a=command]');await pg.wait_for_timeout(300)
+        await pg.click('[data-a=launch]');await pg.wait_for_timeout(400);await pg.click('#paused [data-a=resume]');await pg.wait_for_timeout(300)
         await pg.evaluate("()=>{for(let i=0;i<1200;i++)__gc.step(0.1)}");await pg.wait_for_timeout(1500)
         await pg.keyboard.press('Space');await pg.wait_for_timeout(300)
         await pg.screenshot(path=OUT+'/fog_game.png')

@@ -11,7 +11,7 @@ async def main():
             pg=await b.new_page(viewport={'width':1600,'height':900})
             errs=[];pg.on('pageerror',lambda e: errs.append(str(e)));pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
             await pg.goto(PAGE+'#autotest');await pg.wait_for_timeout(800)
-            await pg.click('[data-a=newgame]');await pg.click(f'[data-a=pick][data-k={fac}]');await pg.click(f'[data-a=size][data-k={size}]');await pg.click('[data-a=launch]');await pg.wait_for_timeout(400);await pg.click('[data-a=command]');await pg.wait_for_timeout(300)
+            await pg.click('[data-a=newgame]');await pg.click(f'[data-a=pick][data-k={fac}]');await pg.click(f'[data-a=size][data-k={size}]');await pg.click('[data-a=launch]');await pg.wait_for_timeout(400);await pg.click('#paused [data-a=resume]');await pg.wait_for_timeout(300)
             moves=0
             for k in range(36):
                 await pg.evaluate("()=>{for(let i=0;i<250;i++){if(__gc.G.over)break;__gc.step(0.1)}}")
