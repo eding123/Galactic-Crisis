@@ -91,7 +91,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='nextarmy'){cycleArmy();return}
  if(a==='claim'){cmd({a:'claim',sid:+el.dataset.id},r=>{if(r.ok){AU.play('confirm');toast(r.msg||'Army sent');if(r.id)sel={k:'fleet',id:r.id,to:null}}else toast(r.why,true);renderUI()});return}
  if(a==='fclaim'){const fl=selFleet();cmd({a:'claim',sid:+el.dataset.id},r=>{if(r.ok){AU.play('confirm');toast(r.msg||'Army sent')}else toast(r.why,true);renderUI()});sel=null;renderUI();return}
- if(a==='fac'){panel={k:'fac',id:+el.dataset.id};renderUI();$('#winB').scrollTop=0;return}
+ if(a==='fac'){const same=panel.k==='fac'&&panel.id===+el.dataset.id;panel={k:'fac',id:+el.dataset.id};HL=el.dataset.hl?{n:el.dataset.hl,t0:performance.now()}:null;if(!same||!HL)$('#winB').scrollTop=0;renderUI();return}
  if(a==='noop')return;
  if(a==='fcancel'){sel=null;renderUI();return}
  if(a==='fretarget'){if(sel)sel.to=null;renderUI();return}
