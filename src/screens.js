@@ -17,17 +17,25 @@ function renderTitle(){const last=latestSave();
 /* ---------- setup ---------- */
 function sizeInfo(k){const c=cfgFor(k);let n=0;for(const r in REG0)n+=Math.round(REG0[r].n*c.K);let nc=15;if(c.K!==1){const keep=[REG,CDEF,CSIZE,PLAN,CFG];buildCfg(k);nc=CDEF.length;[REG,CDEF,CSIZE,PLAN,CFG]=keep}return{n,nc,c}}
 function tierText(k,c,n){const q=x=>Math.round(x*c.Q),gold=Math.ceil(0.9*n);return{sol:['Hold the Throneworld or Sol when the game ends','Imperial Domain '+Math.round(36*c.K)+'+ and hold the Throneworld','Imperial Domain '+gold+'+ and hold the Throneworld'],kor:['Size '+q(12)+'+ and economy rank 3 or better','Size '+q(24)+'+ and economy rank 2 or better','Size '+q(36)+'+ and economy rank 1'],dex:['Survive the Rising: capital and '+q(10)+' systems at 5:00','Hold the Throneworld with 75% Recognition','Dexar Control of '+gold+'+ systems'],rav:['Military rank 2+ and every clan unified','Military rank 1, clans unified, economy rank 2+','Horde Control of '+gold+'+ systems']}[k]}
-function renderSetup(){const I=sizeInfo(sizeChoice);const pd=PDEF[PK.indexOf(choice)],D=DESC[choice];
- const bar=(n)=>`<span class="sb">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
- const cards=PDEF.map(d=>{const X=DESC[d.key];return`<button class="fcard" data-a="pick" data-k="${d.key}" style="--c:${d.color}" aria-pressed="${choice===d.key}">${emb(d.key,d.color,58)}<h3>${d.name}</h3><div class="ty">${d.type} · difficulty <span style="color:var(--gold);letter-spacing:2px">${'★'.repeat(X.stars)}<span style="opacity:.25">${'★'.repeat(5-X.stars)}</span></span></div><p>${esc(X.lead)}</p><div class="stats"><div class="stat">Economy${bar(X.stats.eco)}</div><div class="stat">Military${bar(X.stats.mil)}</div><div class="stat">Tech${bar(X.stats.tech)}</div><div class="stat">Territory${bar(X.stats.land)}</div></div></button>`}).join('');
- const tt=tierText(choice,I.c,I.n);
- const sizes=['classic','large','vast'].map(k=>{const x=k===sizeChoice?I:sizeInfo(k);return`<button data-a="size" data-k="${k}" aria-pressed="${k===sizeChoice}"><b>${SIZES[k].label}</b><span>${x.n} systems</span><span>${k==='classic'?15:'~'+x.nc} NPC factions</span></button>`}).join('');
- $('#setup').innerHTML=`<div class="shead"><div><h2>New campaign</h2><div class="sub">Choose your faction and the size of the galaxy. AI commands the other three powers and every NPC faction.</div></div><button class="btn" data-a="totitle">‹ Back</button></div>
- <div class="fgrid">${cards}</div>
- <div class="sgrid"><div class="glass"><div class="ph cap" style="color:${pd.color}">${pd.name} · ambitions and first orders</div><div class="pbody" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px">
-  <div>${tt.map((t,k)=>`<div class="tierrow">${badge(k+1,26)}<div><b style="color:${TIERC[k+1]}">${TIERN[k+1]}${k===2?' · wins outright':''}</b>${esc(t)}</div></div>`).join('')}</div>
-  <ol class="steps">${D.how.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div>
-  <div class="glass"><div class="ph cap">Galaxy</div><div class="pbody"><div class="sizes">${sizes}</div><div class="optrow"><span>Fog of war</span><div class="seg"><button data-a="fogopt" data-v="1" aria-pressed="${SET.fog!==false}">On</button><button data-a="fogopt" data-v="0" aria-pressed="${SET.fog===false}">Off</button></div></div><div class="sub" style="margin-top:10px">${SET.fog!==false?'You only see what your worlds and armies can sense; the rest shows as last seen. ':''}No time limit. A faction that reaches Gold wins outright; otherwise end the game whenever you choose and keep your badge.</div><button class="btn pri launch" data-a="launch">Launch as ${esc(pd.name)}</button></div></div></div>`;show('setup')}
+function renderSetup(){const I=sizeInfo(sizeChoice);const pd=PDEF[PK.indexOf(choice)],D=DESC[choice];const tt=tierText(choice,I.c,I.n);
+ const ST=[['eco','Economy'],['mil','Military'],['tech','Tech'],['land','Territory']];const strong=ST.filter(([k])=>D.stats[k]>=3).map(x=>x[1]),weak=ST.filter(([k])=>D.stats[k]<=1).map(x=>x[1]);
+ const stars=n=>`<span class="stars" ${tipA('Difficulty',['','Easiest','Easy','Medium','Hard','Hardest'][n])}>${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`;
+ const list=PDEF.map(d=>`<button class="pk" data-a="pick" data-k="${d.key}" style="--c:${d.color}" aria-pressed="${choice===d.key}">${emb(d.key,d.color,40)}<span><b>${d.name}</b>${stars(DESC[d.key].stars)}</span></button>`).join('');
+ const seg=(a,opts,cur)=>`<div class="seg">${opts.map(([v,t,tip])=>`<button data-a="${a}" ${a==='size'?'data-k':'data-v'}="${v}" aria-pressed="${String(cur)===String(v)}"${tipA(t,tip)}>${t}</button>`).join('')}</div>`;
+ const sz=['classic','large','vast'].map(k=>{const x=k===sizeChoice?I:sizeInfo(k);return[k,SIZES[k].label,x.n+' systems, '+(k==='classic'?15:'about '+x.nc)+' minor factions']});
+ $('#setup').innerHTML=`<div class="pick" style="--c:${pd.color}">
+ <aside class="pklist"><h1>Choose a power</h1>${list}</aside>
+ <main class="pkshow"><div>
+  <div class="pkname"><h2>${pd.name}</h2><span>${esc(pd.type)}</span></div>
+  <p class="pklead">${esc(D.lead)}</p>
+  <ul class="pkhow">${D.how.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="pkfacts"><span><i>Strong</i>${strong.join(', ')||'Nothing'}</span>${weak.length?`<span><i>Weak</i>${weak.join(', ')}</span>`:''}</div>
+  <div class="pkwin">${[0,1,2].map(k=>`<span${tipA(TIERN[k+1]+(k===2?', wins the game':''),tt[k])}>${badge(k+1,k===2?26:20)}${k===2?`<b>Gold wins:</b> ${esc(tt[2])}`:''}</span>`).join('')}</div>
+ </div><div class="pkart">${emb(choice,pd.color,300)}</div></main>
+ <footer class="pkbar"><button class="btn" data-a="totitle">‹ Back</button>
+  <label>Galaxy</label>${seg('size',sz,sizeChoice)}
+  <label>Fog of war</label>${seg('fogopt',[['1','On','You see only what your worlds and armies can sense'],['0','Off','You see the whole galaxy']],SET.fog===false?'0':'1')}
+  <button class="btn pri pkgo" data-a="launch">Play as ${esc(pd.name)}</button></footer></div>`;show('setup')}
 /* ---------- briefing ---------- */
 function renderBrief(){const me=H_(),f=G.fac[me],D=DESC[f.key];const I=sizeInfo(G.size||'classic');const tt=tierText(f.key,I.c,G.sys.length);
  $('#brief').innerHTML=`<div class="bbox glass"><div class="ph cap">Command briefing · ${SIZES[G.size].label} galaxy · ${G.sys.length} systems</div>

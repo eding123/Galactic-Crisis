@@ -39,7 +39,7 @@ function renderLobby(){const R=NET.room;if(!R){return}const me=R.players.find(p=
    btn=mine&&!started?`<button class="btn sm" data-a="mpseat" data-k="">Leave seat</button>`:host&&!mine?`<button class="btn sm ghost" data-a="mpkick" data-x="${o.pid}" title="Remove ${esc(o.name)} from the table">Remove</button>`:''}
   else{who=`<div class="occ ai"><span class="pname">AI</span><span class="sub">${started?'The AI commands this faction':'Open seat'}</span></div>`;
    const can=!me||!me.seat;btn=`<button class="btn sm ${can?'pri':''}" data-a="mpseat" data-k="${d.key}" ${can?'':'disabled title="You already have a faction"'}>${started?'Take command':me&&me.seat?'Switch here':'Take seat'}</button>`;if(me&&me.seat&&!started)btn=`<button class="btn sm" data-a="mpseat" data-k="${d.key}">Switch here</button>`}
-  return`<div class="seat ${mine?'mine':''} ${o?'taken':''}" style="--c:${d.color}">${emb(d.key,d.color,54)}<div class="sinfo"><h3>${d.name}</h3><div class="ty">${d.type} · difficulty <span style="color:var(--gold);letter-spacing:2px">${'★'.repeat(X.stars)}<span style="opacity:.25">${'★'.repeat(5-X.stars)}</span></span></div><p>${esc(X.lead)}</p><div class="sgoal">${badge(3,18)}<span><b>Gold</b>${esc(gold[d.key])}</span></div><div class="stats">${[['Economy',X.stats.eco],['Military',X.stats.mil],['Tech',X.stats.tech],['Territory',X.stats.land]].map(([l,n])=>`<div class="stat">${l}<span class="sb">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span></div>`).join('')}</div></div><div class="seatfoot">${who}<div class="sbtn">${btn}</div></div></div>`}).join('');
+  return`<div class="seat ${mine?'mine':''} ${o?'taken':''}" style="--c:${d.color}">${emb(d.key,d.color,54)}<div class="sinfo"><h3>${d.name}</h3><span class="stars">${'★'.repeat(X.stars)}<i>${'★'.repeat(5-X.stars)}</i></span></div><div class="seatfoot">${who}<div class="sbtn">${btn}</div></div></div>`}).join('');
  const seg=(k,opts,cur,dis)=>`<div class="seg">${opts.map(([v,t])=>`<button data-a="mpopt" data-k="${k}" data-v="${v}" aria-pressed="${String(cur)===String(v)}" ${dis?'disabled':''}>${t}</button>`).join('')}</div>`;
  const lock=!host||started;const lockWhy=started?'Set when the game started':'The host chooses';
  const others=R.players.filter(p=>!p.seat);
@@ -50,16 +50,17 @@ function renderLobby(){const R=NET.room;if(!R){return}const me=R.players.find(p=
  const saves=(R.saves||[]).filter(s=>s.file!=='last-finished.json');
  $('#lobby').innerHTML=`<div class="shead"><div><h2>${esc(R.name||'Lobby')}</h2><div class="sub">${started?`Game in progress · year ${R.year}${R.paused?' · paused':''}`:'Lobby'} · ${R.players.length} of 8 at the table${R.dedicated?' · dedicated server':''}</div></div><button class="btn" data-a="mpleave">Leave table</button></div>
  <div class="lobgrid">
-  <div class="lcol"><section class="glass grow"><div class="ph cap">Factions<span class="r sub">Nobody in a seat means the AI plays it</span></div><div class="pbody seats">${seats}</div></section>
+  <div class="lcol"><section class="glass"><div class="ph cap">Factions<span class="r sub">Empty seats are played by the AI</span></div><div class="pbody seats">${seats}</div></section>
    ${others.length?`<section class="glass"><div class="ph cap">Still choosing</div><div class="pbody wait">${others.map(p=>`<span>${facDot(null)}${esc(p.name)}${p.pid===R.host?' <span class="tag">Host</span>':''}${!p.conn?' <span class="tag warnt">Reconnecting</span>':''}</span>`).join('')}</div></section>`:''}
-   <div class="lact">${action}</div></div>
-  <div class="rcol">
    <section class="glass"><div class="ph cap">Game settings${lock?`<span class="r sub">${lockWhy}</span>`:''}</div><div class="pbody">
     <div class="optrow"><span>Galaxy</span>${seg('size',[['classic','Classic'],['large','Large'],['vast','Vast']],R.size,lock||!!R.load)}</div>
     <div class="optrow"><span>Fog of war</span>${seg('fog',[['true','On'],['false','Off']],R.fog,lock||!!R.load)}</div>
     ${!started&&host?`<div class="optrow"><span>Saved game</span><select id="mpload" class="inp sm"><option value="">New galaxy</option>${saves.map(s=>`<option value="${esc(s.file)}" ${R.load&&R.load.name===s.file?'selected':''}>${esc(s.file.replace('.json',''))} · year ${s.year||0}${s.players?' · '+esc(s.players):''}</option>`).join('')}</select></div>`:R.load?`<div class="optrow"><span>Saved game</span><b>${esc(R.load.name.replace('.json',''))} · year ${R.load.year}</b></div>`:''}
     ${R.addr&&R.addr.length?`<div class="addrs"><span>Players join at</span>${R.addr.map(a=>`<code>${esc(a)}</code>`).join('')}</div>`:''}
    </div></section>
+   <div class="lact">${action}</div></div>
+  <div class="rcol">
+
    <section class="glass chatbox"><div class="ph cap">Table chat</div><div class="pbody scroll" id="lchat">${chatHTML(40)}</div><div class="chatin"><input id="lchatin" class="inp" maxlength="240" placeholder="Message the table" autocomplete="off"><button class="btn sm" data-a="mpchat">Send</button></div></section>
   </div></div>`;
  if(screen!=='lobby')show('lobby');
