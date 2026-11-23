@@ -21,13 +21,18 @@ document.addEventListener('mouseleave',()=>{mouse.in=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();if(screen!=='game')return;camGo=null;const[wx,wy]=toW(e.clientX,e.clientY);const dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);cam.z=clamp(cam.z*Math.exp(-clamp(dy,-300,300)*(e.ctrlKey?0.012:0.0032)),ZMIN,ZMAX);const[nx,ny]=toW(e.clientX,e.clientY);cam.x+=wx-nx;cam.y+=wy-ny},{passive:false});
 miniC.addEventListener('pointerdown',e=>{const w=miniToWorld(e);if(w){focusOn(w[0],w[1]);AU.play('click')}const mv=ev=>{const p=miniToWorld(ev);if(p){camGo=null;const v=viewBox();cam.x=p[0]-((v.l+v.r)/2-W/2)/cam.z;cam.y=p[1]-((v.t+v.b)/2-H/2)/cam.z}};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
-function click(x,y){const me=H_();const fl=selFleet();const h=hitTest(x,y,!!fl);
- if(fl){if(h&&h.k==='fleet'){const f2=G.fleets.find(f=>f.id===h.id);if(f2&&f2.own===me){sel={k:'fleet',id:f2.id,to:null};AU.play('select');renderUI();return}if(f2)setTarget(f2.mv?f2.mv.to:f2.at)}
-  else if(h&&h.k==='sys'){if(sel.to===h.id){confirmMove();return}if(h.id===fl.at&&!fl.mv)sel.to=null;else setTarget(h.id)}else{sel=null;AU.play('close')}renderUI();return}
- if(!h){if(sel){sel=null}renderUI();return}
+function click(x,y){const h=hitTest(x,y,false);
+ if(!h){if(sel){sel=null;AU.play('close')}renderUI();return}
  if(h.k==='fleet'){const f2=G.fleets.find(f=>f.id===h.id);if(f2){sel={k:'fleet',id:f2.id,to:null};AU.play('select');renderUI();return}}
  sel={k:'sys',id:h.id};AU.play('click');renderUI()}
-function rclick(x,y){if(selFleet()&&sel.to!=null)sel.to=null;else sel=null;AU.play('close');renderUI()}
+// right-click: with your army selected, send it there (and claim it if unowned); otherwise deselect
+function rclick(x,y){const me=H_();const fl=selFleet();if(!fl){if(sel){sel=null;AU.play('close')}renderUI();return}
+ const h=hitTest(x,y,true);let to=null;if(h&&h.k==='sys')to=h.id;else if(h&&h.k==='fleet'){const f2=G.fleets.find(f=>f.id===h.id);if(f2&&f2.own!==me)to=f2.mv?f2.mv.to:f2.at}
+ if(to==null){sel=null;AU.play('close');renderUI();return}sendArmy(fl,to)}
+function sendArmy(fl,to){const s=G.sys[to];const e=eta(fl,to);
+ if(to===fl.at&&!fl.mv){if(s.owner<0&&!s.outpost)cmd({a:'claim',sid:to,fid:fl.id},r=>{toast(r.ok?r.msg:r.why,!r.ok);if(r.ok)AU.play('confirm');renderUI()});return}
+ if(s.owner<0&&!s.outpost){cmd({a:'claim',sid:to,fid:fl.id},r=>{if(r.ok){AU.play('confirm');toast('Moving to claim '+s.name+(e?' · arrives in '+Math.ceil(e.t)+' s':''))}else toast(r.why,true);renderUI()});return}
+ cmd({a:'move',id:fl.id,to},r=>{if(r.ok){toast('Army moving to '+s.name+(e?' · arrives in '+Math.ceil(e.t)+' s':''));AU.play('confirm')}else toast(r.why||'No route to that system',true);renderUI()})}
 function layoutVars(){const n=$('#next'),d=$('#dock');const st=document.documentElement.style;st.setProperty('--nexth',(n.offsetHeight+10)+'px');st.setProperty('--dockh',(d.offsetHeight+10)+'px')}
 function cycleArmy(){const mine=G.fleets.filter(f=>f.own===H_());if(!mine.length){toast('You have no armies',true);return}const i=sel&&sel.k==='fleet'?mine.findIndex(f=>f.id===sel.id):-1;const fl=mine[(i+1)%mine.length];sel={k:'fleet',id:fl.id,to:null};AU.play('select');renderUI();const fp=fleetPos(fl);const s=fp||G.sys[fl.at];focusOn(s.x,s.y,Math.max(cam.z,0.8))}
 function setTarget(id){sel.to=id;AU.play('target')}

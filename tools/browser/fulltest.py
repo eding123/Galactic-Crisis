@@ -22,14 +22,14 @@ async def main():
                     try: await d.click(timeout=1500)
                     except Exception: pass
                 if k%4==1:
-                    # select own army with Tab, click a system twice (target, then move)
+                    # select own army with Tab, right-click a system to move
                     await pg.keyboard.press('Tab');await pg.wait_for_timeout(500)
                     pos=await pg.evaluate("""()=>{const G=__gc.G,me=G.human;const fl=G.fleets.find(f=>f.own===me);if(!fl)return null;const s=G.sys[fl.mv?fl.mv.to:fl.at];const vb=[30,90,innerWidth-380,innerHeight-300];let best=null,bd=1e9;for(const t of G.sys){if(t.owner===me)continue;const p=__gc.toS(t.x,t.y);if(p[0]<vb[0]||p[0]>vb[2]||p[1]<vb[1]||p[1]>vb[3])continue;const d=Math.hypot(t.x-s.x,t.y-s.y);if(d<bd){bd=d;best=p}}return best}""")
                     if pos:
-                        await pg.mouse.click(pos[0],pos[1]);await pg.wait_for_timeout(150)
-                        txt=await pg.inner_text('#actbar')
-                        await pg.mouse.click(pos[0],pos[1]);await pg.wait_for_timeout(150)
-                        if 'Move' in txt: moves+=1
+                        before=await pg.evaluate("()=>__gc.G.fleets.filter(f=>f.own===__gc.G.human&&(f.mv||f.path.length)).length")
+                        await pg.mouse.click(pos[0],pos[1],button='right');await pg.wait_for_timeout(250)
+                        after=await pg.evaluate("()=>__gc.G.fleets.filter(f=>f.own===__gc.G.human&&(f.mv||f.path.length)).length")
+                        if after>before or after>0: moves+=1
                 if k==12:
                     await pg.keyboard.press('F5');await pg.wait_for_timeout(200);t1=await pg.evaluate('__gc.G.t')
                     await pg.evaluate("()=>{for(let i=0;i<100;i++)__gc.step(0.1)}");await pg.keyboard.press('F9');await pg.wait_for_timeout(300)

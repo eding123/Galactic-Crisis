@@ -36,11 +36,11 @@ async def main():
         # let it run
         await A.wait_for_timeout(6000)
         tA=await A.evaluate('__gc.G.t');print('t after 6s',round(tA,1))
-        # B: move army via UI flow (select army with Tab, click a neighbour twice)
+        # B: move army via UI flow (select army with Tab, right-click a neighbour)
         await B.keyboard.press('Tab');await B.wait_for_timeout(600)
         pos=await B.evaluate("""()=>{const G=__gc.G,me=G.human;const fl=G.fleets.find(f=>f.own===me&&!f.mv);if(!fl)return null;const s=G.sys[fl.at];const t=G.sys[s.adj[0]];return __gc.toS(t.x,t.y)}""")
         if pos:
-            await B.mouse.click(pos[0],pos[1]);await B.wait_for_timeout(200);await B.mouse.click(pos[0],pos[1]);await B.wait_for_timeout(900)
+            await B.mouse.click(pos[0],pos[1],button='right');await B.wait_for_timeout(900)
         print('B fleet moving',await B.evaluate("()=>__gc.G.fleets.filter(f=>f.own===__gc.G.human).map(f=>!!f.mv||f.path.length>0)"))
         # B: upgrade via Do next
         d=await B.query_selector('#next .act:not([disabled])')

@@ -69,10 +69,10 @@ function advisor(){const me=H_(),f=G.fac[me];const out=[];const cl=G.fac.filter(
  if(me!==RAV&&yard&&f.cr>=300&&!f.unpaid&&!dv)item(65,'Build ships at '+yard.name,'Credits are piling up','Show',`data-a="goto" data-id="${yard.id}"`);
  out.sort((a,b)=>b[0]-a[0]);return out.slice(0,3).map(x=>x[1]).join('')||'<div class="sub">Nothing urgent. Save up for the next upgrade, or pick a target for your army.</div>'}
 function fleetPanel(fl){const me=H_(),mine=fl.own===me;const f=G.fac[fl.own];let h=`<div class="head"><span class="dot" style="background:${f.color};color:${f.color}"></span><div><h2>${esc(mine?'Your army':f.name+' army')}</h2><div class="sub">${fl.mv?'Moving to '+esc(G.sys[fl.mv.to].name)+(fl.path.length?', then '+fl.path.length+' more':''):'At '+esc(G.sys[fl.at].name)}${!fl.mv&&G.battle[fl.at]?' · in battle':''}${fl.dis?' · retreating':''}</div></div></div>`;
- if(mine)h+=`<div class="hint">To move: click a target system (or right-click it), then press <b>Confirm</b> or <kbd>Enter</kbd>.</div>`;
+ if(mine)h+=`<div class="hint"><b>Right-click</b> a system to move there.</div>`;
  h+=`<div class="comp"><div><b>${fl.n.F>0.01?1:0}</b><span>Flagship</span></div><div><b>${Math.ceil(fl.n.N-0.05)}</b><span>Line</span></div><div><b>${Math.ceil(fl.n.L-0.05)}</b><span>Light</span></div><div><b>${Math.ceil(fl.n.S-0.05)}</b><span>Siege</span></div></div><div class="kv"><div><span>Strength</span><b>${Math.round(strF(fl))}</b></div><div><span>Siege rate</span><b>${siegeOf(fl).toFixed(1)}/s</b></div><div><span>Per jump</span><b>${jumpTime(fl).toFixed(1)} s</b></div></div>`;
  if(!mine)return h;
- const A=Acts();const s=G.sys[fl.at];
+ const A=Acts();const s=G.sys[fl.mv?fl.mv.to:fl.at];
  A.add('Found an outpost here','Claims an unclaimed system',fl.mv?{ok:false,why:'Army is moving'}:act(me,'outpost',s.id,true),'act" data-n="outpost" data-x="'+s.id);
  if(me===RAV){A.add('Plunder this system','Takes 5 s; costs the system 1 level',act(me,'plunder',fl.id,true),'act" data-n="plunder" data-x="'+fl.id);if(fl.n.F>0.01){const c=G.fac.find(c=>c.arch==='nomad'&&c.alive&&!c.sworn&&c.cap===fl.at);A.add('Begin a clan oath here','The Ordu must hold at a clan capital for 1 year',c?act(me,'oath',c.id,true):{ok:false,why:'Not at an unsworn clan capital'},'act" data-n="oath" data-x="'+(c?c.id:-1));if(G.fac[RAV].oath)A.raw(`<div class="hint">Oath ceremony: ${Math.max(0,Math.ceil(G.fac[RAV].oath.end-G.t))} s left. Do not move the Ordu.</div>`)}}
  const tt=tot(fl);A.add('Split off half','Make a second army here',tt<2?{ok:false,why:'Too few ships'}:fl.mv?{ok:false,why:'Army is moving'}:{ok:true},'split" data-id="'+fl.id);
@@ -141,7 +141,7 @@ function renderCards(){const h=G.cards.map(c=>{const left=Math.max(0,c.end-G.t),
 function showTip(x,y){const tip=$('#tip');if(!hover||!G||G.human<0){tip.classList.add('hidden');return}let h='';const me=H_();
  if(hover.k==='sys'){const s=G.sys[hover.id];const o=s.owner;const O=o>=0?G.fac[o]:null;h=`<b class="t">${esc(s.name)}</b><div class="sub" style="color:${fcol(o)}">${esc(fname(o))}${O&&!isP(o)?' · '+ARCH[O.arch].label:''}</div>${s.fog?`<div class="fogt">Out of sensor range · ${lastSeen(s,1)}</div>`:''}<div class="l"><span>Colony level</span><span class="num">${s.dev} / 5</span></div><div class="l"><span>Output</span><span class="num">${Math.round(DEV_OUT[s.dev]*(s.hub?1.25:1))} /yr</span></div>${s.sb?`<div class="l"><span>Starbase</span><span class="num">${['','I','II'][s.sb]}</span></div>`:''}`;
   if(o>=0&&o!==me&&atWar(o,me))h+=`<div style="color:var(--bad);margin-top:4px">At war with you</div>`;
-  const fl=selFleet();if(fl&&hover.id!==fl.at){const e=eta(fl,hover.id);h+=`<div class="k">${e?e.j+' jump'+(e.j===1?'':'s')+' · '+Math.ceil(e.t)+' s · ':''}${sel.to===hover.id?'Click again to move here':'Click to set as target'}</div>`}else h+=`<div class="k">Click to select</div>`}
+  const fl=selFleet();if(fl&&fl.own===me&&(hover.id!==fl.at||fl.mv||(o<0&&!s.outpost))){const e=eta(fl,hover.id);const war=(o>=0&&o!==me&&atWar(o,me))||(G._at[s.id]||[]).some(x=>x.own!==me&&atWar(x.own,me));const fc=war&&!s.fog?forecast(fl,hover.id):null;if(fc)h+=`<div style="color:${fc.c};font-weight:700;margin-top:4px">${fc.t}</div>`;h+=`<div class="k">${e?e.j+' jump'+(e.j===1?'':'s')+' · '+Math.ceil(e.t)+' s · ':''}${hover.id===fl.at&&!fl.mv?'':e||hover.id===fl.at?'':'No route · '}Right-click to ${o<0&&!s.outpost?'move and claim':'move here'}</div>`}else h+=`<div class="k">Click to select</div>`}
  else{const fl=G.fleets.find(f=>f.id===hover.id);if(!fl){tip.classList.add('hidden');return}h=`<b class="t" style="color:${fcol(fl.own)}">${esc(fl.own===me?'Your army':fname(fl.own)+' army')}</b><div>${esc(comp(fl))}</div><div class="l"><span>Strength</span><span class="num">${Math.round(strF(fl))}</span></div>${fl.mv?`<div class="l"><span>Heading to</span><span>${esc(G.sys[fl.mv.to].name)}</span></div>`:''}${fl.own===me?'<div class="k">Click to select</div>':''}`}
  setH(tip,h);tip.classList.remove('hidden');const z=SET.uiScale;const tw=tip.offsetWidth*z,th=tip.offsetHeight*z;const px=Math.min(W-tw-10,x+18),py=Math.min(H-th-10,y+18);tip.style.left=px/z+'px';tip.style.top=py/z+'px'}
 /* ================= LAYOUT: full-screen map, thin top bar, selection dock, Do next ================= */
@@ -217,16 +217,16 @@ function dockSys(s){const me=H_(),f=G.fac[me],o=s.owner,O=o>=0?G.fac[o]:null;con
   if(me===DEX)acts+=ab('Incite','An uprising of strength 60+ flips an ungarrisoned system to you',o<0?{ok:false,why:'Unclaimed'}:act(me,'incite',s.id,true),`data-a="act" data-n="incite" data-x="${s.id}"`)}
  return[info,acts]}
 function fleetStats(fl){return`<div class="sts">${stat('Strength',Math.round(strF(fl)),'Overall fighting power')}${fl.n.F>0.01?stat('Flagship','1','Your faction’s flagship'):''}${stat('Line',Math.ceil(fl.n.N-0.05),'Main battle ships. Beat Light.')}${stat('Light',Math.ceil(fl.n.L-0.05),'Fast raiders. Beat Siege.')}${stat('Siege',Math.ceil(fl.n.S-0.05),'Take systems once defenders are gone')}</div>`}
-function dockFleet(fl){const me=H_();const f=G.fac[me];const where=fl.mv?'→ '+G.sys[fl.mv.to].name:'at '+G.sys[fl.at].name;
+function dockFleet(fl){const me=H_();const f=G.fac[me];const dest=fl.path.length?fl.path[fl.path.length-1]:fl.mv?fl.mv.to:null;const where=dest!=null?'→ '+G.sys[dest].name:'at '+G.sys[fl.at].name;
  let info=`<div class="ih"><span class="dot" style="background:${f.color}"></span><h2>Your army</h2><span class="own">${esc(where)}${fl.claim!=null?' · claiming '+esc(G.sys[fl.claim].name):''}</span></div>`+fleetStats(fl);
  let acts='';
  if(sel.to!=null){const s=G.sys[sel.to];const e=eta(fl,sel.to);const o=s.owner;const hostile=o>=0&&o!==me&&atWar(o,me);const fc=hostile||(G._at[s.id]||[]).some(x=>x.own!==me&&atWar(x.own,me))?forecast(fl,sel.to):null;
   info+=`<div class="inotes"><span class="tgt">→ <b>${esc(s.name)}</b>${e?' · '+Math.ceil(e.t)+' s':''}${fc?' · <b style="color:'+fc.c+'">'+fc.t+'</b>':o>=0&&o!==me&&!hostile?' · at peace, no battle':''}</span></div>`;
-  acts=ab('Move','Go to '+s.name+' (Enter, or click it again)',e?{ok:true}:{ok:false,why:'No route'},'data-a="fconfirm"',true);
+  acts=ab('Move','Go to '+s.name+' (Enter)',e?{ok:true}:{ok:false,why:'No route'},'data-a="fconfirm"',true);
   if(o<0&&!s.outpost)acts+=ab('Move and claim','Founds an outpost on arrival',e?{ok:true}:{ok:false,why:'No route'},`data-a="fclaim" data-id="${s.id}"`);
   acts+=ab('Cancel','Pick another target (Esc or right-click)',{ok:true},'data-a="fretarget"')}
- else{info+=`<div class="inotes"><span class="tgt pulse">Click a destination</span></div>`;
-  const s=G.sys[fl.at];
+ else{if(dest==null)info+=`<div class="inotes"><span class="tgt pulse">Right-click a destination</span></div>`;
+  const s=G.sys[fl.mv?fl.mv.to:fl.at];
   acts+=ab('Found outpost','Claim this unowned system',fl.mv?{ok:false,why:'Army is moving'}:act(me,'outpost',s.id,true),`data-a="act" data-n="outpost" data-x="${s.id}"`);
   if(me===RAV)acts+=ab('Plunder','Take credits; the system loses a level',act(me,'plunder',fl.id,true),`data-a="act" data-n="plunder" data-x="${fl.id}"`);
   const tt=tot(fl);acts+=ab('Split','Divide into two armies',tt<2?{ok:false,why:'Too few ships'}:fl.mv?{ok:false,why:'Army is moving'}:{ok:true},`data-a="split" data-id="${fl.id}"`);

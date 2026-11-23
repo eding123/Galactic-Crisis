@@ -47,9 +47,9 @@ function draw(){if(!bgC||!W)return;const t=performance.now()/1000;
  for(const fl of G.fleets){if(fl.own!==me||(!fl.mv&&!fl.path.length))continue;const pts=[];const fp=fleetPos(fl);if(fp){pts.push(toS(fp.x,fp.y));pts.push(toS(fp.b.x,fp.b.y))}else pts.push(toS(G.sys[fl.at].x,G.sys[fl.at].y));for(const id of fl.path)pts.push(toS(G.sys[id].x,G.sys[id].y));
   ctx.beginPath();pts.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.strokeStyle=fl===sf?'rgba(255,255,255,0.9)':'rgba(255,255,255,0.35)';ctx.lineWidth=fl===sf?2:1.2;ctx.setLineDash([5,5]);ctx.lineDashOffset=-t*20;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
  // the move you are about to order
- if(sf&&sel.to!=null){const e=eta(sf,sel.to);if(e){const ids=[e.from,...e.p];const pts=[];const fp=fleetPos(sf);if(fp)pts.push(toS(fp.x,fp.y));for(const id of ids)pts.push(toS(G.sys[id].x,G.sys[id].y));
+ const tgt=sf?(sel.to!=null?sel.to:hover&&hover.k==='sys'&&(hover.id!==sf.at||sf.mv)?hover.id:null):null;if(sf&&tgt!=null){const e=eta(sf,tgt);if(e){const ids=[e.from,...e.p];const pts=[];const fp=fleetPos(sf);if(fp)pts.push(toS(fp.x,fp.y));for(const id of ids)pts.push(toS(G.sys[id].x,G.sys[id].y));
    ctx.beginPath();pts.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.strokeStyle=G.fac[me].color;ctx.lineWidth=3;ctx.setLineDash([9,6]);ctx.lineDashOffset=-t*30;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0}
-  const ts=G.sys[sel.to];const[tx,ty]=toS(ts.x,ts.y);ctx.beginPath();ctx.arc(tx,ty,sysR(ts)+12+Math.sin(t*5)*2,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=2.4;ctx.stroke()}
+  const ts=G.sys[tgt];const[tx,ty]=toS(ts.x,ts.y);ctx.beginPath();ctx.arc(tx,ty,sysR(ts)+12+Math.sin(t*5)*2,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=2.4;ctx.stroke()}
  // systems
  const lab=cam.z>0.78;
  for(const s of G.sys){const[x,y]=toS(s.x,s.y);if(x<-40||y<-40||x>W+40||y>H+40)continue;const r=sysR(s);const c=sysColor(s);const fz=!!s.fog;const A=fz?0.38:1;
