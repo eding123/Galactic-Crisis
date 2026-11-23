@@ -622,7 +622,7 @@ function stepSecond(){refresh();combatSec();refresh();siegeSec();plunderSec();ec
  for(const c of G.cards.slice()){if(G.t>=c.end)resolveCard(c,null)}
  if(!G.res&&Math.floor(G.t)%2===0){const T=evalTiers(false);const w=T.findIndex((x,i)=>x.tier===3&&G.fac[i].alive);if(w>=0){G.res=T;G.over=true;G.winner=w;log(G.fac[w].name+' achieves total victory.','phase')}else if(G.humans.length&&G.humans.every(h=>!G.fac[h].alive)){G.res=T;G.over=true;G.winner=-1;log(G.humans.length>1?'Every human faction has been destroyed.':'Your faction has been destroyed.','phase')}}
  if(Math.floor(G.t)%5===0){(G.hist=G.hist||[]).push({t:G.t,s:[0,1,2,3].map(i=>G.fac[i].alive?ownList(i).length:0)})}
- fogSec()}
+ claimSec();fogSec()}
 function endGame(){if(G.res)return;G.res=evalTiers(true);G.over=true;G.winner=-2;log('You end the game after '+Math.floor(G.t/YEAR)+' years.','phase')}
 function step(dt){if(G.over)return;const before=Math.floor(G.t);G.t=G.t+dt;moveTick();if(Math.floor(G.t)!==before)stepSecond()}
 function resolveCard(c,opt){G.cards=G.cards.filter(k=>k!==c);
@@ -642,14 +642,22 @@ function applyCmd0(i,c){const f=G.fac[i];if(!f||!c)return no('Unknown command');
  case'loan':{if(!G.fac[+c.t])return no('Not possible');r=act(i,'loan',{t:+c.t,amt:200},true);if(!r.ok)return r;r.run();return{ok:true,msg:'Credit line extended'}}
  case'build':{if(!['L','N','S'].includes(c.x))return no('Unknown ship');if(c.id!=='ordu'&&!G.sys[+c.id])return no('No such system');r=buildShip(i,c.id==='ordu'?'ordu':+c.id,c.x);if(!r.ok)return r;r.run();return{ok:true,msg:SHIP[c.x].name+' ship queued'+(c.id==='ordu'?' at the Ordu':''),snd:'build'}}
  case'job':{if(!['dev','sb','yard','flag'].includes(c.x)||!G.sys[+c.id])return no('Not possible');r=buildJob(i,+c.id,c.x);if(!r.ok)return r;r.run();return{ok:true,msg:'Construction started at '+G.sys[+c.id].name,snd:'build'}}
- case'move':{const fl=mine(+c.id);if(!fl)return no('Not your army');const to=+c.to;if(!G.sys[to])return no('No such system');if(!orderMove(fl,to))return no('No route to that system');return{ok:true}}
- case'stop':{const fl=mine(+c.id);if(!fl)return no('Not your army');fl.path=[];return{ok:true,msg:'Route cancelled'}}
+ case'move':{const fl=mine(+c.id);if(!fl)return no('Not your army');const to=+c.to;if(!G.sys[to])return no('No such system');if(!orderMove(fl,to))return no('No route to that system');fl.claim=null;return{ok:true}}
+ case'stop':{const fl=mine(+c.id);if(!fl)return no('Not your army');fl.path=[];fl.claim=null;return{ok:true,msg:'Route cancelled'}}
  case'split':{const fl=mine(+c.id);if(!fl||fl.mv)return no('Army must be stationary');const n=mkFleet(i,fl.at,{},'home');for(const k of['L','N','S']){const m=Math.floor(fl.n[k]/2);n.n[k]=m;fl.n[k]-=m}if(tot(n)<1){for(const k of['L','N','S'])fl.n[k]+=n.n[k];G.fleets=G.fleets.filter(x=>x!==n);return no('Too small to split')}return{ok:true,msg:'Army split',id:n.id}}
  case'merge':{const fl=mine(+c.id);if(!fl||fl.mv)return no('Army must be stationary');let k=0;for(const o of G.fleets.filter(x=>x!==fl&&x.own===i&&x.at===fl.at&&!x.mv)){for(const u in o.n)fl.n[u]=(fl.n[u]||0)+o.n[u];o.dead=true;k++}if(!k)return no('No other army here');G.fleets=G.fleets.filter(x=>!x.dead);return{ok:true,msg:'Armies merged'}}
+ case'claim':{const sid=+c.sid,s=G.sys[sid];if(!s)return no('No such system');if(s.owner>=0)return no('Already owned');if(s.outpost)return no('An outpost is already being founded');const fl=claimFleet(i,sid);if(!fl)return no('You have no army that can get there');
+  if(fl.at===sid&&!fl.mv){r=act(i,'outpost',sid,true);if(!r.ok)return r;r.run();return{ok:true,msg:'Founding an outpost at '+s.name,snd:'build'}}
+  if(!orderMove(fl,sid))return no('No route to that system');fl.claim=sid;return{ok:true,msg:'Army sent to claim '+s.name+'. It founds the outpost on arrival.',id:fl.id}}
  case'card':{const cd=G.cards.find(k=>k.id===+c.id&&k.to===i);if(!cd)return no('That decision has expired');resolveCard(cd,cd.kind==='info'?null:(c.o==null?null:+c.o));return{ok:true}}
  }
  return no('Unknown command')}
 
+
+/* ---------- one-click claims: send an army, found the outpost on arrival ---------- */
+function claimSec(){for(const fl of G.fleets){if(fl.claim==null)continue;if(fl.mv||fl.path.length){if(fl.at!==fl.claim||fl.mv)continue}
+ const sid=fl.claim;if(fl.at===sid){const r=act(fl.own,'outpost',sid,true);if(r.ok)r.run();else if(isH(fl.own))log('Could not found an outpost at '+G.sys[sid].name+': '+r.why,'bad',sid,[fl.own],1)}fl.claim=null}}
+function claimFleet(i,sid){let best=null,bd=1e9;for(const fl of G.fleets){if(fl.own!==i||G.battle[fl.at])continue;const from=fl.mv?fl.mv.to:fl.at;let d=0;if(from!==sid){const p=bfs(from,sid);if(!p)continue;d=p.length}d+=(fl.mv||fl.path.length?3:0);if(d<bd){bd=d;best=fl}}return best}
 /* ---------- fog of war ---------- */
 // Sensors: every system one hyperlane jump away, plus anything within close range of your worlds and armies.
 const SENSE=125;

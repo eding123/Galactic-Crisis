@@ -54,5 +54,5 @@ function netMsg(m){
  case'chat':NET.chat.push(m);if(NET.chat.length>120)NET.chat.shift();renderChat();if(m.pid!==NET.pid&&m.pid!==0)AU.play('hover');break;
  case'note':toast(m.text,!!m.bad);break;
  }}
-function netEnter(){sel=null;hover=null;panel={k:'realm'};acc=0;lastPhase=G.phase;lastEvN=G.evn||0;seenCards=new Set();mode='pol';syncModes();terr.sig='';enterGame();homeView(true);AU.play('start');const f=G.fac[H_()];if(f)banner(f.name,(NET.room&&NET.room.players.filter(p=>p.seat).length>1?'Multiplayer · ':'')+DESC[f.key].lead)}
+function netEnter(){sel=null;hover=null;panel={k:'none'};acc=0;lastPhase=G.phase;lastEvN=G.evn||0;seenCards=new Set();mode='pol';syncModes();terr.sig='';enterGame();homeView(true);AU.play('start');const f=G.fac[H_()];if(f)banner(f.name,(NET.room&&NET.room.players.filter(p=>p.seat).length>1?'Multiplayer · ':'')+DESC[f.key].lead)}
 function showNetLost(on){const el=$('#netlost');if(!el)return;el.classList.toggle('hidden',!on);if(on)el.innerHTML=`<div class="mbox glass"><div class="ph cap">Connection</div><div class="mbody"><h2>Connection lost</h2><p style="color:var(--ink2)">Trying to reach the host again. Your seat is kept for you; the AI takes command if you are away for more than 20 seconds.</p><div class="spin"></div><div class="mrow"><button class="btn warn" data-a="mpleave">Leave the game</button></div></div></div>`}

@@ -16,7 +16,7 @@ function badge(t,s){s=s||28;const c=TIERC[t];const glow=t?`filter:drop-shadow(0 
  if(t===3)return`<svg width="${s}" height="${s}" viewBox="0 0 32 32" style="${glow}"><path d="M3 10l7 6 6-11 6 11 7-6-3 16H6z" fill="${c}"/><rect x="6" y="26" width="20" height="3" fill="${c}"/></svg>`;
  return`<svg width="${s}" height="${s}" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="4 3"/></svg>`}
 let uiHold=false;const setH=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
-let panel={k:'realm'},endArm=0,toastTimer=0,lastEvN=0;
+let panel={k:'none'},endArm=0,toastTimer=0,lastEvN=0;
 function selFleet(){if(!G||!sel||sel.k!=='fleet')return null;const fl=G.fleets.find(f=>f.id===sel.id);return fl&&fl.own===H_()?fl:null}
 function eta(fl,sid){const from=fl.mv?fl.mv.to:fl.at;let p=[];if(from!==sid){p=bfs(from,sid);if(!p)return null}const jt=jumpTime(fl);let t=p.length*jt;let j=p.length;if(fl.mv){t+=Math.max(0,fl.mv.t0+fl.mv.dur-G.t);j++}return{j,t,p,from}}
 function comp(fl){const p=[];if(fl.n.F>0.01)p.push(FLAG[G.fac[fl.own].key]?FLAG[G.fac[fl.own].key].name:'Flagship');for(const c of['N','L','S'])if(fl.n[c]>0.05)p.push(Math.ceil(fl.n[c])+' '+SHIP[c].name);return p.join(' · ')||'Empty'}
@@ -27,48 +27,24 @@ function forecast(fl,sid){const s=G.sys[sid];const units=[];const clone=u=>({own
  if(tot(me)>0.01&&en1<0.02)return loss<0.25?{t:'Decisive victory',c:'var(--good)'}:loss<0.5?{t:'Victory',c:'var(--good)'}:{t:'Costly victory',c:'var(--warn)'};return enLoss>=0.25?{t:'Defeat',c:'var(--bad)'}:{t:'Rout',c:'var(--bad)'}}
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='show'+(bad?' bad':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2600);if(bad)AU.play('error')}
 function banner(a,b){const e=$('#banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b||'';e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
-function renderUI(){if(!G||G.human<0)return;tiers=evalTiers(false);renderTop();renderLeft();renderRight();renderFeed();renderCards();renderOrder()}
 /* ---------- top bar ---------- */
-function renderTop(){const me=H_(),f=G.fac[me];const net=f.inc-(f._paid||0)-f.upk;
- let meter='';if(f.key==='sol'||f.key==='dex')meter=`<div class="rs"><span>Legitimacy</span><b>${Math.round(f.leg)}<i>/ 100</i></b></div>`;if(f.key==='rav')meter=`<div class="rs"><span>Dread</span><b>${Math.round(f.dread)}<i>/ 100</i></b></div>`;if(f.key==='kor'){const m=G.fac.filter(c=>c.alive&&c.union).length;meter=`<div class="rs"><span>Union members</span><b>${m}</b></div>`}
- setH($('#res'),`<div class="rs ${f.unpaid?'alert':''}" title="Credits: pay for buildings and ships"><span style="color:var(--gold)">${ICR} Credits</span><b>${Math.floor(f.cr)}<i class="${net>=0?'up':'dn'}">${net>=0?'+':''}${Math.round(net)}/yr</i></b></div><div class="rs" title="Influence: pays for diplomacy"><span style="color:#c9a6ff">${ICI} Influence</span><b>${Math.floor(f.inf)}<i class="up">+${(f.infInc||0).toFixed(1)}</i></b></div>${meter}<div class="rs"><span>Systems</span><b>${ownList(me).length}<i>/ ${adminCap(me)} cap</i></b></div><div class="rs ${f.infamy>=25?'alert':''}" title="At 30 Infamy nearby factions form a coalition against you"><span>Infamy</span><b>${Math.round(f.infamy)}<i>/ 30</i></b></div>`);
- setH($('#yr'),'Year '+Math.floor(G.t/YEAR));setH($('#phn'),'Phase '+['I','II','III'][G.phase-1]+' · '+fmtT(G.t));
- [...$('#phs').children].forEach((e,i)=>e.classList.toggle('on',i<G.phase));
- const hostOnly=NET.on&&!NET.host;document.querySelectorAll('.spd button').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.s===G.speed));b.classList.toggle('lockd',hostOnly&&+b.dataset.s>0)});
- const pz=$('#paused');pz.classList.toggle('hidden',NET.on?!gamePaused()||G.over:(G.speed!==0||!!modalOpen()));setH(pz,NET.on&&NET.paused?'Paused by '+esc(NET.paused):'Paused')}
 /* ---------- left: directives, ambition, rivals ---------- */
-function renderLeft(){const me=H_();const T=tiers[me];
- setH($('#next'),`<div class="sect">Do next</div><div class="acts">${advisor()}</div>`);
- let h=`<div class="sect">Ambition</div><div class="proj">${badge(T.tier,46)}<div><div class="sub cap" style="font-size:10.5px">If you ended the game now</div><div class="t" style="color:${TIERC[T.tier]};text-shadow:0 0 14px ${TIERC[T.tier]}66">${TIERN[T.tier]}</div></div></div>`;
- T.tiers.forEach((cs,k)=>{const met=cs.every(c=>c[1]);h+=`<div class="tier"><div class="th">${badge(k+1,16)}<span style="color:${TIERC[k+1]}">${TIERN[k+1]}</span>${k===2?'<span class="sub" style="text-transform:none;letter-spacing:0;font-weight:400">wins outright</span>':''}<small>${met?'✓ Met':''}</small></div>`;for(const c of cs){const pct=c[3]?clamp(c[2]/c[3],0,1):(c[1]?1:0);h+=`<div class="cond"><span>${esc(c[0])}</span><span class="v ${c[1]?'ok':''}">${typeof c[2]==='number'&&c[3]?c[2]+' / '+c[3]:esc(c[2])}</span>${c[3]?`<div class="bar"><span style="width:${pct*100}%;background:${c[1]?TIERC[k+1]:'rgba(88,216,255,.45)'};box-shadow:0 0 6px ${c[1]?TIERC[k+1]:'transparent'}"></span></div>`:''}</div>`}h+='</div>'});
- setH($('#amb'),h);
- let r='<div class="sect">Rivals</div>';for(let i=0;i<4;i++){if(i===me)continue;const f=G.fac[i],t=tiers[i];r+=`<button class="riv" data-a="fac" data-id="${i}">${emb(f.key,f.color,26)}<span><b style="color:${f.color}">${esc(f.name)}</b><span class="sub" style="display:block;font-size:12px">${f.alive?ownList(i).length+' systems'+(atWar(i,me)?' · <span style="color:var(--bad)">at war</span>':'')+(f.subdued>=0?' · Subdued':''):'Destroyed'}</span></span>${badge(t.tier,22)}</button>`}
- setH($('#rivals'),r)}
 /* ---------- right: tabs + content ---------- */
 function actBtn(label,sub,r,da,extra){const ok=r&&r.ok;let em='';if(r&&r.score!=null&&r.why&&!ok)em=`<em class="no">${r.score}</em>`;else if(r&&r.score!=null)em=`<em class="${ok?'ok':'no'}">${r.score>0&&da!=='plunder'?'+':''}${r.score}</em>`;else if(r&&r.cost)em=`<em>${esc(r.cost)}</em>`;
- const why=!ok&&r&&r.why?`<small class="why">${esc(r.why)}</small>`:'';
- return`<button class="act" ${ok?'':'disabled'} data-a="${da}" ${extra||''}><span><b>${esc(label)}</b><small>${esc(sub)}</small>${why}</span>${em}</button>`}
+ if(!em&&!ok)em='<em class="lock">✕</em>';
+ return`<button class="act" ${ok?'':'disabled'} data-a="${da}" ${extra||''}${tipA(label,sub,!ok&&r&&r.why?r.why:'')}><span><b>${esc(label)}</b></span>${em}</button>`}
+const tipA=(t,d,w)=>(t?` data-tt="${esc(t)}"`:'')+(d?` data-td="${esc(d)}"`:'')+(w?` data-tw="${esc(w)}"`:'');
 function Acts(){const L=[];return{add(label,sub,r,da,extra){L.push(actBtn(label,sub,r,da,extra))},raw(h){L.push(h)},get n(){return L.length},html(empty){return L.length?'<div class="acts">'+L.join('')+'</div>':`<div class="sub">${empty||'Nothing here.'}</div>`}}}
-function renderRight(){const me=H_();let h='',sideTab='';
- if(panel.k==='fleet'){const fl=G.fleets.find(x=>x.id===panel.id);if(!fl)panel={k:'realm'};else{h=fleetPanel(fl);sideTab=fl.own===me?'Army':'Army'}}
- if(panel.k==='sys'){h=sysPanel(G.sys[panel.id]);sideTab='System'}
- if(panel.k==='fac'){const F=G.fac[panel.id];if(!F||!F.alive&&!isP(panel.id))panel={k:'diplo'};else h=facPanel(panel.id)}
- if(panel.k==='diplo')h=diploPanel();
- if(panel.k==='realm')h=realmPanel();
- const t=[['realm','Realm','Q'],['diplo','Diplomacy','E']];let tabs=t.map(([k,l,kb])=>`<button data-a="view" data-v="${k}" aria-pressed="${panel.k===k||(k==='diplo'&&panel.k==='fac')}">${l}<kbd>${kb}</kbd></button>`).join('');
- if(sideTab)tabs+=`<button aria-pressed="true" data-a="noop">${sideTab}</button>`;
- setH($('#rtabs'),tabs);setH($('#sel'),h)}
 function devGain(s,i){if(s.dev>=5)return 0;const m=(s.hub?1.25:1)*(i===SOL?(G.fac[SOL].edicts<1?0.5:0.85):1)*(i===DEX&&G.phase===1?1.5:1);return(DEV_OUT[s.dev+1]-DEV_OUT[s.dev])*m}
 function realmPanel(){const me=H_(),f=G.fac[me];const cap=adminCap(me),use=ownList(me).length;const net=f.inc-(f._paid||0)-f.upk;
- let h=`<div class="head">${emb(f.key,f.color,34)}<div><h2 style="color:${f.color}">${esc(f.name)}</h2><div class="sub">${PDEF[me].type} · tech level ${f.tl}</div></div></div>`;
- h+=`<div class="kv"><div><span>Income /yr</span><b>${Math.round(f.inc)}</b></div><div><span>Upkeep /yr</span><b>${Math.round(f.upk)}</b></div><div><span>Net /yr</span><b style="color:${net<0?'var(--bad)':'var(--good)'}">${net>=0?'+':''}${Math.round(net)}</b></div><div><span>Systems / cap</span><b style="color:${use>cap?'var(--bad)':'inherit'}">${use} / ${cap}</b></div><div><span>Infamy</span><b style="color:${f.infamy>=25?'var(--bad)':'inherit'}">${Math.round(f.infamy)} / 30</b></div><div><span>Army</span><b>${Math.round(f.mil)}</b></div></div>`;
+ let h=`<div class="kv"><div${tipA('Net income','Income '+Math.round(f.inc)+' minus upkeep '+Math.round(f.upk)+' a year')}><span>Net /yr</span><b style="color:${net<0?'var(--bad)':'var(--good)'}">${net>=0?'+':''}${Math.round(net)}</b></div><div${tipA('Systems','Systems you hold / how many you can run without penalty')}><span>Systems / cap</span><b style="color:${use>cap?'var(--bad)':'inherit'}">${use} / ${cap}</b></div><div${tipA('Infamy','Rises with every capture. At 30, nearby factions form a coalition against you.')}><span>Infamy</span><b style="color:${f.infamy>=25?'var(--bad)':'inherit'}">${Math.round(f.infamy)} / 30</b></div></div>`;
  if(use>cap)h+=`<div class="hint bad">You hold more systems than your admin capacity (${cap}). Every extra system cuts all output by 4%.</div>`;
  const pb=s=>s.dev>=5?1e9:DEV_COST[s.dev+1]/Math.max(0.1,devGain(s,me));const mine=ownList(me).map(i=>G.sys[i]).sort((a,b)=>pb(a)-pb(b)||a.name.localeCompare(b.name));
- h+='<div class="sect">Grow your economy</div><div class="acts">';
- for(const s of mine){if(s.job){const left=Math.ceil(s.job.end-G.t);h+=`<button class="act" data-a="goto" data-id="${s.id}"><span><b>${esc(s.name)} · level ${s.dev}</b><small>Building ${s.job.k==='dev'?'colony level '+(s.dev+1):s.job.k==='sb'?'a starbase':s.job.k==='yard'?'a shipyard':'a project'}</small></span><em class="busy">${left} s</em></button>`;continue}
-  const r=buildJob(me,s.id,'dev');const g=devGain(s,me);h+=actBtn(s.name+' · level '+s.dev+(s.dev<5?' → '+(s.dev+1):''),s.dev>=5?'Maximum level':'+'+(Math.round(g*10)/10)+' credits a year'+(r.cost?' · pays back in '+Math.ceil(parseInt(r.cost)/Math.max(0.1,g))+' yrs':''),r,'job" data-id="'+s.id+'" data-x="dev')}
+ h+='<div class="sect">Upgrade colonies <span class="sub">best payback first</span></div><div class="acts">';
+ for(const s of mine){if(s.job){const left=Math.ceil(s.job.end-G.t);h+=`<button class="act" data-a="goto" data-id="${s.id}"><span><b>${esc(s.name)} · building</b></span><em class="busy">${left} s</em></button>`;continue}
+  const r=buildJob(me,s.id,'dev');const g=devGain(s,me);h+=actBtn(s.name+' '+s.dev+(s.dev<5?' → '+(s.dev+1):''),s.dev>=5?'Maximum level':'+'+(Math.round(g*10)/10)+' credits a year'+(r.cost?' · pays back in '+Math.ceil(parseInt(r.cost)/Math.max(0.1,g))+' yrs':''),r,'job" data-id="'+s.id+'" data-x="dev')}
  h+='</div>';
- h+='<div class="sect">Armies <span class="sub" style="letter-spacing:0;text-transform:none;font-weight:400">· Tab cycles</span></div><div class="flist">';const arm=G.fleets.filter(x=>x.own===me);if(!arm.length)h+='<div class="sub">No armies. Build ships at a shipyard.</div>';for(const fl of arm){h+=`<button class="frow" data-a="selfleet" data-id="${fl.id}"><span class="dot" style="background:${f.color};color:${f.color}"></span><span><b>${esc(comp(fl))}</b><span class="sub" style="display:block">${fl.mv?'→ '+esc(G.sys[(fl.path.length?fl.path[fl.path.length-1]:fl.mv.to)].name):'at '+esc(G.sys[fl.at].name)}${G.battle[fl.at]&&!fl.mv?' · <span style="color:var(--bad)">in battle</span>':''}</span></span><span class="num">${Math.round(strF(fl))}</span></button>`}h+='</div>';
+ h+='<div class="sect">Armies</div><div class="flist">';const arm=G.fleets.filter(x=>x.own===me);if(!arm.length)h+='<div class="sub">No armies. Build ships at a shipyard.</div>';for(const fl of arm){h+=`<button class="frow" data-a="selfleet" data-id="${fl.id}"${tipA('Army',comp(fl))}><span class="dot" style="background:${f.color}"></span><span><b>${fl.mv?'→ '+esc(G.sys[(fl.path.length?fl.path[fl.path.length-1]:fl.mv.to)].name):esc(G.sys[fl.at].name)}</b>${G.battle[fl.at]&&!fl.mv?' <span style="color:var(--bad)">· battle</span>':''}</span><span class="num">${Math.round(strF(fl))}</span></button>`}h+='</div>';
  const A=Acts();
  if(me===SOL){const r=act(me,'edict',null,true);A.add(['Edict I: Administration','Edict II: Fleet Reform','Edict III: Industrial Renewal','All edicts complete'][f.edicts]+(f.job&&f.job.k==='edict'?' (in progress)':''),['Ends Imperial Decay (output ×0.5 → ×0.85). −4 Legitimacy','+1 tech level. −4 Legitimacy','Cheaper colony upgrades; Crown Worlds +1 level','—'][f.edicts],r,'act" data-n="edict')}
  if(me===DEX)A.add('Manifesto','+5 Legitimacy; Neutral cliques warm to you',act(me,'manifesto',null,true),'act" data-n="manifesto');
@@ -77,17 +53,17 @@ function realmPanel(){const me=H_(),f=G.fac[me];const cap=adminCap(me),use=ownLi
  if(A.n)h+='<div class="sect">Faction actions</div>'+A.html();
  return h}
 function advisor(){const me=H_(),f=G.fac[me];const out=[];const cl=G.fac.filter(c=>c.kind==='clique'&&c.alive);const mine=ownList(me).map(i=>G.sys[i]);
- const item=(sc,txt,sub,btn,attrs)=>out.push([sc,`<button class="act do" ${attrs}><span><b>${esc(txt)}</b><small>${esc(sub)}</small></span><em class="go">${esc(btn)}</em></button>`]);
+ const item=(sc,txt,sub,btn,attrs)=>out.push([sc,`<button class="act do" ${attrs}${tipA(txt,sub)}><span><b>${esc(txt)}</b></span><em class="go">${esc(btn)}</em></button>`]);
  const go=(sc,txt,sub,sid)=>item(sc,txt,sub,'Show',`data-a="goto" data-id="${sid}"`);
  const dip=(sc,txt,sub,id)=>item(sc,txt,sub,'Open',`data-a="fac" data-id="${id}"`);
  for(const s of mine)if(s.def!=null&&G.t-s.siegeT<3&&s.siegeBy!=null)go(500+(s.cap?100:0),'Defend '+s.name,'Under siege by the '+fname(s.siegeBy),s.id);
  if(f.unpaid)item(320,'Upkeep unpaid','Your ships fight 10% weaker. Upgrade colonies or build fewer ships.','Realm','data-a="view" data-v="realm"');
  const dv=mine.filter(s=>!s.job&&s.dev<5&&s.occ<=G.t).map(s=>({s,r:buildJob(me,s.id,'dev'),g:devGain(s,me)})).filter(x=>x.r.ok).sort((a,b)=>parseInt(a.r.cost)/a.g-parseInt(b.r.cost)/b.g)[0];
- if(dv)item(110,'Upgrade '+dv.s.name+' to level '+(dv.s.dev+1),'+'+Math.round(dv.g*10)/10+' credits a year for '+dv.r.cost+' · best payback','Upgrade',`data-a="job" data-id="${dv.s.id}" data-x="dev"`);
+ if(dv)item(110,'Upgrade '+dv.s.name+' to level '+(dv.s.dev+1),'+'+Math.round(dv.g*10)/10+'/yr for '+dv.r.cost+' · best payback','Upgrade',`data-a="job" data-id="${dv.s.id}" data-x="dev"`);
  if(me===SOL){if(f.edicts<3&&!(f.job&&f.job.k==='edict')){const r=act(me,'edict',null,true);if(r.ok)item(f.edicts<1?260:90,['Start Edict I','Start Edict II','Start Edict III'][f.edicts],['Ends Imperial Decay','+1 tech level','Cheaper colony upgrades'][f.edicts],'Do it','data-a="act" data-n="edict"')}
   for(const c of cl){const r=act(me,'title',c.id,true);if(r.ok)dip(50+r.score,'The '+c.name+' would accept a title','Opens their diplomacy page',c.id)}}
  if(me===KOR){for(const c of cl){if(act(me,'invite',c.id,true).ok)dip(200,'The '+c.name+' can join the Union','Dependence '+Math.floor(c.dep),c.id);else if(act(me,'integ',c.id,true).ok)dip(180,'The '+c.name+' can be integrated','Their systems become yours',c.id);else if(act(me,'charter',c.id,true).ok&&c.arch==='merchant')dip(60,'Offer a charter to the '+c.name,'Merchants grow dependent fast',c.id)}}
- if(me===DEX){for(const s of G.sys){if(s.owner<0&&!s.outpost&&ownList(me).some(x=>G.sys[x].adj.includes(s.id))){const here=(G._at[s.id]||[]).some(x=>x.own===me&&!x.mv);if(here)item(160,'Found an outpost at '+s.name,'Your army is there','Do it',`data-a="act" data-n="outpost" data-x="${s.id}"`);else go(100,'Claim '+s.name,'Move an army there, then found an outpost',s.id)}}
+ if(me===DEX){for(const s of G.sys){if(s.owner<0&&!s.outpost&&ownList(me).some(x=>G.sys[x].adj.includes(s.id))){const here=(G._at[s.id]||[]).some(x=>x.own===me&&!x.mv);if(here)item(160,'Found an outpost at '+s.name,'Your army is there','Do it',`data-a="act" data-n="outpost" data-x="${s.id}"`);else if(G.fleets.some(x=>x.own===me))item(100,'Claim '+s.name,'Your nearest army goes and founds an outpost','Send army',`data-a="claim" data-id="${s.id}"`);else go(100,'Claim '+s.name,'Build an army first',s.id)}}
   const rm=act(me,'manifesto',null,true);if(rm.ok&&f.inf>=60)item(70,'Issue the Manifesto','+5 Legitimacy','Do it','data-a="act" data-n="manifesto"')}
  if(me===RAV){for(const c of cl.filter(c=>c.arch==='nomad'&&!c.sworn))go(c.chal>G.t?300:90,'Unify the '+c.name,c.chal>G.t?'Warband broken: bring the Ordu there now':'Break their warband, then hold the Ordu there',c.cap)}
  const yard=mine.filter(s=>s.yard&&s.q.length<2&&s.occ<=G.t).sort((a,b)=>b.cap-a.cap)[0];
@@ -130,8 +106,8 @@ function sysPanel(s){const me=H_(),f=G.fac[me],o=s.owner,O=o>=0?G.fac[o]:null;co
  const fl=G.fleets.filter(x=>x.at===s.id&&!x.mv);if(fl.length){h+='<div class="sect">Armies here</div><div class="flist">'+fl.map(x=>`<button class="frow" data-a="${x.own===me?'selfleet':'noop'}" data-id="${x.id}"><span class="dot" style="background:${fcol(x.own)};color:${fcol(x.own)}"></span><span><b>${esc(x.own===me?'Your army':fname(x.own))}</b><span class="sub" style="display:block">${esc(comp(x))}</span></span><span class="num">${Math.round(strF(x))}</span></button>`).join('')+'</div>'}
  return h}
 function relTag(o){const me=H_(),O=G.fac[o];if(!O.alive)return['Destroyed','var(--dim)'];if(atWar(o,me))return['At war','var(--bad)'];if(O.overlord===me)return['Your subject','var(--good)'];if(O.union&&me===KOR)return['Union','var(--good)'];if((G.truce[key(me,o)]||0)>G.t)return['Truce','var(--warn)'];if(O.charter&&me===KOR)return['Charter','#a8ecff'];return['Peace','var(--mute)']}
-function diploPanel(){const me=H_();let h=`<div class="sub" style="margin-bottom:4px">Open any faction to declare war, make peace and use your faction’s diplomacy.</div>`;
- const row=o=>{const O=G.fac[o];const[t,c]=relTag(o);return`<button class="frow" data-a="fac" data-id="${o}">${isP(o)?emb(O.key,O.color,22):`<span class="dot" style="background:${O.color};color:${O.color}"></span>`}<span><b>${esc(O.name)}</b><span class="sub" style="display:block">${isP(o)?PDEF[o].type:ARCH[O.arch].label} · ${ownList(o).length} systems${!isP(o)?' · opinion '+opinion(o,me):''}</span></span><span class="rel" style="color:${c}">${t}</span></button>`};
+function diploPanel(){const me=H_();let h=``;
+ const row=o=>{const O=G.fac[o];const[t,c]=relTag(o);return`<button class="frow" data-a="fac" data-id="${o}"${tipA(O.name,(isP(o)?PDEF[o].type:ARCH[O.arch].label)+' · '+ownList(o).length+' systems'+(!isP(o)?' · opinion of you '+opinion(o,me):''))}>${isP(o)?emb(O.key,O.color,22):`<span class="dot" style="background:${O.color};color:${O.color}"></span>`}<span><b>${esc(O.name)}</b></span><span class="rel" style="color:${c}">${t}</span></button>`};
  h+='<div class="sect">Rival powers</div><div class="flist">'+[0,1,2,3].filter(i=>i!==me).map(row).join('')+'</div>';
  const cl=G.fac.filter(c=>c.kind==='clique'&&c.alive).map(c=>c.id);
  const war=cl.filter(o=>atWar(o,me)),nb=cl.filter(o=>!atWar(o,me)&&G._border[key(me,o)]),rest=cl.filter(o=>!war.includes(o)&&!nb.includes(o)).sort((a,b)=>ownList(b).length-ownList(a).length);
@@ -158,7 +134,6 @@ function facPanel(o){const me=H_(),O=G.fac[o],P=isP(o);const war=atWar(me,o);con
  if(me===RAV)A.add('Demand tribute','They become your Tributary',act(me,'tribute',o,true),'act" data-n="tribute" data-x="'+o);
  h+='<div class="sect">'+esc(G.fac[me].name)+' diplomacy</div>'+A.html();return h}
 /* ---------- log, cards, order bar, tooltip ---------- */
-function renderFeed(){const me=H_();const ev=G.ev.filter(e=>e.k==='phase'||e.k==='crit'||e.who.includes(me)||e.who.some(isP)).slice(-50).reverse();setH($('#feed'),ev.map(e=>`<div class="ev ${e.who.includes(me)&&e.k==='info'?'pol':e.k}${(e.n||0)>lastEvN-3&&G.t-e.t<4?' fresh':''}" data-a="goto" data-id="${e.sid}"><time>${fmtT(e.t)}</time><span>${esc(e.txt)}</span></div>`).join(''))}
 function renderCards(){const h=G.cards.map(c=>{const left=Math.max(0,c.end-G.t),full=c.dur||25;let t='',p='',b='',k='Alert',cls='';
  if(c.kind==='crisis'){const C=CRISES[c.ci];k='Court crisis';t=C.title;p=C.text(c.tg);b=C.opts.map((o,j)=>`<button class="btn ${j===C.opts.length-1?'':'pri'}" data-a="card" data-id="${c.id}" data-o="${j}">${esc(o[0])}</button>`).join('')}
  if(c.kind==='plea'){k='Plea';t='The '+G.fac[c.victim].name+' asks for help';p=G.fac[c.attacker].name+' has attacked them. Answer for +3 Legitimacy, or lose 2 by refusing.';b=`<button class="btn pri" data-a="card" data-id="${c.id}" data-o="0">Send 50 credits</button><button class="btn pri" data-a="card" data-id="${c.id}" data-o="1">Join their war</button><button class="btn" data-a="card" data-id="${c.id}" data-o="2">Refuse</button>`}
@@ -166,15 +141,97 @@ function renderCards(){const h=G.cards.map(c=>{const left=Math.max(0,c.end-G.t),
  if(c.kind==='succession'){k='Court crisis';t='The Succession';p='Name an Heir-Protector: it becomes a loyal subject and you gain 10 Legitimacy.';b=c.cands.map((id,j)=>`<button class="btn pri" data-a="card" data-id="${c.id}" data-o="${j}">${esc(G.fac[id].name)}</button>`).join('')+`<button class="btn" data-a="card" data-id="${c.id}" data-o="">Decline</button>`}
  if(c.kind==='info'){k='Intelligence';cls='info';t=c.title;p=c.text;b=`<button class="btn pri" data-a="goto" data-id="${c.sid}">Show me</button><button class="btn" data-a="card" data-id="${c.id}" data-o="">Dismiss</button>`}
  return`<div class="ecard glass ${cls}"><div class="ph cap">${k}<span class="r num" style="color:var(--mute)">${Math.ceil(left)} s</span></div><div class="timer"><span style="width:${left/full*100}%"></span></div><h4>${esc(t)}</h4><p>${esc(p)}</p><div class="row">${b}</div></div>`}).join('');setH($('#cards'),h)}
-function renderOrder(){const el=$('#order');const fl=selFleet();if(!fl){el.classList.add('hidden');return}el.classList.remove('hidden');const me=H_();let h;
- if(sel.to==null){h=`<span class="ret"></span><div class="ot"><b>${esc(comp(fl))}</b><small>Strength ${Math.round(strF(fl))} · ${fl.mv?'moving to '+esc(G.sys[fl.mv.to].name):'at '+esc(G.sys[fl.at].name)} · <span class="hl">Click a target system</span></small></div><button class="btn" data-a="fdetails">Details</button><button class="btn ibtn" data-a="fcancel" aria-label="Deselect army" title="Deselect (Esc)">✕</button>`}
- else{const s=G.sys[sel.to];const e=eta(fl,sel.to);const o=s.owner;const hostile=o>=0&&o!==me&&atWar(o,me);const fc=hostile||(G._at[s.id]||[]).some(x=>x.own!==me&&atWar(x.own,me))?forecast(fl,sel.to):null;
-  const note=!e?'No route':o>=0&&o!==me&&!hostile?'At peace with the owner: no battle, no capture':fc?'Forecast <i style="color:'+fc.c+'">'+fc.t+'</i>':o===me?'Your system':'No defenders';
-  h=`<span class="ret"></span><div class="ot"><b>Move to ${esc(s.name)}</b><small>${e?e.j+' jump'+(e.j===1?'':'s')+' · '+Math.ceil(e.t)+' s · ':''}${note}</small></div><button class="btn pri" data-a="fconfirm" ${e?'':'disabled'}>Confirm <kbd style="background:transparent;border-color:rgba(2,20,34,.4);color:#021422">Enter</kbd></button><button class="btn" data-a="fretarget">Cancel</button>`}
- setH(el,h)}
 function showTip(x,y){const tip=$('#tip');if(!hover||!G||G.human<0){tip.classList.add('hidden');return}let h='';const me=H_();
  if(hover.k==='sys'){const s=G.sys[hover.id];const o=s.owner;const O=o>=0?G.fac[o]:null;h=`<b class="t">${esc(s.name)}</b><div class="sub" style="color:${fcol(o)}">${esc(fname(o))}${O&&!isP(o)?' · '+ARCH[O.arch].label:''}</div>${s.fog?`<div class="fogt">Out of sensor range · ${lastSeen(s,1)}</div>`:''}<div class="l"><span>Colony level</span><span class="num">${s.dev} / 5</span></div><div class="l"><span>Output</span><span class="num">${Math.round(DEV_OUT[s.dev]*(s.hub?1.25:1))} /yr</span></div>${s.sb?`<div class="l"><span>Starbase</span><span class="num">${['','I','II'][s.sb]}</span></div>`:''}`;
   if(o>=0&&o!==me&&atWar(o,me))h+=`<div style="color:var(--bad);margin-top:4px">At war with you</div>`;
-  const fl=selFleet();if(fl&&hover.id!==fl.at){const e=eta(fl,hover.id);h+=`<div class="k">${e?e.j+' jumps · '+Math.ceil(e.t)+' s · ':''}Click to target, Enter to confirm</div>`}else h+=`<div class="k">Click for details</div>`}
+  const fl=selFleet();if(fl&&hover.id!==fl.at){const e=eta(fl,hover.id);h+=`<div class="k">${e?e.j+' jump'+(e.j===1?'':'s')+' · '+Math.ceil(e.t)+' s · ':''}${sel.to===hover.id?'Click again to move here':'Click to set as target'}</div>`}else h+=`<div class="k">Click to select</div>`}
  else{const fl=G.fleets.find(f=>f.id===hover.id);if(!fl){tip.classList.add('hidden');return}h=`<b class="t" style="color:${fcol(fl.own)}">${esc(fl.own===me?'Your army':fname(fl.own)+' army')}</b><div>${esc(comp(fl))}</div><div class="l"><span>Strength</span><span class="num">${Math.round(strF(fl))}</span></div>${fl.mv?`<div class="l"><span>Heading to</span><span>${esc(G.sys[fl.mv.to].name)}</span></div>`:''}${fl.own===me?'<div class="k">Click to select</div>':''}`}
  setH(tip,h);tip.classList.remove('hidden');const z=SET.uiScale;const tw=tip.offsetWidth*z,th=tip.offsetHeight*z;const px=Math.min(W-tw-10,x+18),py=Math.min(H-th-10,y+18);tip.style.left=px/z+'px';tip.style.top=py/z+'px'}
+/* ================= LAYOUT: full-screen map, thin top bar, selection dock, Do next ================= */
+// panel = the optional window on the right: none | realm | diplo | fac | goals | log
+function renderUI(){if(!G||G.human<0)return;tiers=evalTiers(false);renderTop();renderGoal();renderNext();renderDock();renderWin();renderFeed();renderCards()}
+const fmtN=n=>Math.abs(n)>=10000?(n/1000).toFixed(1)+'k':String(Math.round(n));
+function renderTop(){const me=H_(),f=G.fac[me];const net=f.inc-(f._paid||0)-f.upk;const cap=adminCap(me),use=ownList(me).length;
+ let meter='';if(f.key==='sol'||f.key==='dex')meter=['Legitimacy',Math.round(f.leg)+'<i>/100</i>','How accepted your rule is. Low legitimacy breeds unrest.'];if(f.key==='rav')meter=['Dread',Math.round(f.dread),'Fear of the Horde. Higher Dread makes cliques submit.'];if(f.key==='kor')meter=['Union',G.fac.filter(c=>c.alive&&c.union).length,'Factions in the Korva Union'];
+ const army=G.fleets.filter(x=>x.own===me).reduce((a,x)=>a+strF(x),0);
+ const r=(cls,ic,k,v,d,tip)=>`<div class="rs ${cls}"${tipA(k,tip)}>${ic}<b>${v}${d?`<i class="${d[0]==='-'?'dn':'up'}">${d}</i>`:''}</b></div>`;
+ setH($('#res'),r(f.unpaid?'alert':'','<i class="rI cr"></i>','Credits',Math.floor(f.cr),(net>=0?'+':'')+Math.round(net),'Pay for buildings and ships. The small number is your profit per year.')
+  +r('','<i class="rI in"></i>','Influence',Math.floor(f.inf),'+'+(f.infInc||0).toFixed(1),'Pays for diplomacy and faction actions. Small number: gain per year.')
+  +(meter?r('','<i class="rI mt"></i>',meter[0],meter[1],'',meter[2]):'')
+  +r(use>cap?'alert':'','<i class="rI sy"></i>','Systems',use+`<i>/${cap}</i>`,'',use>cap?'Over your limit: every extra system cuts all output by 4%.':'Systems you hold / how many you can run without penalty.')
+  +r('','<i class="rI ar"></i>','Army',fmtN(army),'','Total strength of all your armies'));
+ document.querySelectorAll('#tnav [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(panel.k===b.dataset.v||(b.dataset.v==='diplo'&&panel.k==='fac'))));
+ setH($('#yr'),'Year '+Math.floor(G.t/YEAR));setH($('#phn'),'Phase '+['I','II','III'][G.phase-1]);
+ const hostOnly=NET.on&&!NET.host;document.querySelectorAll('.spd button').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.s===G.speed));b.classList.toggle('lockd',hostOnly&&+b.dataset.s>0)});
+ const pz=$('#paused');pz.classList.toggle('hidden',!!(NET.on?!gamePaused()||G.over:(G.speed!==0||modalOpen())));setH(pz,NET.on&&NET.paused?'Paused by '+esc(NET.paused)+' · Space to resume':'Paused · press Space to resume')}
+/* goal: where you stand and the very next thing to reach */
+function nextGoal(){const T=tiers[H_()];const k=T.tier;if(k>=3)return null;const cs=T.tiers[k];const open=cs.filter(c=>!c[1]);return{k:k+1,cs,open}}
+function renderGoal(){const T=tiers[H_()];const n=nextGoal();let h=`<div class="gw-now">${badge(T.tier,22)}<b style="color:${TIERC[T.tier]}">${TIERN[T.tier]}</b>`;let tip='The badge you would score if the game ended now.';
+ if(n){const c=n.open[0]||n.cs[0];const pct=c[3]?clamp(c[2]/c[3],0,1):(c[1]?1:0);h+=`<span class="gw-to">→ ${badge(n.k,16)}</span><span class="gw-c">${esc(c[0])}</span><b class="gw-v">${typeof c[2]==='number'&&c[3]?c[2]+'/'+c[3]:esc(c[2])}</b></div>${c[3]?`<div class="bar"><span style="width:${pct*100}%;background:${TIERC[n.k]}"></span></div>`:''}`;tip+=' Next: '+TIERN[n.k]+(n.k===3?' (wins the game)':'')+'. Still needed: '+n.open.map(x=>x[0]).join('; ')+'. Click for all goals.'}
+ else h+='</div>';
+ setH($('#goal'),`<button class="gw" data-a="view" data-v="goals"${tipA('Goal',tip)}>${h}</button>`)}
+function goalsPanel(){const me=H_();const T=tiers[me];let h=`<p class="lead">Meet every condition to hold a badge. Gold wins at once. No time limit.</p>`;
+ T.tiers.forEach((cs,k)=>{const met=cs.every(c=>c[1]);h+=`<div class="tier"><div class="th">${badge(k+1,20)}<span style="color:${TIERC[k+1]}">${TIERN[k+1]}</span>${k===2?'<span class="sub">wins the game</span>':''}<small>${met?'✓ Held':''}</small></div>`;for(const c of cs){const pct=c[3]?clamp(c[2]/c[3],0,1):(c[1]?1:0);h+=`<div class="cond"><span>${esc(c[0])}</span><span class="v ${c[1]?'ok':'no'}">${typeof c[2]==='number'&&c[3]?c[2]+' / '+c[3]:esc(c[2])}</span>${c[3]?`<div class="bar"><span style="width:${pct*100}%;background:${c[1]?TIERC[k+1]:'#3a4a70'}"></span></div>`:''}</div>`}h+='</div>'});
+ h+=`<div class="sect">Rivals</div>`;for(let i=0;i<4;i++){if(i===me)continue;const f=G.fac[i],t=tiers[i];h+=`<button class="riv" data-a="fac" data-id="${i}">${emb(f.key,f.color,26)}<span><b style="color:${f.color}">${esc(f.name)}</b><span class="sub" style="display:block">${f.alive?ownList(i).length+' systems'+(atWar(i,me)?' · <span style="color:var(--bad)">at war with you</span>':''):'Destroyed'}</span></span>${badge(t.tier,22)}</button>`}
+ h+=`<button class="btn warn" data-a="endask" style="width:100%;margin-top:16px">${NET.on&&!NET.host?'Only the host can end the game':'End the game and score'}</button>`;return h}
+/* Do next: the three things most worth doing right now */
+function renderNext(){setH($('#next'),`<div class="nh">Do next</div><div class="acts">${advisor()}</div>`)}
+/* the right-hand window, opened on demand */
+function renderWin(){const el=$('#win');let h='',t='';const k=panel.k;
+ if(k==='fac'){const F=G.fac[panel.id];if(!F||!F.alive&&!isP(panel.id))panel={k:'diplo'};else{t='Diplomacy';h=facPanel(panel.id)}}
+ if(panel.k==='diplo'){t='Diplomacy';h=diploPanel()}if(panel.k==='realm'){t='Realm';h=realmPanel()}if(panel.k==='goals'){t='Goals';h=goalsPanel()}if(panel.k==='log'){t='Event log';h=logPanel()}
+ if(!h){el.classList.add('hidden');return}el.classList.remove('hidden');setH($('#winT'),t);setH($('#winB'),h)}
+function logPanel(){const me=H_();const ev=G.ev.filter(e=>e.k==='phase'||e.k==='crit'||e.who.includes(me)||e.who.some(isP)).slice(-120).reverse();return`<div class="flist">${ev.map(e=>`<div class="ev ${e.who.includes(me)&&e.k==='info'?'pol':e.k}" data-a="goto" data-id="${e.sid}"><time>${fmtT(e.t)}</time><span>${esc(e.txt)}</span></div>`).join('')}</div>`}
+function renderFeed(){const me=H_();const ev=G.ev.filter(e=>e.k==='phase'||e.k==='crit'||e.who.includes(me)||e.who.some(isP)).slice(-4).reverse();
+ setH($('#feed'),ev.map((e,i)=>`<div class="ev ${e.who.includes(me)&&e.k==='info'?'pol':e.k}${(e.n||0)>lastEvN-3&&G.t-e.t<4?' fresh':''}" data-a="goto" data-id="${e.sid}" style="opacity:${1-i*0.18}"><time>${fmtT(e.t)}</time><span>${esc(e.txt)}</span></div>`).join(''))}
+/* ---------- the dock: what you selected, and everything you can do with it ---------- */
+function ab(label,sub,r,attrs,pri,cost){const ok=r&&r.ok;const why=!ok&&r&&r.why?r.why:'';return`<button class="ab ${pri&&ok?'pri':''}" ${ok?'':'disabled'} ${attrs}${tipA(label,sub,why)}><b>${esc(label)}</b>${cost&&ok?`<small>${esc(cost)}</small>`:''}</button>`}
+function renderDock(){const me=H_();const fl=selFleet();let info='',acts='';
+ if(fl){[info,acts]=dockFleet(fl)}
+ else if(sel&&sel.k==='fleet'){const f2=G.fleets.find(x=>x.id===sel.id);if(f2)[info,acts]=dockEnemy(f2);else sel=null}
+ if(!info&&sel&&sel.k==='sys'&&G.sys[sel.id])[info,acts]=dockSys(G.sys[sel.id]);
+ if(!info)[info,acts]=dockNone();
+ setH($('#info'),info);setH($('#actbar'),acts)}
+function stat(k,v,tip,cls){return`<span class="st ${cls||''}"${tipA(k,tip)}><i>${k}</i><b>${v}</b></span>`}
+function dockNone(){const me=H_(),f=G.fac[me];
+ return[`<div class="ih">${emb(f.key,f.color,28)}<h2 style="color:${f.color}">${esc(f.name)}</h2></div><p class="ihint">Select a system or an army.</p>`,'']}
+function dockSys(s){const me=H_(),f=G.fac[me],o=s.owner,O=o>=0?G.fac[o]:null;const out=Math.round(o>=0?sysOut(s,o):DEV_OUT[s.dev]);
+ const tg=[];if(s.fog)tg.push(['Last seen','fog',lastSeen(s)+'. Armies there are hidden.']);if(o>=0&&o!==me&&atWar(o,me))tg.push(['At war','bad','You are at war with the owner']);if(s.cap)tg.push(['Capital','','The owner’s capital']);if(s.throne)tg.push(['Throneworld','','Seat of the old empire']);else if(s.crown)tg.push(['Crown World','','A world of the old empire']);if(s.hub)tg.push(['Trade Hub','','+25% output']);if(s.occ>G.t)tg.push(['Occupied','bad','No output for '+Math.ceil(s.occ-G.t)+' s']);if(O&&O.overlord>=0)tg.push(['Subject','','Subject of '+G.fac[O.overlord].name]);if(O&&O.union)tg.push(['Union','','Member of the Korva Union']);
+ let info=`<div class="ih"><span class="dot" style="background:${fcol(o)}"></span><h2>${esc(s.name)}</h2><span class="own" style="color:${fcol(o)}">${esc(fname(o))}</span>${tg.map(([t,c,d])=>`<span class="tag ${c||''}"${tipA(t,d)}>${esc(t)}</span>`).join('')}</div>`;
+ info+=`<div class="sts">${stat('Colony',s.dev+'/5','Level of the colony. Each level adds output.')}${stat('Output',out,'Credits per year')}${stat('Defense',Math.round(s.def!=null?s.def:defMax(s)),'How long a siege takes')}${s.sb?stat('Starbase',['','I','II'][s.sb],'Fires on attackers and adds defense'):''}${s.yard?stat('Shipyard','✓','Ships can be built here'):''}${o>=0&&s.unrest>=20?stat('Unrest',Math.round(s.unrest),'At 50+ the system may revolt',s.unrest>=50?'bad':''):''}</div>`;
+ const notes=[];if(s.job&&o===me){const L={dev:'Colony level '+(s.dev+1),sb:'Starbase',yard:'Shipyard',flag:'Flagship'}[s.job.k];notes.push(`Building ${L} · ${Math.ceil(s.job.end-G.t)} s`)}if(s.q.length&&o===me)notes.push('Queue: '+s.q.map(q=>SHIP[q.c].name+(q.end?' '+Math.max(0,Math.ceil(q.end-G.t))+' s':'')).join(', '));if(s.inc)notes.push('Uprising · '+Math.ceil(s.inc.end-G.t)+' s');if(s.outpost)notes.push('Outpost by '+fname(s.outpost.by)+' · '+Math.ceil(s.outpost.end-G.t)+' s');
+ const here=G.fleets.filter(x=>x.at===s.id&&!x.mv);
+ if(notes.length||here.length)info+=`<div class="inotes">${notes.map(n=>`<span>${esc(n)}</span>`).join('')}${here.map(x=>`<button class="chipb" data-a="${x.own===me?'selfleet':'noop'}" data-id="${x.id}"${tipA(x.own===me?'Your army':fname(x.own)+' army',comp(x)+(x.own===me?'. Click to select.':''))}><i style="background:${fcol(x.own)}"></i>${Math.round(strF(x))}</button>`).join('')}</div>`;
+ let acts='';
+ if(o===me){const jb=s.job;const other=k=>jb?{ok:false,why:jb.k===k?'Under construction: '+Math.ceil(jb.end-G.t)+' s':'Another building is under construction here'}:null;
+  {const r=s.dev>=5?{ok:false,why:'Fully upgraded'}:other('dev')||buildJob(me,s.id,'dev');const g=devGain(s,me);acts+=ab('Upgrade colony','+'+Math.round(g*10)/10+' credits a year'+(r.cost?', pays back in '+Math.ceil(parseInt(r.cost)/Math.max(0.1,g))+' years':''),r,`data-a="job" data-id="${s.id}" data-x="dev"`,true,r.cost)}
+  {const r=s.sb>=2?{ok:false,why:'Fully upgraded'}:other('sb')||buildJob(me,s.id,'sb');acts+=ab('Starbase '+(s.sb?'II':'I'),'Adds defense and fires on attackers',r,`data-a="job" data-id="${s.id}" data-x="sb"`,false,r.cost)}
+  {const r=s.yard?{ok:false,why:'Already built'}:other('yard')||buildJob(me,s.id,'yard');acts+=ab('Shipyard','Lets you build ships here',r,`data-a="job" data-id="${s.id}" data-x="yard"`,false,r.cost)}
+  if(f.flagLost&&s.cap){const r=other('flag')||buildJob(me,s.id,'flag');acts+=ab('Flagship','Rebuild your flagship',r,`data-a="job" data-id="${s.id}" data-x="flag"`,false,r.cost)}
+  acts+='<span class="sep"></span>';
+  for(const c of['L','N','S']){const r=buildShip(me,s.id,c);acts+=ab(SHIP[c].name,({L:'Fast and cheap. Beats Siege.',N:'Main battle ship. Beats Light.',S:'Takes systems. Needs an escort.'})[c]+' Ready in '+SHIP[c].build/YEAR+' yr.',r,`data-a="build" data-id="${s.id}" data-x="${c}"`,false,r.cost||SHIP[c].cost+' ₵')}}
+ else{if(o>=0)acts+=ab('Diplomacy','War, peace and treaties with '+fname(o),{ok:true},`data-a="fac" data-id="${o}"`,true);
+  const claimR=o>=0?{ok:false,why:'Owned by '+fname(o)}:s.outpost?{ok:false,why:'An outpost is already being founded'}:G.fleets.some(x=>x.own===me)?{ok:true}:{ok:false,why:'You have no army'};
+  acts+=ab('Claim','Your nearest army flies here and founds an outpost',claimR,`data-a="claim" data-id="${s.id}"`,o<0);
+  if(me===DEX)acts+=ab('Incite','An uprising of strength 60+ flips an ungarrisoned system to you',o<0?{ok:false,why:'Unclaimed'}:act(me,'incite',s.id,true),`data-a="act" data-n="incite" data-x="${s.id}"`)}
+ return[info,acts]}
+function fleetStats(fl){return`<div class="sts">${stat('Strength',Math.round(strF(fl)),'Overall fighting power')}${fl.n.F>0.01?stat('Flagship','1','Your faction’s flagship'):''}${stat('Line',Math.ceil(fl.n.N-0.05),'Main battle ships. Beat Light.')}${stat('Light',Math.ceil(fl.n.L-0.05),'Fast raiders. Beat Siege.')}${stat('Siege',Math.ceil(fl.n.S-0.05),'Take systems once defenders are gone')}</div>`}
+function dockFleet(fl){const me=H_();const f=G.fac[me];const where=fl.mv?'→ '+G.sys[fl.mv.to].name:'at '+G.sys[fl.at].name;
+ let info=`<div class="ih"><span class="dot" style="background:${f.color}"></span><h2>Your army</h2><span class="own">${esc(where)}${fl.claim!=null?' · claiming '+esc(G.sys[fl.claim].name):''}</span></div>`+fleetStats(fl);
+ let acts='';
+ if(sel.to!=null){const s=G.sys[sel.to];const e=eta(fl,sel.to);const o=s.owner;const hostile=o>=0&&o!==me&&atWar(o,me);const fc=hostile||(G._at[s.id]||[]).some(x=>x.own!==me&&atWar(x.own,me))?forecast(fl,sel.to):null;
+  info+=`<div class="inotes"><span class="tgt">→ <b>${esc(s.name)}</b>${e?' · '+Math.ceil(e.t)+' s':''}${fc?' · <b style="color:'+fc.c+'">'+fc.t+'</b>':o>=0&&o!==me&&!hostile?' · at peace, no battle':''}</span></div>`;
+  acts=ab('Move','Go to '+s.name+' (Enter, or click it again)',e?{ok:true}:{ok:false,why:'No route'},'data-a="fconfirm"',true);
+  if(o<0&&!s.outpost)acts+=ab('Move and claim','Founds an outpost on arrival',e?{ok:true}:{ok:false,why:'No route'},`data-a="fclaim" data-id="${s.id}"`);
+  acts+=ab('Cancel','Pick another target (Esc or right-click)',{ok:true},'data-a="fretarget"')}
+ else{info+=`<div class="inotes"><span class="tgt pulse">Click a destination</span></div>`;
+  const s=G.sys[fl.at];
+  acts+=ab('Found outpost','Claim this unowned system',fl.mv?{ok:false,why:'Army is moving'}:act(me,'outpost',s.id,true),`data-a="act" data-n="outpost" data-x="${s.id}"`);
+  if(me===RAV)acts+=ab('Plunder','Take credits; the system loses a level',act(me,'plunder',fl.id,true),`data-a="act" data-n="plunder" data-x="${fl.id}"`);
+  const tt=tot(fl);acts+=ab('Split','Divide into two armies',tt<2?{ok:false,why:'Too few ships'}:fl.mv?{ok:false,why:'Army is moving'}:{ok:true},`data-a="split" data-id="${fl.id}"`);
+  const others=fl.mv?[]:G.fleets.filter(x=>x!==fl&&x.own===me&&x.at===fl.at&&!x.mv);acts+=ab('Merge','Join your other armies here',others.length?{ok:true}:{ok:false,why:'No other army here'},`data-a="merge" data-id="${fl.id}"`);
+  acts+=ab('Stop','Cancel the current route',fl.path.length||fl.claim!=null?{ok:true}:{ok:false,why:'No route to cancel'},`data-a="stop" data-id="${fl.id}"`)}
+ return[info,acts]}
+function dockEnemy(fl){const me=H_();const o=fl.own;const where=fl.mv?'→ '+G.sys[fl.mv.to].name:'at '+G.sys[fl.at].name;
+ const info=`<div class="ih"><span class="dot" style="background:${fcol(o)}"></span><h2 style="color:${fcol(o)}">${esc(fname(o))}</h2><span class="own">${esc(where)}</span>${atWar(o,me)?'<span class="tag bad">At war</span>':''}</div>`+fleetStats(fl);
+ return[info,ab('Diplomacy','War, peace and treaties with '+fname(o),{ok:true},`data-a="fac" data-id="${o}"`,true)]}

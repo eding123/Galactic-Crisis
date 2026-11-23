@@ -5,7 +5,7 @@ function loadSettings(){try{const s=JSON.parse(localStorage.getItem('gc.settings
 function saveSettings(){try{localStorage.setItem('gc.settings',JSON.stringify(SET))}catch(e){}}
 function applySettings(){document.documentElement.style.setProperty('--uis',SET.uiScale);document.body.classList.toggle('noscan',!SET.scan);AU.vol()}
 /* ---------- camera helpers ---------- */
-function viewBox(){if(screen!=='game'&&screen!=='brief')return{l:0,r:W,t:0,b:H};const L=$('#left').getBoundingClientRect(),Rr=$('#right').getBoundingClientRect(),T=$('#top').getBoundingClientRect();return{l:L.right+8,r:Rr.left-8,t:T.bottom+8,b:H-8}}
+function viewBox(){if(screen!=='game'&&screen!=='brief')return{l:0,r:W,t:0,b:H};const T=$('#top').getBoundingClientRect(),D=$('#dock').getBoundingClientRect(),Wn=$('#win');const r=Wn.classList.contains('hidden')?W-12:Wn.getBoundingClientRect().left-8;return{l:12,r,t:T.bottom+8,b:(D.top||H)-8}}
 function focusOn(wx,wy,z,box){const v=box||viewBox();z=clamp(z||cam.z,ZMIN,ZMAX);camGo={x:wx-((v.l+v.r)/2-W/2)/z,y:wy-((v.t+v.b)/2-H/2)/z,z}}
 function fitView(instant,box){if(!G)return;let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for(const s of G.sys){x1=Math.min(x1,s.x);y1=Math.min(y1,s.y);x2=Math.max(x2,s.x);y2=Math.max(y2,s.y)}const v=box||viewBox();const z=clamp(Math.min((v.r-v.l)/(x2-x1+120),(v.b-v.t)/(y2-y1+120)),ZMIN,ZMAX);focusOn((x1+x2)/2,(y1+y2)/2,z,v);if(instant){cam={...camGo};camGo=null}}
 function homeView(instant){const f=G.fac[H_()];let id=f.cap>=0&&G.sys[f.cap].owner===H_()?f.cap:ownList(H_())[0];if(id==null){const o=G.fleets.find(x=>x.own===H_());if(o)id=o.at}if(id==null)return fitView(instant);const s=G.sys[id];focusOn(s.x,s.y,Math.max(cam.z,0.85));if(instant){cam={...camGo};camGo=null}}
@@ -22,18 +22,25 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();if(screen!=='game')return;camGo=null;const[wx,wy]=toW(e.clientX,e.clientY);cam.z=clamp(cam.z*Math.exp(-e.deltaY*0.0013),ZMIN,ZMAX);const[nx,ny]=toW(e.clientX,e.clientY);cam.x+=wx-nx;cam.y+=wy-ny},{passive:false});
 miniC.addEventListener('pointerdown',e=>{const w=miniToWorld(e);if(w){focusOn(w[0],w[1]);AU.play('click')}const mv=ev=>{const p=miniToWorld(ev);if(p){camGo=null;const v=viewBox();cam.x=p[0]-((v.l+v.r)/2-W/2)/cam.z;cam.y=p[1]-((v.t+v.b)/2-H/2)/cam.z}};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
 function click(x,y){const me=H_();const fl=selFleet();const h=hitTest(x,y,!!fl);
- if(fl){if(h&&h.k==='fleet'){const f2=G.fleets.find(f=>f.id===h.id);if(f2&&f2.own===me){sel={k:'fleet',id:f2.id,to:null};panel={k:'fleet',id:f2.id};AU.play('select');renderUI();return}if(f2)setTarget(f2.mv?f2.mv.to:f2.at)}
-  else if(h&&h.k==='sys'){if(h.id===fl.at&&!fl.mv)sel.to=null;else setTarget(h.id)}else{sel=null;if(panel.k==='fleet')panel={k:'realm'};AU.play('close')}renderUI();return}
- if(!h){if(sel){sel=null;if(panel.k==='sys')panel={k:'realm'}}renderUI();return}
- if(h.k==='fleet'){const f2=G.fleets.find(f=>f.id===h.id);if(f2&&f2.own===me){sel={k:'fleet',id:f2.id,to:null};panel={k:'fleet',id:f2.id};AU.play('select');renderUI();return}const sid=f2.mv?f2.mv.to:f2.at;h.k='sys';h.id=sid}
- sel={k:'sys',id:h.id};panel={k:'sys',id:h.id};AU.play('click');renderUI();$('#sel').scrollTop=0}
-function rclick(x,y){const fl=selFleet();if(!fl){const h=hitTest(x,y,false);if(h&&h.k==='fleet'){const f2=G.fleets.find(f=>f.id===h.id);if(f2&&f2.own===H_()){sel={k:'fleet',id:f2.id,to:null};panel={k:'fleet',id:f2.id};AU.play('select');renderUI()}}return}
- const h=hitTest(x,y,true);if(!h||h.k!=='sys')return;if(sel.to===h.id){confirmMove();return}if(h.id===fl.at&&!fl.mv)return;setTarget(h.id);renderUI()}
+ if(fl){if(h&&h.k==='fleet'){const f2=G.fleets.find(f=>f.id===h.id);if(f2&&f2.own===me){sel={k:'fleet',id:f2.id,to:null};AU.play('select');renderUI();return}if(f2)setTarget(f2.mv?f2.mv.to:f2.at)}
+  else if(h&&h.k==='sys'){if(sel.to===h.id){confirmMove();return}if(h.id===fl.at&&!fl.mv)sel.to=null;else setTarget(h.id)}else{sel=null;AU.play('close')}renderUI();return}
+ if(!h){if(sel){sel=null}renderUI();return}
+ if(h.k==='fleet'){const f2=G.fleets.find(f=>f.id===h.id);if(f2){sel={k:'fleet',id:f2.id,to:null};AU.play('select');renderUI();return}}
+ sel={k:'sys',id:h.id};AU.play('click');renderUI()}
+function rclick(x,y){if(selFleet()&&sel.to!=null)sel.to=null;else sel=null;AU.play('close');renderUI()}
+function layoutVars(){const n=$('#next'),d=$('#dock');const st=document.documentElement.style;st.setProperty('--nexth',(n.offsetHeight+10)+'px');st.setProperty('--dockh',(d.offsetHeight+10)+'px')}
+function cycleArmy(){const mine=G.fleets.filter(f=>f.own===H_());if(!mine.length){toast('You have no armies',true);return}const i=sel&&sel.k==='fleet'?mine.findIndex(f=>f.id===sel.id):-1;const fl=mine[(i+1)%mine.length];sel={k:'fleet',id:fl.id,to:null};AU.play('select');renderUI();const fp=fleetPos(fl);const s=fp||G.sys[fl.at];focusOn(s.x,s.y,Math.max(cam.z,0.8))}
 function setTarget(id){sel.to=id;AU.play('target')}
-function confirmMove(){const fl=selFleet();if(!fl||sel.to==null)return;const to=sel.to;const e=eta(fl,to);cmd({a:'move',id:fl.id,to},r=>{if(r.ok){toast('Army moving to '+G.sys[to].name+(e?' · arrives in '+Math.ceil(e.t)+' s':''));AU.play('confirm')}else toast(r.why||'No route to that system',true);renderUI()});sel=null;if(panel.k==='fleet')panel={k:'realm'};renderUI()}
+function confirmMove(){const fl=selFleet();if(!fl||sel.to==null)return;const to=sel.to;const e=eta(fl,to);cmd({a:'move',id:fl.id,to},r=>{if(r.ok){toast('Army moving to '+G.sys[to].name+(e?' · arrives in '+Math.ceil(e.t)+' s':''));AU.play('confirm')}else toast(r.why||'No route to that system',true);renderUI()});sel=null;renderUI()}
+/* ---------- hover tooltips for interface elements: details live here, not on screen ---------- */
+{let tipEl=null;const ut=$('#uitip');const hide=()=>{tipEl=null;ut.classList.add('hidden')};
+ document.addEventListener('pointerover',e=>{const el=e.target.closest('[data-td],[data-tw]');if(el===tipEl)return;if(!el){hide();return}tipEl=el;const d=el.dataset;
+  ut.innerHTML=(d.tt?`<b>${esc(d.tt)}</b>`:'')+(d.td?`<div>${esc(d.td)}</div>`:'')+(d.tw?`<div class="w">${esc(d.tw)}</div>`:'');ut.classList.remove('hidden');
+  const r=el.getBoundingClientRect(),z=SET.uiScale;const tw=ut.offsetWidth*z,th=ut.offsetHeight*z;let x=r.left+r.width/2-tw/2,y=r.top-th-8;if(y<6)y=r.bottom+8;x=Math.max(6,Math.min(innerWidth-tw-6,x));ut.style.left=x/z+'px';ut.style.top=y/z+'px'});
+ document.addEventListener('pointerdown',hide);document.addEventListener('scroll',hide,true)}
 /* ---------- buttons ---------- */
 document.addEventListener('pointerover',e=>{const b=e.target.closest('.btn,.act,.menu button,.frow,.riv,.fcard,.tabs button,.sizes button,.hownav button,.seg button,#tools button,.spd button');if(b&&!b.disabled&&!b.contains(e.relatedTarget))AU.play('hover')});
-for(const id of['#left','#right','#cards','#log','#top','#order','#mini'])$(id).addEventListener('pointerdown',()=>{uiHold=true});document.addEventListener('pointerup',()=>{if(uiHold)setTimeout(()=>{uiHold=false},80)});
+for(const id of['#dock','#next','#win','#goal','#cards','#log','#top','#tools'])$(id).addEventListener('pointerdown',()=>{uiHold=true});document.addEventListener('pointerup',()=>{if(uiHold)setTimeout(()=>{uiHold=false},80)});
 document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a;const me=G&&G.human>=0?G.human:-1;let r=null;
  const quiet=['noop','mode'];if(!quiet.includes(a)&&!['fconfirm','command','launch','job','build','buildordu','act','peace','loan','card'].includes(a))AU.play('click');
  // front end
@@ -78,18 +85,21 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(!G||me<0)return;
  // game
  if(a==='speed'){const s=+el.dataset.s;if(NET.on&&s>0&&!NET.host&&!NET.paused){toast('Only the host changes the game speed',true);return}setSpeed(s);return}
- if(a==='view'){panel={k:el.dataset.v};if(sel&&sel.k==='sys')sel=null;renderUI();$('#sel').scrollTop=0;return}
- if(a==='fac'){panel={k:'fac',id:+el.dataset.id};renderUI();$('#sel').scrollTop=0;return}
+ if(a==='view'){const v=el.dataset.v;panel=panel.k===v&&!el.closest('#win')?{k:'none'}:{k:v};renderUI();$('#winB').scrollTop=0;return}
+ if(a==='wclose'){panel={k:'none'};renderUI();return}
+ if(a==='nextarmy'){cycleArmy();return}
+ if(a==='claim'){cmd({a:'claim',sid:+el.dataset.id},r=>{if(r.ok){AU.play('confirm');toast(r.msg||'Army sent');if(r.id)sel={k:'fleet',id:r.id,to:null}}else toast(r.why,true);renderUI()});return}
+ if(a==='fclaim'){const fl=selFleet();cmd({a:'claim',sid:+el.dataset.id},r=>{if(r.ok){AU.play('confirm');toast(r.msg||'Army sent')}else toast(r.why,true);renderUI()});sel=null;renderUI();return}
+ if(a==='fac'){panel={k:'fac',id:+el.dataset.id};renderUI();$('#winB').scrollTop=0;return}
  if(a==='noop')return;
- if(a==='fcancel'){sel=null;if(panel.k==='fleet')panel={k:'realm'};renderUI();return}
+ if(a==='fcancel'){sel=null;renderUI();return}
  if(a==='fretarget'){if(sel)sel.to=null;renderUI();return}
- if(a==='fdetails'){const fl=selFleet();if(fl)panel={k:'fleet',id:fl.id};renderUI();return}
  if(a==='fconfirm'){confirmMove();return}
  if(a==='home'){homeView();return}
  if(a==='mode'){mode=el.dataset.m;syncModes();AU.play('click');return}
  if(a==='zoom'){const z=+el.dataset.z;if(z===0)fitView();else{const v=viewBox();const[cx,cy]=toW((v.l+v.r)/2,(v.t+v.b)/2);focusOn(cx,cy,cam.z*(z>0?1.3:0.77))}return}
- if(a==='selfleet'){sel={k:'fleet',id:+el.dataset.id,to:null};panel={k:'fleet',id:sel.id};const fl=G.fleets.find(f=>f.id===sel.id);AU.play('select');renderUI();if(fl)focusSys(fl.mv?fl.mv.to:fl.at);return}
- if(a==='goto'){const id=+el.dataset.id;if(id>=0){sel={k:'sys',id};panel={k:'sys',id};renderUI();focusSys(id);$('#sel').scrollTop=0}return}
+ if(a==='selfleet'){sel={k:'fleet',id:+el.dataset.id,to:null};const fl=G.fleets.find(f=>f.id===sel.id);AU.play('select');renderUI();if(fl)focusSys(fl.mv?fl.mv.to:fl.at);return}
+ if(a==='goto'){const id=+el.dataset.id;if(id>=0){sel={k:'sys',id};renderUI();focusSys(id)}return}
  const done=(r,okMsg)=>{if(r.ok){AU.play(r.snd||'confirm');const m=r.msg||okMsg;if(m)toast(m)}else toast(r.why||'Not possible',true);renderUI()};
  const num=v=>v!=null&&/^-?\d+$/.test(v)?+v:v;const d=el.dataset;
  if(a==='act'){const lbl=el.querySelector('b')?el.querySelector('b').textContent:'Done';cmd({a:'act',n:d.n,x:num(d.x)},r=>done(r,lbl+': done'));return}
@@ -98,7 +108,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='build'){cmd({a:'build',id:+d.id,x:d.x},r=>done(r));return}
  if(a==='buildordu'){cmd({a:'build',id:'ordu',x:d.c},r=>done(r));return}
  if(a==='job'){cmd({a:'job',id:+d.id,x:d.x},r=>done(r));return}
- if(a==='split'){cmd({a:'split',id:+d.id},r=>{if(r.ok&&r.id){sel={k:'fleet',id:r.id,to:null};panel={k:'fleet',id:r.id}}done(r)});return}
+ if(a==='split'){cmd({a:'split',id:+d.id},r=>{if(r.ok&&r.id){sel={k:'fleet',id:r.id,to:null}}done(r)});return}
  if(a==='merge'){cmd({a:'merge',id:+d.id},r=>done(r));return}
  if(a==='stop'){cmd({a:'stop',id:+d.id},r=>done(r));return}
  if(a==='card'){const c=G.cards.find(k=>k.id===+d.id);if(c){cmd({a:'card',id:c.id,o:d.o===''?null:+d.o},r=>{if(!r.ok)toast(r.why,true);renderUI()});AU.play(c.kind==='info'?'close':'confirm');G.cards=G.cards.filter(k=>k!==c);renderCards()}return}
@@ -114,20 +124,20 @@ document.addEventListener('keydown',e=>{AU.resume();if(e.target.closest&&e.targe
  if(k==='Enter'&&NET.on&&!(selFleet()&&sel.to!=null)){e.preventDefault();openChat();return}
  if(k===' '){e.preventDefault();if(NET.on)setSpeed(gamePaused()?(lastSpd||1):0);else if(G.speed){lastSpd=G.speed;setSpeed(0)}else setSpeed(lastSpd||1);AU.play('click')}
  else if(k==='1'||k==='2'||k==='3'){if(NET.on&&!NET.host){toast('Only the host changes the game speed',true);return}lastSpd=+k;setSpeed(+k);AU.play('click')}
- else if(k==='Escape'){if(selFleet()&&sel.to!=null){sel.to=null}else if(sel){sel=null;if(panel.k==='sys'||panel.k==='fleet')panel={k:'realm'}}else{openModal('pause');return}renderUI()}
+ else if(k==='Escape'){if(selFleet()&&sel.to!=null){sel.to=null}else if(sel){sel=null}else if(panel.k!=='none'){panel={k:'none'}}else{openModal('pause');return}renderUI()}
  else if(k==='Enter'){if(selFleet()&&sel.to!=null)confirmMove()}
- else if(k==='Tab'){e.preventDefault();const mine=G.fleets.filter(f=>f.own===H_());if(mine.length){const i=sel&&sel.k==='fleet'?mine.findIndex(f=>f.id===sel.id):-1;const fl=mine[(i+1)%mine.length];sel={k:'fleet',id:fl.id,to:null};panel={k:'fleet',id:fl.id};AU.play('select');renderUI();const s=G.sys[fl.mv?fl.mv.to:fl.at];focusOn(s.x,s.y,Math.max(cam.z,0.8))}}
+ else if(k==='Tab'){e.preventDefault();cycleArmy()}
  else if(k==='h'||k==='H'){homeView()}else if(k==='f'||k==='F'){fitView()}
- else if(k==='q'||k==='Q'||k==='r'||k==='R'){panel={k:'realm'};renderUI();AU.play('click')}else if(k==='e'||k==='E'){panel={k:'diplo'};renderUI();AU.play('click')}
+ else if(k==='q'||k==='Q'||k==='r'||k==='R'){panel=panel.k==='realm'?{k:'none'}:{k:'realm'};renderUI();AU.play('click')}else if(k==='e'||k==='E'){panel=panel.k==='diplo'||panel.k==='fac'?{k:'none'}:{k:'diplo'};renderUI();AU.play('click')}else if(k==='g'||k==='G'){panel=panel.k==='goals'?{k:'none'}:{k:'goals'};renderUI();AU.play('click')}else if(k==='l'||k==='L'){panel=panel.k==='log'?{k:'none'}:{k:'log'};renderUI();AU.play('click')}
  else if(k==='m'||k==='M'){mode=mode==='pol'?'eco':'pol';syncModes();AU.play('click')}
  else if(k==='+'||k==='='){$('#tools [data-z="1"]').click()}else if(k==='-'||k==='_'){$('#tools [data-z="-1"]').click()}
  else if(k==='F5'){if(NET.on){if(NET.host){netSend({t:'save'})}else toast('Only the host can save a multiplayer game',true)}else if(writeSave('quick')){toast('Quick saved');AU.play('build')}}else if(k==='F9'){if(NET.on)toast('Loading is done from the lobby in multiplayer',true);else if(readSave('quick'))loadSave('quick');else toast('No quick save yet',true)}});
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());
 /* ---------- game start ---------- */
-function begin(k){const seed=(Date.now()%100000)+1;newGame(seed,k,sizeChoice,{fog:SET.fog!==false});refresh();economySec();G.speed=0;useSim(G);sel=null;hover=null;panel={k:'realm'};endArm=0;acc=0;lastPhase=1;lastEvN=G.evn||0;seenCards=new Set();histT=0;autoT=0;mode='pol';syncModes();terr.sig='';
+function begin(k){const seed=(Date.now()%100000)+1;newGame(seed,k,sizeChoice,{fog:SET.fog!==false});refresh();economySec();G.speed=0;useSim(G);sel=null;hover=null;panel={k:'none'};endArm=0;acc=0;lastPhase=1;lastEvN=G.evn||0;seenCards=new Set();histT=0;autoT=0;mode='pol';syncModes();terr.sig='';
  enterGame();renderBrief();homeView(true);AU.play('open')}
-function enterGame(){const f=G.fac[G.human];document.documentElement.style.setProperty('--me',f.color);$('#meEmb').innerHTML=EMB[f.key].replace(/C/g,f.color);$('#meName').textContent=f.name;$('#meType').textContent=PDEF[G.human].type;running=true;show('game');resize();terrUpdate(true);renderUI()}
+function enterGame(){const f=G.fac[G.human];document.documentElement.style.setProperty('--me',f.color);$('#meEmb').innerHTML=EMB[f.key].replace(/C/g,f.color);$('#meName').textContent=f.name;$('#meType').textContent=PDEF[G.human].type;running=true;show('game');resize();terrUpdate(true);renderUI();layoutVars()}
 let running=false;
 /* ---------- events to sound ---------- */
 function eventSounds(){const me=H_();let snd=null,msg=null,bad=false;for(const e of G.ev){if(!e.n||e.n<=lastEvN)continue;if(e.k==='phase')continue;const mine=e.who.includes(me);if(!mine&&e.k!=='crit')continue;
@@ -153,7 +163,7 @@ function frameBody(ts){const dt=Math.min(0.25,last?(ts-last)/1000:0);last=ts;
   if(mx||my){camGo=null;cam.x+=mx*sp;cam.y+=my*sp}
   if((mx||my||camGo)&&hover){hover=null;$('#tip').classList.add('hidden')}}
  if(G)draw();
- uiT+=dt;if(uiT>0.25&&screen==='game'&&!uiHold&&G&&G.human>=0){uiT=0;renderUI();if(NET.on){renderPlayers();if(!chatOpen)renderChat()}}
+ uiT+=dt;if(uiT>0.25&&screen==='game'&&!uiHold&&G&&G.human>=0){uiT=0;renderUI();layoutVars();if(NET.on){renderPlayers();if(!chatOpen)renderChat()}}
  miniT2+=dt;if(miniT2>0.2&&screen==='game'){miniT2=0;drawMini()}}
 /* ---------- boot ---------- */
 addEventListener('resize',()=>{resize();if(screen==='title')fitView(true,{l:W*0.34,r:W-20,t:20,b:H-20})});
