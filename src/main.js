@@ -3,7 +3,7 @@ let acc=0,last=0,uiT=0,miniT2=0,lastPhase=1,lastSpd=1,drag=null,mouse={x:-1,y:-1
 /* ---------- settings ---------- */
 function loadSettings(){try{const s=JSON.parse(localStorage.getItem('gc.settings')||'{}');Object.assign(SET,s)}catch(e){}applySettings()}
 function saveSettings(){try{localStorage.setItem('gc.settings',JSON.stringify(SET))}catch(e){}}
-function applySettings(){document.documentElement.style.setProperty('--uis',SET.uiScale);document.body.classList.toggle('noscan',!SET.scan);AU.vol()}
+function applySettings(){document.documentElement.style.setProperty('--uis',SET.uiScale);document.body.classList.toggle('noscan',!SET.scan);AU.vol();syncTerr()}
 /* ---------- camera helpers ---------- */
 function viewBox(){if(screen!=='game'&&screen!=='brief')return{l:0,r:W,t:0,b:H};const T=$('#top').getBoundingClientRect(),D=$('#dock').getBoundingClientRect(),Wn=$('#win');const r=Wn.classList.contains('hidden')?W-12:Wn.getBoundingClientRect().left-8;return{l:12,r,t:T.bottom+8,b:(D.top||H)-8}}
 function focusOn(wx,wy,z,box){const v=box||viewBox();z=clamp(z||cam.z,ZMIN,ZMAX);camGo={x:wx-((v.l+v.r)/2-W/2)/z,y:wy-((v.t+v.b)/2-H/2)/z,z}}
@@ -33,6 +33,8 @@ function sendArmy(fl,to){const s=G.sys[to];const e=eta(fl,to);
  if(to===fl.at&&!fl.mv){if(s.owner<0&&!s.outpost)cmd({a:'claim',sid:to,fid:fl.id},r=>{toast(r.ok?r.msg:r.why,!r.ok);if(r.ok)AU.play('confirm');renderUI()});return}
  if(s.owner<0&&!s.outpost){cmd({a:'claim',sid:to,fid:fl.id},r=>{if(r.ok){AU.play('confirm');toast('Moving to claim '+s.name+(e?' · arrives in '+Math.ceil(e.t)+' s':''))}else toast(r.why,true);renderUI()});return}
  cmd({a:'move',id:fl.id,to},r=>{if(r.ok){toast('Army moving to '+s.name+(e?' · arrives in '+Math.ceil(e.t)+' s':''));AU.play('confirm')}else toast(r.why||'No route to that system',true);renderUI()})}
+function toggleTerr(){SET.terr=!SET.terr;saveSettings();syncTerr();AU.play('click');toast(SET.terr?'Territory shown':'Territory hidden')}
+function syncTerr(){const b=$('#terrBtn');if(b)b.setAttribute('aria-pressed',SET.terr?'true':'false')}
 function layoutVars(){const n=$('#next'),d=$('#dock');const st=document.documentElement.style;st.setProperty('--nexth',(n.offsetHeight+10)+'px');st.setProperty('--dockh',(d.offsetHeight+10)+'px')}
 function cycleArmy(){const mine=G.fleets.filter(f=>f.own===H_());if(!mine.length){toast('You have no armies',true);return}const i=sel&&sel.k==='fleet'?mine.findIndex(f=>f.id===sel.id):-1;const fl=mine[(i+1)%mine.length];sel={k:'fleet',id:fl.id,to:null};AU.play('select');renderUI();const fp=fleetPos(fl);const s=fp||G.sys[fl.at];focusOn(s.x,s.y,Math.max(cam.z,0.8))}
 function setTarget(id){sel.to=id;AU.play('target')}
@@ -96,6 +98,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='nextarmy'){cycleArmy();return}
  if(a==='claim'){cmd({a:'claim',sid:+el.dataset.id},r=>{if(r.ok){AU.play('confirm');toast(r.msg||'Army sent');if(r.id)sel={k:'fleet',id:r.id,to:null}}else toast(r.why,true);renderUI()});return}
  if(a==='fclaim'){const fl=selFleet();cmd({a:'claim',sid:+el.dataset.id},r=>{if(r.ok){AU.play('confirm');toast(r.msg||'Army sent')}else toast(r.why,true);renderUI()});sel=null;renderUI();return}
+ if(a==='terr'){toggleTerr();return}
  if(a==='fac'){const same=panel.k==='fac'&&panel.id===+el.dataset.id;panel={k:'fac',id:+el.dataset.id};HL=el.dataset.hl?{n:el.dataset.hl,t0:performance.now()}:null;if(!same||!HL)$('#winB').scrollTop=0;renderUI();return}
  if(a==='noop')return;
  if(a==='fcancel'){sel=null;renderUI();return}
@@ -133,7 +136,7 @@ document.addEventListener('keydown',e=>{AU.resume();if(e.target.closest&&e.targe
  else if(k==='Escape'){if(selFleet()&&sel.to!=null){sel.to=null}else if(sel){sel=null}else if(panel.k!=='none'){panel={k:'none'}}else{openModal('pause');return}renderUI()}
  else if(k==='Enter'){if(selFleet()&&sel.to!=null)confirmMove()}
  else if(k==='Tab'){e.preventDefault();cycleArmy()}
- else if(k==='h'||k==='H'){homeView()}else if(k==='f'||k==='F'){fitView()}
+ else if(k==='h'||k==='H'){homeView()}else if(k==='t'||k==='T'){toggleTerr()}else if(k==='f'||k==='F'){fitView()}
  else if(k==='q'||k==='Q'||k==='r'||k==='R'){panel=panel.k==='realm'?{k:'none'}:{k:'realm'};renderUI();AU.play('click')}else if(k==='e'||k==='E'){panel=panel.k==='diplo'||panel.k==='fac'?{k:'none'}:{k:'diplo'};renderUI();AU.play('click')}else if(k==='g'||k==='G'){panel=panel.k==='goals'?{k:'none'}:{k:'goals'};renderUI();AU.play('click')}else if(k==='l'||k==='L'){panel=panel.k==='log'?{k:'none'}:{k:'log'};renderUI();AU.play('click')}
  else if(k==='m'||k==='M'){mode=mode==='pol'?'eco':'pol';syncModes();AU.play('click')}
  else if(k==='+'||k==='='){$('#tools [data-z="1"]').click()}else if(k==='-'||k==='_'){$('#tools [data-z="-1"]').click()}
@@ -176,4 +179,4 @@ addEventListener('resize',()=>{resize();if(screen==='title')fitView(true,{l:W*0.
 loadSettings();resize();startDemo();renderTitle();syncModes();requestAnimationFrame(frame);
 detectApp().then(()=>{if(screen==='title')renderTitle();if(screen==='mp')renderMPScreen()});
 {const ci=$('#chatin');ci.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();sendChat(ci);closeChat()}else if(e.key==='Escape'){e.preventDefault();closeChat()}});ci.addEventListener('blur',()=>setTimeout(()=>{if(chatOpen&&document.activeElement!==ci)closeChat()},150))}
-if(location.hash==='#autotest')window.__gc={get G(){return G},get S(){return SIMG},step:dt=>{simRun(()=>step(dt));rebuildView()},cmd,NET,renderUI,showResults,act,begin,toS:(x,y)=>toS(x,y),get cam(){return cam},set sizeChoice(k){sizeChoice=k},get screen(){return screen},writeSave,loadSave,endGame};
+if(location.hash==='#autotest')window.__gc={get G(){return G},get S(){return SIMG},step:dt=>{simRun(()=>step(dt));rebuildView()},cmd,NET,renderUI,showResults,act,begin,toS:(x,y)=>toS(x,y),terrBench(){let t0=performance.now();terrMap=null;terrSig='';terrLayer();const base=performance.now()-t0;t0=performance.now();for(let i=0;i<5;i++){terrSig='';terrLayer()}return[base,(performance.now()-t0)/5,terrC.width,terrC.height]},get cam(){return cam},set sizeChoice(k){sizeChoice=k},get screen(){return screen},writeSave,loadSave,endGame};

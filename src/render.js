@@ -4,7 +4,7 @@ const cv=$('#map'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,cam={x:800,y:660,z:0.5},camGo=null,mode='pol',sel=null,hover=null,hits=[],tiers=null;
 let bgC=null,terr={sig:'',x0:0,y0:0,w:1,h:1};
 const FONT='"GC",Roboto,"Segoe UI",system-ui,sans-serif',FONTC=FONT;
-const SET={fog:true,master:0.8,music:0.55,sfx:0.75,uiScale:1,fx:'high',scan:false,edge:false,autosave:true,speed:1};
+const SET={fog:true,master:0.8,music:0.55,sfx:0.75,uiScale:1,fx:'high',scan:false,edge:false,terr:true,autosave:true,speed:1};
 const clamp01=v=>v<0?0:v>1?1:v;
 const hex2rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]};
 const rgba=(h,a)=>{const[r,g,b]=hex2rgb(h);return`rgba(${r},${g},${b},${a})`};
@@ -26,6 +26,24 @@ function sysR(s){return Math.max(2.6,(3.2+s.dev*1.3+(s.cap?1.2:0))*Math.min(1.5,
 function fleetPos(fl){if(fl.mv){const a=G.sys[fl.mv.from],b=G.sys[fl.mv.to];const p=clamp((G.t-fl.mv.t0)/fl.mv.dur,0,1);return{x:a.x+(b.x-a.x)*p,y:a.y+(b.y-a.y)*p,ang:Math.atan2(b.y-a.y,b.x-a.x),p,a,b}}return null}
 function sysColor(s){const o=s.owner;if(mode==='eco'){if(o<0)return'#27304a';const v=DEV_OUT[s.dev]*(s.hub?1.25:1);const a=Math.min(1,v/30);return`rgb(${80+a*175|0},${120+a*120|0},${140+a*60|0})`}return fcol(o)}
 const cRGB=c=>c[0]==='#'?c:null;
+/* ---------- territory overlay: nearest-system regions, rebuilt only when ownership changes ---------- */
+let terrC=null,terrSig='',terrMap=null;
+// nearest-system index per cell depends only on the map, so it is computed once per galaxy
+const terrKey=()=>G.sys.length+':'+G.sys[0].x+':'+G.sys[G.sys.length-1].y;
+function terrBase(){const key=terrKey();if(terrMap&&terrMap.key===key)return terrMap;terrUpdate();const cs=2,R=48,w=Math.ceil(terr.w/cs),h=Math.ceil(terr.h/cs);
+ const B=R,gw=Math.ceil(terr.w/B)+1,grid=new Map();for(const s of G.sys){const k=Math.floor((s.x-terr.x0)/B)+Math.floor((s.y-terr.y0)/B)*gw;(grid.get(k)||grid.set(k,[]).get(k)).push(s)}
+ const near=new Int16Array(w*h).fill(-1);
+ for(let py=0;py<h;py++){const wy=terr.y0+(py+.5)*cs,gy=Math.floor((wy-terr.y0)/B);for(let px=0;px<w;px++){const wx=terr.x0+(px+.5)*cs,gx=Math.floor((wx-terr.x0)/B);let bd=R*R,bs=-1;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const L=grid.get(gx+i+(gy+j)*gw);if(!L)continue;for(const s of L){const d=(s.x-wx)**2+(s.y-wy)**2;if(d<bd){bd=d;bs=s.id}}}
+  near[px+py*w]=bs}}
+ terrMap={key,w,h,near,own:new Int16Array(w*h),img:new ImageData(w,h)};return terrMap}
+function terrLayer(){const sig=G.sys.map(s=>s.owner+(s.fog?'f':'')).join(',');if(terrC&&sig===terrSig&&terrMap&&terrMap.key===terrKey())return terrC;terrSig=sig;
+ const M=terrBase(),{w,h,near,own}=M,D=M.img.data;const so=G.sys.map(s=>s.owner),sf=G.sys.map(s=>s.fog?1:0);
+ for(let i=0;i<w*h;i++){const n=near[i];own[i]=n<0?-1:so[n]}
+ const rgb=G.fac.map(f=>{const n=parseInt(f.color.slice(1),16);return[n>>16,(n>>8)&255,n&255]});const fa=G.fac.map(f=>isP(f.id)?0.17:0.13);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=x+y*w,o=own[i];if(o<0){D[i*4+3]=0;continue}const edge=x===0||y===0||x===w-1||y===h-1||own[i-1]!==o||own[i+1]!==o||own[i-w]!==o||own[i+w]!==o;
+  const c=rgb[o],a=(edge?0.85:fa[o])*(sf[near[i]]?0.5:1);D[i*4]=c[0];D[i*4+1]=c[1];D[i*4+2]=c[2];D[i*4+3]=a*255|0}
+ if(!terrC)terrC=document.createElement('canvas');if(terrC.width!==w||terrC.height!==h){terrC.width=w;terrC.height=h}terrC.getContext('2d').putImageData(M.img,0,0);return terrC}
 /* ---------- draw ---------- */
 function draw(){if(!bgC||!W)return;const t=performance.now()/1000;
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(bgC,0,0);ctx.setTransform(DPR,0,0,DPR,0,0);if(!G)return;
@@ -35,6 +53,8 @@ function draw(){if(!bgC||!W)return;const t=performance.now()/1000;
  ctx.textAlign='center';ctx.textBaseline='middle';if('fontStretch' in ctx)ctx.fontStretch='condensed';ctx.font=`700 ${Math.max(14,46*cam.z)}px ${FONT}`;ctx.fillStyle='rgba(150,175,225,0.09)';
  for(const k in REG){const r=REG[k];const[x,y]=toS(r.cx,r.cy-(k==='expanse'?0:r.ry*0.15));ctx.fillText(r.name,x,y)}
  if('fontStretch' in ctx)ctx.fontStretch='normal';
+ // territory
+ if(SET.terr&&mode==='pol'){const c=terrLayer();const[x,y]=toS(terr.x0,terr.y0);ctx.imageSmoothingEnabled=true;ctx.drawImage(c,x,y,terr.w*cam.z,terr.h*cam.z)}
  // lanes
  for(const l of G.lanes){const a=G.sys[l[0]],b=G.sys[l[1]];const[x1,y1]=toS(a.x,a.y),[x2,y2]=toS(b.x,b.y);if(Math.max(x1,x2)<-20||Math.min(x1,x2)>W+20||Math.max(y1,y2)<-20||Math.min(y1,y2)>H+20)continue;
   const closed=G.closed[key(l[0],l[1])]>G.t;const fz=a.fog||b.fog;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);

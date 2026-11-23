@@ -43,6 +43,17 @@ function buildCfg(key){CFG=cfgFor(key);const{K,Q,s}=CFG;if(K===1){CDEF=CDEF0;CSI
  for(const rk in REG){const r=REG[rk];const P=pl[rk].map(([t,c,a])=>[t,Math.round(c*Q),a]);PLAN[rk]=P.slice();let cap=Math.floor(r.n*(rk==='core'?0.94:0.88))-P.reduce((a,p)=>a+p[1],0);
   if(rk==='expanse'){const nn=K>=2?4:3,sz=Math.round(3*Q);for(let i=0;i<nn;i++){const j=CDEF.length;CDEF.push([nameFor('nomad'),'nomad']);CSIZE.push(sz);PLAN[rk].push(['c'+j])}continue}
   let i=0;const pool=REGPOOL[rk];while(cap>=4){const a=pool[i++%pool.length];const sz=Math.min(cap,ASIZE[a]+(R()<0.35?1:0)-(R()<0.25?1:0));const j=CDEF.length;CDEF.push([nameFor(a),a]);CSIZE.push(sz);PLAN[rk].push(['c'+j]);cap-=sz}}}
+// minor-faction palette: picked to be far apart in OKLab and from the four powers' colours
+const CPAL=['#5b8cff','#b07cff','#68f3f3','#f368c9','#a7c464','#e8ecf4','#c49e64','#dd39ef','#68c9f3','#d28997','#b8ef39','#eba2eb','#e0bdae'];
+function oklab(hex){const L=c=>{c/=255;return c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4};const n=parseInt(hex.slice(1),16);const r=L(n>>16),g=L((n>>8)&255),b=L(n&255);const l=Math.cbrt(0.4122*r+0.5363*g+0.0514*b),m=Math.cbrt(0.2119*r+0.6807*g+0.1074*b),q=Math.cbrt(0.0883*r+0.2817*g+0.6300*b);return[0.2105*l+0.7936*m-0.0041*q,1.978*l-2.4286*m+0.4506*q,0.0259*l+0.7828*m-0.8087*q]}
+function colorCliques(){// neighbours (sharing a lane) and nearby factions get the most different colours
+ const N=G.fac.length,adj=G.fac.map(()=>new Float32Array(N));for(const l of G.lanes){const a=G.sys[l[0]].owner,b=G.sys[l[1]].owner;if(a>=0&&b>=0&&a!==b){adj[a][b]++;adj[b][a]++}}
+ const ctr=G.fac.map(f=>{const S=G.sys.filter(s=>s.owner===f.id);if(!S.length)return null;return[S.reduce((t,s)=>t+s.x,0)/S.length,S.reduce((t,s)=>t+s.y,0)/S.length]});
+ const W=(a,b)=>{if(!ctr[a]||!ctr[b])return 0.05;const d=Math.hypot(ctr[a][0]-ctr[b][0],ctr[a][1]-ctr[b][1]);return(adj[a][b]?6:0)+1/(1+(d/260)**2)};
+ const done=G.fac.filter(f=>f.kind!=='clique').map(f=>f.id);const lab=G.fac.map(f=>f.kind!=='clique'?oklab(f.color):null);const P=CPAL.map(oklab),used=new Array(CPAL.length).fill(0);
+ const order=G.fac.filter(f=>f.kind==='clique').sort((a,b)=>adj[b.id].reduce((t,v)=>t+v,0)-adj[a.id].reduce((t,v)=>t+v,0)||a.id-b.id);
+ for(const f of order){let bi=0,bc=1e9;P.forEach((c,k)=>{let cost=used[k]*0.6;for(const g of done){const o=lab[g];const de=Math.hypot(c[0]-o[0],c[1]-o[1],c[2]-o[2]);cost+=W(f.id,g)*Math.exp(-de/0.07)}if(cost<bc){bc=cost;bi=k}});
+  f.color=CPAL[bi];lab[f.id]=P[bi];used[bi]++;done.push(f.id)}}
 function tint(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const t=a>0?255:0,m=Math.abs(a);r=Math.round(r+(t-r)*m);g=Math.round(g+(t-g)*m);b=Math.round(b+(t-b)*m);return'#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
 const SYL1=['Ar','Bel','Cor','Dra','El','Fen','Gal','Hel','Ix','Jor','Kael','Lyr','Mar','Nev','Or','Pra','Quel','Ry','Sel','Tor','Ul','Vey','Wex','Xan','Yr','Zan','Ast','Cyr','Nyx','Vol','Tal','Sar','Om','Kes','Bry'];
 const SYL2=['a','e','i','o','ae','ia','or','an','is','us','on','ex','ar','en','ul','y'];
@@ -109,7 +120,7 @@ function newGame(seed,humanKey,sizeKey,opts){
  const m=genMap();const NC=CDEF.length,Q=CFG.Q,q=v=>Math.max(1,Math.round(v*Q)),qf=o=>{const r={};for(const k in o)r[k]=k==='F'?o[k]:q(o[k]);return r};
  G={seed,size:CFG.key,K:CFG.K,Q:CFG.Q,D:CFG.D,JF:CFG.JF,NC,gold:Math.ceil(0.9*m.sys.length),t:0,speed:1,human:hk.length?PK.indexOf(hk[0]):-1,humans:hk.map(k=>PK.indexOf(k)),fog:opts.fog!==false,names:opts.names||{},hist:[],sys:m.sys,lanes:m.lanes,fac:[],fleets:[],war:{},truce:{},ev:[],cards:[],nf:1,nc:1,phase:1,samp:[],res:null,lock:false,closed:{},battle:{},pret:-1,mid:pick(['storm','panic','migration']),midArm:pick(['orion','perseus','scutum','norma']),deck:[],lastSec:-1,events:{},stats:{peak:{}}};
  PDEF.forEach((d,i)=>G.fac.push(mkFac(i,d.key,d.name,'player',null,d.color)));
- CDEF.forEach((c,j)=>G.fac.push(mkFac(4+j,'c'+j,c[0],'clique',c[1],tint(ARCH[c[1]].color,(R()-0.5)*0.34))));
+ CDEF.forEach((c,j)=>G.fac.push(mkFac(4+j,'c'+j,c[0],'clique',c[1],(R(),ARCH[c[1]].color))));
  const own={sol:SOL,sol2:SOL,kor:KOR,dex:DEX,rav:RAV,frontier:-1};
  for(const s of G.sys){const tg=s.owner;s.owner=tg===undefined?-1:(tg in own?own[tg]:4+(+tg.slice(1)));s.frontier=s.owner<0;
   Object.assign(s,{dev:1,hub:false,yard:false,sb:0,sbF:0,unrest:0,occ:0,cap:false,crown:false,throne:false,pasture:false,plT:0,q:[],job:null,def:null,siegeT:-99,siegeStart:-99,clan:-1,inc:null,outpost:null,prev:-1})}
@@ -134,7 +145,7 @@ function newGame(seed,humanKey,sizeKey,opts){
  mkFleet(SOL,C.sol,qf({F:1,N:3,L:3}),'army');mkFleet(KOR,C.kor,qf({F:1,N:4,L:5,S:1}),'army');mkFleet(DEX,C.dex,qf({F:1,N:3,L:2,S:1}),'army');
  const o=mkFleet(RAV,C.rav,qf({F:1,N:4,L:12,S:2}),'army');G.fac[RAV].ordu=o.id;
  for(let j=0;j<NC;j++){const f=G.fac[4+j];f.cr=120;if(f.cap>=0){const fl=mkFleet(f.id,f.cap,Object.assign({},ARCH[f.arch].fleet),'home');fl.role='home';f.start=strF(fl)}else f.alive=false}
- refresh();for(const f of G.fac)if(f.kind==='clique'&&f.alive)f.stance=stanceCalc(f,true);
+ refresh();colorCliques();for(const f of G.fac)if(f.kind==='clique'&&f.alive)f.stance=stanceCalc(f,true);
  // starting wars between neighbouring cliques
  const pairsW=[];for(let a=4;a<4+NC;a++)for(let b=a+1;b<4+NC;b++){if(G._border[key(a,b)]&&F(a).arch!=='merchant'&&F(b).arch!=='merchant')pairsW.push([a,b])}
  for(let k=0;k<Math.round(2*CFG.K)&&pairsW.length;k++){const p=pairsW.splice(Math.floor(R()*pairsW.length),1)[0];declareWar(p[0],p[1],true)}
@@ -666,7 +677,7 @@ function visCalc(i){const v=new Array(G.sys.length).fill(0);const r=SENSE;const 
  for(const fl of G.fleets)if(fl.own===i||allied(fl.own,i)){if(fl.mv){mark(fl.mv.from);mark(fl.mv.to)}else mark(fl.at)}
  return v}
 const memOf=s=>[s.owner,s.dev,s.sb,s.yard?1:0,G.t];
-function normalizeG(){if(!G.humans)G.humans=G.human>=0?[G.human]:[];if(G.fog==null)G.fog=false;if(!G.hist)G.hist=[];if(!G.names)G.names={};if(G.fog&&!G.mem)fogInit()}
+function normalizeG(){if(G.fac&&G.fac.some(f=>f.kind==='clique'&&!CPAL.includes(f.color)))colorCliques();if(!G.humans)G.humans=G.human>=0?[G.human]:[];if(G.fog==null)G.fog=false;if(!G.hist)G.hist=[];if(!G.names)G.names={};if(G.fog&&!G.mem)fogInit()}
 function fogInit(){G.mem={};for(const h of G.humans||[])G.mem[h]=G.sys.map(memOf);fogSec()}
 function fogSec(){if(!G.humans||!G.humans.length)return;if(!G.mem)G.mem={};G._vis={};
  for(const h of G.humans){const v=visCalc(h);G._vis[h]=v;const m=G.mem[h]||(G.mem[h]=G.sys.map(memOf));for(let k=0;k<v.length;k++)if(v[k])m[k]=memOf(G.sys[k])}}
