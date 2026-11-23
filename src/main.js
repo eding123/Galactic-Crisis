@@ -19,7 +19,7 @@ cv.addEventListener('pointerup',e=>{cv.classList.remove('drag');if(drag&&!drag.m
 cv.addEventListener('pointerleave',()=>{hover=null;mouse.in=false;$('#tip').classList.add('hidden')});
 document.addEventListener('mouseleave',()=>{mouse.in=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('wheel',e=>{e.preventDefault();if(screen!=='game')return;camGo=null;const[wx,wy]=toW(e.clientX,e.clientY);cam.z=clamp(cam.z*Math.exp(-e.deltaY*0.0013),ZMIN,ZMAX);const[nx,ny]=toW(e.clientX,e.clientY);cam.x+=wx-nx;cam.y+=wy-ny},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(screen!=='game')return;camGo=null;const[wx,wy]=toW(e.clientX,e.clientY);const dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);cam.z=clamp(cam.z*Math.exp(-clamp(dy,-300,300)*(e.ctrlKey?0.012:0.0032)),ZMIN,ZMAX);const[nx,ny]=toW(e.clientX,e.clientY);cam.x+=wx-nx;cam.y+=wy-ny},{passive:false});
 miniC.addEventListener('pointerdown',e=>{const w=miniToWorld(e);if(w){focusOn(w[0],w[1]);AU.play('click')}const mv=ev=>{const p=miniToWorld(ev);if(p){camGo=null;const v=viewBox();cam.x=p[0]-((v.l+v.r)/2-W/2)/cam.z;cam.y=p[1]-((v.t+v.b)/2-H/2)/cam.z}};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
 function click(x,y){const me=H_();const fl=selFleet();const h=hitTest(x,y,!!fl);
  if(fl){if(h&&h.k==='fleet'){const f2=G.fleets.find(f=>f.id===h.id);if(f2&&f2.own===me){sel={k:'fleet',id:f2.id,to:null};AU.play('select');renderUI();return}if(f2)setTarget(f2.mv?f2.mv.to:f2.at)}
@@ -97,7 +97,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='fconfirm'){confirmMove();return}
  if(a==='home'){homeView();return}
  if(a==='mode'){mode=el.dataset.m;syncModes();AU.play('click');return}
- if(a==='zoom'){const z=+el.dataset.z;if(z===0)fitView();else{const v=viewBox();const[cx,cy]=toW((v.l+v.r)/2,(v.t+v.b)/2);focusOn(cx,cy,cam.z*(z>0?1.3:0.77))}return}
+ if(a==='zoom'){const z=+el.dataset.z;if(z===0)fitView();else{const v=viewBox();const[cx,cy]=toW((v.l+v.r)/2,(v.t+v.b)/2);focusOn(cx,cy,cam.z*(z>0?1.6:0.625))}return}
  if(a==='selfleet'){sel={k:'fleet',id:+el.dataset.id,to:null};const fl=G.fleets.find(f=>f.id===sel.id);AU.play('select');renderUI();if(fl)focusSys(fl.mv?fl.mv.to:fl.at);return}
  if(a==='goto'){const id=+el.dataset.id;if(id>=0){sel={k:'sys',id};renderUI();focusSys(id)}return}
  const done=(r,okMsg)=>{if(r.ok){AU.play(r.snd||'confirm');const m=r.msg||okMsg;if(m)toast(m)}else toast(r.why||'Not possible',true);renderUI()};
