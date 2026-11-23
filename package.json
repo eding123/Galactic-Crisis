@@ -1,0 +1,13 @@
+{
+  "name": "galactic-crisis",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Real-time grand strategy on a holographic war table. Single player, LAN and online multiplayer, fog of war.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node tools/build.mjs && node dist/galactic-crisis-server.cjs",
+    "dedicated": "node tools/build.mjs && node dist/galactic-crisis-server.cjs --dedicated",
+    "test": "node tools/build.mjs && node test/sim.test.mjs && node test/server.test.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

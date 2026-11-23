@@ -1,0 +1,7 @@
+dist/
+node_modules/
+out/
+*.blob
+*.png
+!docs/*.png
+.DS_Store

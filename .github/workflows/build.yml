@@ -1,0 +1,102 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and test (simulation + 4-player multiplayer)
+        run: npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GalacticCrisis-web
+          path: |
+            dist/GalacticCrisis.html
+            dist/galactic-crisis-server.cjs
+
+  app:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: GalacticCrisis-windows-x64
+          - os: macos-latest
+            name: GalacticCrisis-macos-arm64
+          - os: ubuntu-latest
+            name: GalacticCrisis-linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the game
+        run: node tools/build.mjs
+      - name: Package as a single executable (Node SEA)
+        shell: bash
+        run: |
+          node --experimental-sea-config sea-config.json
+          mkdir -p out
+          if [ "$RUNNER_OS" = "Windows" ]; then BIN=out/GalacticCrisis.exe; else BIN=out/GalacticCrisis; fi
+          node -e "require('fs').copyFileSync(process.execPath, process.argv[1])" "$BIN"
+          EXTRA=""
+          if [ "$RUNNER_OS" = "macOS" ]; then codesign --remove-signature "$BIN"; EXTRA="--macho-segment-name NODE_SEA"; fi
+          npx --yes postject@1.0.0-alpha.6 "$BIN" NODE_SEA_BLOB dist/sea-prep.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2 $EXTRA
+          if [ "$RUNNER_OS" = "macOS" ]; then codesign --sign - "$BIN"; fi
+          chmod +x "$BIN" || true
+          cp dist/GalacticCrisis.html out/
+          cp docs/PLAYERS.txt out/README.txt
+      - name: Smoke test the executable
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then BIN=out/GalacticCrisis.exe; else BIN=out/GalacticCrisis; fi
+          "$BIN" --no-open --port 7799 --saves "$RUNNER_TEMP/gc" > smoke.log 2>&1 &
+          for i in $(seq 1 30); do sleep 1; if curl -sf http://127.0.0.1:7799/api/info; then echo; ok=1; break; fi; done
+          cat smoke.log
+          kill %1 || true
+          [ "$ok" = "1" ]
+      - name: Zip (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path out/* -DestinationPath ${{ matrix.name }}.zip
+      - name: Zip (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: cd out && zip -r ../${{ matrix.name }}.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.name }}.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: app
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Collect files
+        run: |
+          mkdir rel
+          cp art/GalacticCrisis-*/GalacticCrisis-*.zip rel/
+          cp art/GalacticCrisis-web/GalacticCrisis.html rel/
+          cp art/GalacticCrisis-web/galactic-crisis-server.cjs rel/
+          ls -la rel
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: rel/*
+          generate_release_notes: true

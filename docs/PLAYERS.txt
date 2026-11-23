@@ -1,0 +1,33 @@
+GALACTIC CRISIS
+===============
+
+PLAY
+  Windows:  double-click GalacticCrisis.exe
+  macOS:    right-click GalacticCrisis and choose Open (needed once, the app is not signed)
+  Linux:    run ./GalacticCrisis
+
+  The game opens in your web browser. Keep the small window that appears open
+  while you play; close it to quit.
+
+  GalacticCrisis.html also works on its own: double-click it to play single
+  player in any browser, or to join someone else's game. Hosting needs the app.
+
+MULTIPLAYER
+  Host:  Multiplayer > Host a game. Players on your network see your table
+         automatically. Your address is shown on screen (for example
+         192.168.1.20:7733).
+  Join:  Multiplayer > pick the table from "On your network", or type the
+         host's address.
+  Over the internet: the host forwards TCP port 7733 on their router, or
+         everyone joins the same virtual network (Tailscale, ZeroTier), or
+         someone runs a dedicated server.
+
+  The first time you host, Windows or macOS may ask whether to allow network
+  connections. Allow them, or other players cannot reach you.
+
+SAVES
+  Single player saves live in your browser. Multiplayer saves are kept by the
+  host in:
+    Windows  %APPDATA%\GalacticCrisis\saves
+    macOS    ~/Library/Application Support/GalacticCrisis/saves
+    Linux    ~/.local/share/galactic-crisis/saves
