@@ -34,7 +34,7 @@ async def main():
                     if b: await b.click()
                     else: await pg.click('#tut [data-a=tutnext]')
                 elif i==5:
-                    pos=await pg.evaluate("()=>{const G=__gc.G,me=G.human;const f=G.fleets.find(x=>x.own===me&&!x.mv);const s=G.sys[f.at];const t=G.sys[s.adj[0]];return __gc.toS(t.x,t.y)}")
+                    pos=await pg.evaluate("()=>{const G=__gc.G;const m=document.querySelector('#tut .tbody p').textContent.match(/Right-click (.+?)[.] /);const t=G.sys.find(x=>x.name===m[1]);return __gc.toS(t.x,t.y)}")
                     await pg.mouse.click(pos[0],pos[1],button='right')
                 elif i==6: await pg.keyboard.press('Space')
                 await pg.wait_for_timeout(600)
