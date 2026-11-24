@@ -27,8 +27,16 @@ function fleetPos(fl){if(fl.mv){const a=G.sys[fl.mv.from],b=G.sys[fl.mv.to];cons
 function sysColor(s){const o=s.owner;if(mode==='eco'){if(o<0)return'#27304a';const v=DEV_OUT[s.dev]*(s.hub?1.25:1);const a=Math.min(1,v/30);return`rgb(${80+a*175|0},${120+a*120|0},${140+a*60|0})`}return fcol(o)}
 const cRGB=c=>c[0]==='#'?c:null;
 /* ---------- territory overlay: nearest-system regions, rebuilt only when ownership changes ---------- */
-let terrC=null,terrSig='',terrMap=null;
+let terrC=null,terrSig='',terrMap=null,terrPaths=[];
 // nearest-system index per cell depends only on the map, so it is computed once per galaxy
+// marching squares over the owner grid: one crisp outline per faction (visible and fogged parts apart)
+function terrBorders(M){const{w,h,near,own}=M,cs=2,x0=terr.x0+cs/2,y0=terr.y0+cs/2;const P={};const fogOf=i=>{const n=near[i];return n>=0&&G.sys[n].fog?1:0};
+ const T={1:[[3,2]],2:[[2,1]],3:[[3,1]],4:[[0,1]],5:[[3,0],[2,1]],6:[[0,2]],7:[[3,0]],8:[[3,0]],9:[[0,2]],10:[[0,1],[3,2]],11:[[0,1]],12:[[3,1]],13:[[2,1]],14:[[3,2]]};
+ for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){const i=x+y*w,a=own[i],b=own[i+1],c=own[i+w+1],d=own[i+w];if(a===b&&b===c&&c===d)continue;
+  const X=x0+x*cs,Y=y0+y*cs,E=[[X+cs/2,Y],[X+cs,Y+cs/2],[X+cs/2,Y+cs],[X,Y+cs/2]];
+  for(const f of new Set([a,b,c,d])){if(f<0)continue;const k=(a===f?8:0)|(b===f?4:0)|(c===f?2:0)|(d===f?1:0);const segs=T[k];if(!segs)continue;
+   const fz=fogOf(a===f?i:b===f?i+1:c===f?i+w+1:i+w);const key=f*2+fz;const p=P[key]||(P[key]=new Path2D());for(const[u,v]of segs){p.moveTo(E[u][0],E[u][1]);p.lineTo(E[v][0],E[v][1])}}}
+ return Object.keys(P).map(k=>({f:k>>1,fz:k&1,p:P[k]}))}
 const terrKey=()=>G.sys.length+':'+G.sys[0].x+':'+G.sys[G.sys.length-1].y;
 function terrBase(){const key=terrKey();if(terrMap&&terrMap.key===key)return terrMap;terrUpdate();const cs=2,R=48,w=Math.ceil(terr.w/cs),h=Math.ceil(terr.h/cs);
  const B=R,gw=Math.ceil(terr.w/B)+1,grid=new Map();for(const s of G.sys){const k=Math.floor((s.x-terr.x0)/B)+Math.floor((s.y-terr.y0)/B)*gw;(grid.get(k)||grid.set(k,[]).get(k)).push(s)}
@@ -42,7 +50,8 @@ function terrLayer(){const sig=G.sys.map(s=>s.owner+(s.fog?'f':'')).join(',');if
  for(let i=0;i<w*h;i++){const n=near[i];own[i]=n<0?-1:so[n]}
  const rgb=G.fac.map(f=>{const n=parseInt(f.color.slice(1),16);return[n>>16,(n>>8)&255,n&255]});const fa=G.fac.map(f=>isP(f.id)?0.17:0.13);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=x+y*w,o=own[i];if(o<0){D[i*4+3]=0;continue}const edge=x===0||y===0||x===w-1||y===h-1||own[i-1]!==o||own[i+1]!==o||own[i-w]!==o||own[i+w]!==o;
-  const c=rgb[o],a=(edge?0.85:fa[o])*(sf[near[i]]?0.5:1);D[i*4]=c[0];D[i*4+1]=c[1];D[i*4+2]=c[2];D[i*4+3]=a*255|0}
+  const c=rgb[o],a=fa[o]*(sf[near[i]]?0.5:1);D[i*4]=c[0];D[i*4+1]=c[1];D[i*4+2]=c[2];D[i*4+3]=a*255|0}
+ terrPaths=terrBorders(M);
  if(!terrC)terrC=document.createElement('canvas');if(terrC.width!==w||terrC.height!==h){terrC.width=w;terrC.height=h}terrC.getContext('2d').putImageData(M.img,0,0);return terrC}
 /* ---------- draw ---------- */
 function draw(){if(!bgC||!W)return;const t=performance.now()/1000;
@@ -54,7 +63,8 @@ function draw(){if(!bgC||!W)return;const t=performance.now()/1000;
  for(const k in REG){const r=REG[k];const[x,y]=toS(r.cx,r.cy-(k==='expanse'?0:r.ry*0.15));ctx.fillText(r.name,x,y)}
  if('fontStretch' in ctx)ctx.fontStretch='normal';
  // territory
- if(SET.terr&&mode==='pol'){const c=terrLayer();const[x,y]=toS(terr.x0,terr.y0);ctx.imageSmoothingEnabled=true;ctx.drawImage(c,x,y,terr.w*cam.z,terr.h*cam.z)}
+ if(SET.terr&&mode==='pol'){const c=terrLayer();const[x,y]=toS(terr.x0,terr.y0);ctx.imageSmoothingEnabled=true;ctx.drawImage(c,x,y,terr.w*cam.z,terr.h*cam.z);
+  ctx.save();ctx.translate(W/2-cam.x*cam.z,H/2-cam.y*cam.z);ctx.scale(cam.z,cam.z);ctx.lineWidth=1.6/cam.z;ctx.lineCap='round';for(const b of terrPaths){ctx.strokeStyle=G.fac[b.f].color;ctx.globalAlpha=b.fz?0.4:0.85;ctx.stroke(b.p)}ctx.restore();ctx.globalAlpha=1}
  // lanes
  for(const l of G.lanes){const a=G.sys[l[0]],b=G.sys[l[1]];const[x1,y1]=toS(a.x,a.y),[x2,y2]=toS(b.x,b.y);if(Math.max(x1,x2)<-20||Math.min(x1,x2)>W+20||Math.max(y1,y2)<-20||Math.min(y1,y2)>H+20)continue;
   const closed=G.closed[key(l[0],l[1])]>G.t;const fz=a.fog||b.fog;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
@@ -97,7 +107,8 @@ function draw(){if(!bgC||!W)return;const t=performance.now()/1000;
    ctx.fillStyle=fz?'rgba(170,185,215,0.5)':s.owner===me?'#fff':'rgba(220,228,245,0.8)';ctx.fillText(s.name,x,y+r+5)}}
  // armies: badges with strength
  hits=[];const groups={};
- for(const fl of G.fleets){const fp=fleetPos(fl);if(fp){const[x,y]=toS(fp.x,fp.y);drawFleet(fl,x,y,fp.ang,fl===sf,true)}else(groups[fl.at]=groups[fl.at]||[]).push(fl)}
+ for(const k in G.lbat||{}){const B=G.lbat[k];const a=G.sys[B.a],b=G.sys[B.b];const[x,y]=toS(a.x+(b.x-a.x)*B.s,a.y+(b.y-a.y)*B.s);ctx.beginPath();ctx.arc(x,y,16+Math.sin(t*6)*2,0,7);ctx.strokeStyle='rgba(255,85,95,0.9)';ctx.lineWidth=2;ctx.stroke()}
+ const lbi={};for(const fl of G.fleets){const fp=fleetPos(fl);if(fp){let[x,y]=toS(fp.x,fp.y);if(fl.lb){const n=(lbi[fl.lb]=(lbi[fl.lb]||0)+1)-1;const B=G.lbat&&G.lbat[fl.lb],la=B?Math.atan2(G.sys[B.b].y-G.sys[B.a].y,G.sys[B.b].x-G.sys[B.a].x):fp.ang;const side=n%2?1:-1,off=side*(13+18*Math.abs(Math.sin(la))+Math.floor(n/2)*22);x+=-Math.sin(la)*off;y+=Math.cos(la)*off}drawFleet(fl,x,y,fp.ang,fl===sf,true)}else(groups[fl.at]=groups[fl.at]||[]).push(fl)}
  for(const k in groups){const s=G.sys[k];const[x,y]=toS(s.x,s.y);const r=sysR(s);const l=groups[k].sort((a,b)=>(b.own===me)-(a.own===me));l.forEach((fl,i)=>{const sp=19;drawFleet(fl,x+r+8,y-((l.length-1)*sp)/2+i*sp,0,fl===sf,false)})}
 }
 function rrect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}

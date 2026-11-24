@@ -118,7 +118,7 @@ function mkFac(id,key,name,kind,arch,color){return{id,key,name,kind,arch,color,c
 function newGame(seed,humanKey,sizeKey,opts){
  opts=opts||{};R=rngMake(seed);const hk=humanKey==null?[]:Array.isArray(humanKey)?humanKey:[humanKey];buildCfg(sizeKey||'classic');
  const m=genMap();const NC=CDEF.length,Q=CFG.Q,q=v=>Math.max(1,Math.round(v*Q)),qf=o=>{const r={};for(const k in o)r[k]=k==='F'?o[k]:q(o[k]);return r};
- G={seed,size:CFG.key,K:CFG.K,Q:CFG.Q,D:CFG.D,JF:CFG.JF,NC,gold:Math.ceil(0.9*m.sys.length),t:0,speed:1,human:hk.length?PK.indexOf(hk[0]):-1,humans:hk.map(k=>PK.indexOf(k)),fog:opts.fog!==false,names:opts.names||{},hist:[],sys:m.sys,lanes:m.lanes,fac:[],fleets:[],war:{},truce:{},ev:[],cards:[],nf:1,nc:1,phase:1,samp:[],res:null,lock:false,closed:{},battle:{},pret:-1,mid:pick(['storm','panic','migration']),midArm:pick(['orion','perseus','scutum','norma']),deck:[],lastSec:-1,events:{},stats:{peak:{}}};
+ G={seed,size:CFG.key,K:CFG.K,Q:CFG.Q,D:CFG.D,JF:CFG.JF,NC,gold:Math.ceil(0.9*m.sys.length),t:0,speed:1,human:hk.length?PK.indexOf(hk[0]):-1,humans:hk.map(k=>PK.indexOf(k)),fog:opts.fog!==false,names:opts.names||{},hist:[],sys:m.sys,lanes:m.lanes,fac:[],fleets:[],lbat:{},war:{},truce:{},ev:[],cards:[],nf:1,nc:1,phase:1,samp:[],res:null,lock:false,closed:{},battle:{},pret:-1,mid:pick(['storm','panic','migration']),midArm:pick(['orion','perseus','scutum','norma']),deck:[],lastSec:-1,events:{},stats:{peak:{}}};
  PDEF.forEach((d,i)=>G.fac.push(mkFac(i,d.key,d.name,'player',null,d.color)));
  CDEF.forEach((c,j)=>G.fac.push(mkFac(4+j,'c'+j,c[0],'clique',c[1],(R(),ARCH[c[1]].color))));
  const own={sol:SOL,sol2:SOL,kor:KOR,dex:DEX,rav:RAV,frontier:-1};
@@ -291,6 +291,7 @@ function combatSec(){
    const f=G.fac[fl.own];if(f.kind==='clique'&&G.fac[RAV].dread>=60&&units.some(u=>u.own===RAV))th=Math.min(th,0.35);
    if(lossF>=th){fl.dis=G.t+(fl.own===RAV||f.arch==='nomad'?1:3)}}
  }
+ laneSec();
  // remove dead
  for(const fl of G.fleets){if(tot(fl)<0.01&&!fl.dead){fl.dead=true}}
  const dead=G.fleets.filter(f=>f.dead);if(dead.length){for(const fl of dead){if(fl.n.F===0&&fl._hadF)onFlagLost(fl.own)}G.fleets=G.fleets.filter(f=>!f.dead)}
@@ -301,26 +302,61 @@ function onFlagLost(i){const f=G.fac[i];if(!isP(i))return;if(i===RAV){f.scat=G.t
 function startRetreat(fl){fl.dis=0;fl.bStart=0;const own=fl.own;const r=bfsFind(fl.at,id=>{const s=G.sys[id];return(s.owner===own||allied(s.owner,own))&&!hostileArmed(id,own)},8)||bfsFind(fl.at,id=>!hostileArmed(id,own),3);if(r){fl.path=r.path;fl.ret=true;depart(fl)}}
 function endBattle(sid){const B=G.battle[sid];delete G.battle[sid];if(!B)return;const present=new Set((G._at[sid]||[]).filter(f=>tot(f)>0.01&&!f.mv).map(f=>f.own));
  for(const fl of (G._at[sid]||[]))fl.bStart=0;
- const losers=Object.keys(B.loss).map(Number).filter(i=>B.loss[i]>=150&&!present.has(i));const winners=[...present];
+ const losers=Object.keys(B.loss).map(Number).filter(i=>B.loss[i]>=150&&!present.has(i));battleOutcome(losers,[...present],sid,'at ')}
+function battleOutcome(losers,winners,sid,at){
  for(const L of losers)for(const W of winners){if(!atWar(L,W))continue;
   if(W===DEX&&(L===SOL||G.fac[L].stance==='L'))G.fac[DEX].leg=clamp(G.fac[DEX].leg+3,0,100);
   if(W===SOL&&L===DEX){G.fac[SOL].leg=clamp(G.fac[SOL].leg+3,0,100)}
   if(L===SOL&&W===DEX)G.fac[SOL].leg=clamp(G.fac[SOL].leg-3,0,100);if(L===DEX&&(W===SOL||G.fac[W].stance==='L'))G.fac[DEX].leg=clamp(G.fac[DEX].leg-3,0,100);
   if(W===RAV)G.fac[RAV].dread=clamp(G.fac[RAV].dread+5,0,100);if(L===RAV)G.fac[RAV].dread=clamp(G.fac[RAV].dread-5,0,100);
   if(W===RAV&&G.fac[L].arch==='nomad'){G.fac[L].chal=G.t+54;if(isH(RAV))log('Warband of the '+G.fac[L].name+' broken. Bring the Ordu to their home within 3 years to take their oath.','good',G.fac[L].cap,[RAV])}
-  if(isP(W)||isP(L))log((isP(W)?G.fac[W].name:G.fac[W].name)+' wins the battle at '+G.sys[sid].name+'.',tn(W,-9,'war'),sid,[W,L])}}
+  if(isP(W)||isP(L))log((isP(W)?G.fac[W].name:G.fac[W].name)+' wins the battle '+at+G.sys[sid].name+'.',tn(W,-9,'war'),sid,[W,L])}}
 
 /* ---------- movement ---------- */
 function jumpTime(fl){let t=0;for(const c of['L','N','S'])if(fl.n[c]>0.001)t=Math.max(t,SHIP[c].jump);if(fl.n.F>0.001)t=Math.max(t,FLAG[G.fac[fl.own].key].jump);if(fl.own===RAV)t/=1.5;return(t||4)*(G.JF||1)}
-function depart(fl){if(!fl.path.length)return;const nx=fl.path[0];if(G.closed[key(fl.at,nx)]>G.t){fl.path=[];return}fl.mv={from:fl.at,to:nx,t0:G.t,dur:jumpTime(fl)};fl.at=-1;fl.path.shift();fl.pl=null;fl.bStart=0}
+function depart(fl){if(!fl.path.length)return;const nx=fl.path[0];if(G.closed[key(fl.at,nx)]>G.t){fl.path=[];return}fl.mv={from:fl.at,to:nx,t0:G.t,dur:jumpTime(fl)};fl._ls=undefined;fl.at=-1;fl.path.shift();fl.pl=null;fl.bStart=0}
 function arrive(fl){const to=fl.mv.to;fl.at=to;fl.mv=null;fl.ret=false;const lightOnly=fl.own===RAV&&fl.n.N<0.01&&fl.n.S<0.01&&fl.n.F<0.01;
  if(fl.path.length&&hostileArmed(to,fl.own)&&!lightOnly){fl.path=[];if(isH(fl.own))log('Fleet stopped at '+G.sys[to].name+' by enemy forces.','war',to,[fl.own],1)}
  }
-function moveTick(){for(const fl of G.fleets){if(fl.mv){if(G.t>=fl.mv.t0+fl.mv.dur)arrive(fl)}else if(fl.path.length&&!fl.dis){if(fl.ret||!inBattle(fl))depart(fl)}}}
+function moveTick(dt){for(const fl of G.fleets){if(fl.mv){if(fl.lb){fl.mv.t0+=dt||0;continue}if(G.t>=fl.mv.t0+fl.mv.dur)arrive(fl)}else if(fl.path.length&&!fl.dis){if(fl.ret||!inBattle(fl))depart(fl)}}}
 function inBattle(fl){return!!G.battle[fl.at]&&(G._at[fl.at]||[]).some(o=>o!==fl&&atWar(o.own,fl.own))||(G.sys[fl.at].sb>0&&atWar(G.sys[fl.at].owner,fl.own)&&!!G.battle[fl.at])}
-function orderMove(fl,dest){if(fl.at===dest&&!fl.mv){fl.path=[];return true}const from=fl.mv?fl.mv.to:fl.at;const p=bfs(from,dest);if(!p&&from!==dest)return false;fl.path=p||[];fl.pl=null;if(!fl.mv&&inBattle(fl)&&!fl.dis){fl.dis=G.t+(fl.own===RAV?1:3);fl._retTo=dest}return true}
+function orderMove(fl,dest){if(fl.lb){if(!fl.dis)fl.dis=G.t+(fl.own===RAV?1:3);fl._retTo=dest;return true}if(fl.at===dest&&!fl.mv){fl.path=[];return true}const from=fl.mv?fl.mv.to:fl.at;const p=bfs(from,dest);if(!p&&from!==dest)return false;fl.path=p||[];fl.pl=null;if(!fl.mv&&inBattle(fl)&&!fl.dis){fl.dis=G.t+(fl.own===RAV?1:3);fl._retTo=dest}return true}
+
+/* ---------- lane interception: hostile armies meeting on a lane fight there ---------- */
+function lanePos(fl){const p=clamp((G.t-fl.mv.t0)/fl.mv.dur,0,1);return fl.mv.from<fl.mv.to?p:1-p}// 0 at the lower-id end
+function laneCheck(){if(!G.lbat)G.lbat={};const by={};
+ for(const fl of G.fleets){if(!fl.mv||tot(fl)<0.01)continue;fl._lc=lanePos(fl);if(fl.lb||fl.ret)continue;const k=key(fl.mv.from,fl.mv.to);(by[k]=by[k]||[]).push(fl)}
+ for(const k in by){const L=by[k];
+  for(const F of L){if(F.lb)continue;// run into a battle already on this lane
+   for(const id in G.lbat){const B=G.lbat[id];if(B.k!==k)continue;const U=G.fleets.filter(x=>x.lb===+id);if(!U.some(x=>atWar(x.own,F.own))&&!U.some(x=>allied(x.own,F.own)&&U.some(y=>atWar(y.own,x.own))))continue;
+    const pv=F._ls==null?F._lc:F._ls;if((pv-B.s)*(F._lc-B.s)<=0||Math.abs(F._lc-B.s)<0.02){joinLane(B,F);break}}}
+  for(let a=0;a<L.length;a++)for(let b=a+1;b<L.length;b++){const A=L[a],C=L[b];if(A.lb||C.lb||!atWar(A.own,C.own))continue;
+   const ua=A.mv.from<A.mv.to,uc=C.mv.from<C.mv.to;let meet;
+   if(ua!==uc){const up=ua?A._lc:C._lc,dn=ua?C._lc:A._lc;meet=up>=dn}
+   else{const pa=A._ls==null?A._lc:A._ls,pc=C._ls==null?C._lc:C._ls;meet=(pa-pc)*(A._lc-C._lc)<0}
+   if(meet){const B=newLane(k,(A._lc+C._lc)/2);joinLane(B,A);joinLane(B,C)}}}
+ for(const fl of G.fleets)if(fl.mv)fl._ls=fl._lc}
+function newLane(k,s){G.lbN=(G.lbN||0)+1;const[a,b]=k.split('|').map(Number);const B={id:G.lbN,k,a,b,s,t0:G.t,loss:{}};G.lbat[B.id]=B;
+ return B}
+function joinLane(B,fl){fl.lb=B.id;fl.bStart=strF(fl);const p=fl.mv.from<fl.mv.to?B.s:1-B.s;fl.mv.t0=G.t-p*fl.mv.dur;fl._lc=fl._ls=B.s;
+ if(isH(fl.own))log('Battle on the lane '+G.sys[fl.mv.from].name+' – '+G.sys[fl.mv.to].name+'.','war',fl.mv.to,[fl.own],1)}
+function laneRetreat(fl){const m=fl.mv,p=clamp((G.t-m.t0)/m.dur,0,1);fl.mv={from:m.to,to:m.from,t0:G.t-(1-p)*m.dur,dur:m.dur};fl.lb=0;fl.dis=0;fl.bStart=0;fl.ret=true;fl.path=[];fl._ls=undefined;
+ if(fl._retTo!=null){fl.path=bfs(fl.mv.to,fl._retTo)||[];fl._retTo=undefined}}
+function laneSec(){if(!G.lbat)return;for(const id in G.lbat){const B=G.lbat[id];let U=G.fleets.filter(f=>f.lb===+id&&tot(f)>0.01);
+  if(hostilePairs(U)){fightStep(U,{crown:false,el:G.t-B.t0,owner:-1},(a,b,v)=>{B.loss[b]=(B.loss[b]||0)+v;const w=G.war[key(a,b)];if(w)w.kill[a]+=v});
+   for(const fl of U){if(tot(fl)<0.01)continue;if(fl.dis){if(G.t>=fl.dis)laneRetreat(fl);continue}
+    const lossF=1-strF(fl)/Math.max(1,fl.bStart);let th=fl.stance==='H'?2:fl.stance==='V'?0.25:0.5;if(lossF>=th)fl.dis=G.t+(fl.own===RAV||G.fac[fl.own].arch==='nomad'?1:3)}
+   U=G.fleets.filter(f=>f.lb===+id&&tot(f)>0.01)}
+  if(!hostilePairs(U))endLane(B,U)}}
+function endLane(B,U){delete G.lbat[B.id];for(const fl of G.fleets)if(fl.lb===B.id){fl.lb=0;fl.bStart=0;fl.dis=0}
+ const present=new Set(U.map(f=>f.own));const losers=Object.keys(B.loss).map(Number).filter(i=>B.loss[i]>=150&&!present.has(i));
+ battleOutcome(losers,[...present],B.s<0.5?B.a:B.b,'near ')}
 
 /* ---------- siege & capture ---------- */
+// sieges can't finish faster than this, however big the army
+const MINSIEGE={sys:10,cap:30};
+function minSiege(s){return s.cap||s.crown?MINSIEGE.cap:MINSIEGE.sys}
+function siegeCap(s){return defMax(s)/minSiege(s)}
 function defMax(s){let d=25*s.dev+(s.sb?SB[s.sb].def:0);if(s.cap&&s.owner>=0)d+=G.phase===3?150:300;return d}
 function siegeSec(){
  for(const sk in G._at){const sid=+sk,s=G.sys[sid];if(G.battle[sid])continue;
@@ -329,7 +365,7 @@ function siegeSec(){
   for(const fl of G._at[sk]){if(fl.dis||!atWar(fl.own,s.owner))continue;const r=siegeOf(fl);if(r>0){rate+=r;if(r>bv){bv=r;by=fl.own}}}
   if(rate<=0)continue;const dm=defMax(s);if(s.def==null||G.t-s.siegeT>10){s.def=dm;s.siegeStart=G.t}
   if(G.t-s.siegeT>10)onSiegeStart(s,by);
-  if(s.cap||s.crown)rate=Math.min(rate,dm/30);else rate=Math.min(rate,dm/5);
+  rate=Math.min(rate,dm/minSiege(s));
   s.def-=rate;s.siegeT=G.t;s.siegeBy=by;if(s.def<=0)capture(s,by)}
  for(const s of G.sys)if(s.def!=null&&G.t-s.siegeT>10)s.def=null;
 }
@@ -635,7 +671,7 @@ function stepSecond(){refresh();combatSec();refresh();siegeSec();plunderSec();ec
  if(Math.floor(G.t)%5===0){(G.hist=G.hist||[]).push({t:G.t,s:[0,1,2,3].map(i=>G.fac[i].alive?ownList(i).length:0)})}
  claimSec();fogSec()}
 function endGame(){if(G.res)return;G.res=evalTiers(true);G.over=true;G.winner=-2;log('You end the game after '+Math.floor(G.t/YEAR)+' years.','phase')}
-function step(dt){if(G.over)return;const before=Math.floor(G.t);G.t=G.t+dt;moveTick();if(Math.floor(G.t)!==before)stepSecond()}
+function step(dt){if(G.over)return;const before=Math.floor(G.t);G.t=G.t+dt;moveTick(dt);laneCheck();if(Math.floor(G.t)!==before)stepSecond()}
 function resolveCard(c,opt){G.cards=G.cards.filter(k=>k!==c);
  if(c.kind==='crisis'){const C=CRISES[c.ci];const o=opt!=null?C.opts[opt][1]:C.opts[C.opts.length-1][1];resolveCrisis(o,c.tg)}
  if(c.kind==='plea'){const me=c.to,f=G.fac[me];if(opt===0&&f.cr>=50){f.cr-=50;f.leg=clamp(f.leg+3,0,100);G.fac[c.victim].gift[me]=Math.min(30,(G.fac[c.victim].gift[me]||0)+20);log(f.name+' answers the plea of the '+G.fac[c.victim].name+'.',tn(me,-9),G.fac[c.victim].cap,[me])}else if(opt===1&&!G.lock){f.leg=clamp(f.leg+3,0,100);declareWar(me,c.attacker,false,true);G.fac[c.victim].gift[me]=30}else{f.leg=clamp(f.leg-2,0,100)}}
@@ -677,7 +713,7 @@ function visCalc(i){const v=new Array(G.sys.length).fill(0);const r=SENSE;const 
  for(const fl of G.fleets)if(fl.own===i||allied(fl.own,i)){if(fl.mv){mark(fl.mv.from);mark(fl.mv.to)}else mark(fl.at)}
  return v}
 const memOf=s=>[s.owner,s.dev,s.sb,s.yard?1:0,G.t];
-function normalizeG(){if(G.fac&&G.fac.some(f=>f.kind==='clique'&&!CPAL.includes(f.color)))colorCliques();if(!G.humans)G.humans=G.human>=0?[G.human]:[];if(G.fog==null)G.fog=false;if(!G.hist)G.hist=[];if(!G.names)G.names={};if(G.fog&&!G.mem)fogInit()}
+function normalizeG(){if(!G.lbat)G.lbat={};if(G.fac&&G.fac.some(f=>f.kind==='clique'&&!CPAL.includes(f.color)))colorCliques();if(!G.humans)G.humans=G.human>=0?[G.human]:[];if(G.fog==null)G.fog=false;if(!G.hist)G.hist=[];if(!G.names)G.names={};if(G.fog&&!G.mem)fogInit()}
 function fogInit(){G.mem={};for(const h of G.humans||[])G.mem[h]=G.sys.map(memOf);fogSec()}
 function fogSec(){if(!G.humans||!G.humans.length)return;if(!G.mem)G.mem={};G._vis={};
  for(const h of G.humans){const v=visCalc(h);G._vis[h]=v;const m=G.mem[h]||(G.mem[h]=G.sys.map(memOf));for(let k=0;k<v.length;k++)if(v[k])m[k]=memOf(G.sys[k])}}
@@ -697,6 +733,7 @@ function viewOf(me){const full=me<0||!G.fog||!G.fac[me]||!G.fac[me].alive||!isH(
  V.fleets=V.fleets.filter(fl=>fl.own===me||allied(fl.own,me)||(fl.mv?(vis[fl.mv.from]||vis[fl.mv.to]):vis[fl.at]));
  for(const fl of V.fleets)if(fl.own!==me&&!allied(fl.own,me)){fl.path=[];fl._retTo=undefined}
  for(const k in V.battle)if(!vis[+k])delete V.battle[k];
+ for(const k in V.lbat||{}){const B=V.lbat[k];if(!vis[B.a]&&!vis[B.b])delete V.lbat[k]}
  for(const g of V.fac){if(g.id===me||allied(g.id,me))continue;Object.assign(g,JSON.parse(JSON.stringify(HIDE_F)))}
  return V}
 //@SIM-END

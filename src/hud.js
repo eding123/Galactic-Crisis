@@ -217,8 +217,14 @@ function dockSys(s){const me=H_(),f=G.fac[me],o=s.owner,O=o>=0?G.fac[o]:null;con
   if(me===DEX)acts+=ab('Incite','An uprising of strength 60+ flips an ungarrisoned system to you',o<0?{ok:false,why:'Unclaimed'}:act(me,'incite',s.id,true),`data-a="act" data-n="incite" data-x="${s.id}"`)}
  return[info,acts]}
 function fleetStats(fl){return`<div class="sts">${stat('Strength',Math.round(strF(fl)),'Overall fighting power')}${fl.n.F>0.01?stat('Flagship','1','Your faction’s flagship'):''}${stat('Line',Math.ceil(fl.n.N-0.05),'Main battle ships. Beat Light.')}${stat('Light',Math.ceil(fl.n.L-0.05),'Fast raiders. Beat Siege.')}${stat('Siege',Math.ceil(fl.n.S-0.05),'Take systems once defenders are gone')}</div>`}
+// siege power beyond what the minimum siege time can use is wasted
+function siegeWaste(fl){const me=fl.own;const sid=fl.at>=0&&!fl.mv?fl.at:fl.path.length?fl.path[fl.path.length-1]:fl.mv?fl.mv.to:-1;if(sid<0)return null;const s=G.sys[sid];
+ if(s.owner<0||s.fog||!atWar(me,s.owner))return null;let rate=siegeOf(fl);for(const o of G._at[sid]||[])if(o!==fl&&(o.own===me||allied(o.own,me))&&!o.dis)rate+=siegeOf(o);
+ const cap=siegeCap(s);return rate>cap*1.05?{s,rate,cap,min:minSiege(s)}:null}
+function siegeNote(w){return`<span class="warnnote"${tipA('Over siege limit',`A siege at ${esc(w.s.name)} takes at least ${w.min} s, however big the army. You bring ${Math.round(w.rate)} siege power; ${Math.ceil(w.cap)} is enough. Split off the rest to besiege another system.`)}>⚠ Over siege limit</span>`}
 function dockFleet(fl){const me=H_();const f=G.fac[me];const dest=fl.path.length?fl.path[fl.path.length-1]:fl.mv?fl.mv.to:null;const where=dest!=null?'→ '+G.sys[dest].name:'at '+G.sys[fl.at].name;
  let info=`<div class="ih"><span class="dot" style="background:${f.color}"></span><h2>Your army</h2><span class="own">${esc(where)}${fl.claim!=null?' · claiming '+esc(G.sys[fl.claim].name):''}</span></div>`+fleetStats(fl);
+ {const w=siegeWaste(fl);const notes=[];if(fl.lb)notes.push('<span class="warnnote">⚔ Fighting on the lane</span>');if(w)notes.push(siegeNote(w));if(notes.length)info+=`<div class="inotes">${notes.join('')}</div>`}
  let acts='';
  if(sel.to!=null){const s=G.sys[sel.to];const e=eta(fl,sel.to);const o=s.owner;const hostile=o>=0&&o!==me&&atWar(o,me);const fc=hostile||(G._at[s.id]||[]).some(x=>x.own!==me&&atWar(x.own,me))?forecast(fl,sel.to):null;
   info+=`<div class="inotes"><span class="tgt">→ <b>${esc(s.name)}</b>${e?' · '+Math.ceil(e.t)+' s':''}${fc?' · <b style="color:'+fc.c+'">'+fc.t+'</b>':o>=0&&o!==me&&!hostile?' · at peace, no battle':''}</span></div>`;
