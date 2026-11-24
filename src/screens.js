@@ -11,9 +11,9 @@ function renderTitle(){const last=latestSave();
   <button class="${last?'':'pri'}" data-a="newgame">New game</button>
   <button data-a="mpmenu">Multiplayer</button>
   ${hasSaves()?'<button data-a="loadmenu">Load game</button>':''}
-  <button data-a="howto">How to play</button>
+  <button data-a="tutnew">Tutorial</button>
   <button data-a="settings">Settings</button>
- </nav></div><div class="ver">${VERSION}</div>`;show('title')}
+ </nav></div><button class="help" data-a="howto" aria-label="How to play" data-tt="How to play" data-td="Controls and rules on one page">?</button><div class="ver">${VERSION}</div>`;show('title')}
 /* ---------- setup ---------- */
 function sizeInfo(k){const c=cfgFor(k);let n=0;for(const r in REG0)n+=Math.round(REG0[r].n*c.K);let nc=15;if(c.K!==1){const keep=[REG,CDEF,CSIZE,PLAN,CFG];buildCfg(k);nc=CDEF.length;[REG,CDEF,CSIZE,PLAN,CFG]=keep}return{n,nc,c}}
 function tierText(k,c,n){const q=x=>Math.round(x*c.Q),gold=Math.ceil(0.9*n);return{sol:['Hold the Throneworld or Sol when the game ends','Imperial Domain '+Math.round(36*c.K)+'+ and hold the Throneworld','Imperial Domain '+gold+'+ and hold the Throneworld'],kor:['Size '+q(12)+'+ and economy rank 3 or better','Size '+q(24)+'+ and economy rank 2 or better','Size '+q(36)+'+ and economy rank 1'],dex:['Survive the Rising: capital and '+q(10)+' systems at 5:00','Hold the Throneworld with 75% Recognition','Dexar Control of '+gold+'+ systems'],rav:['Military rank 2+ and every clan unified','Military rank 1, clans unified, economy rank 2+','Horde Control of '+gold+'+ systems']}[k]}

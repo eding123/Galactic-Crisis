@@ -71,6 +71,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='mplobby'){netSend({t:'lobby'});return}
  if(a==='mpleave'){if(NET.on)leaveNet();return}
  if(a==='launch'){begin(choice);return}
+ if(a==='tutnew'){tutForce=true;begin(choice);return}
  if(a==='again'){if(NET.on){leaveNet();return}begin(PK[G.human]);return}
  if(a==='command'){show('game');setSpeed(SET.speed||1);lastSpd=SET.speed||1;AU.play('start');banner(G.fac[H_()].name,DESC[PK[H_()]].lead);renderUI();return}
  if(a==='continue'){const l=latestSave();if(l)loadSave(l.id);return}
@@ -145,8 +146,9 @@ document.addEventListener('keydown',e=>{AU.resume();if(e.target.closest&&e.targe
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());
 /* ---------- game start ---------- */
+let tutForce=false;
 function begin(k){const seed=(Date.now()%100000)+1;newGame(seed,k,sizeChoice,{fog:SET.fog!==false});refresh();economySec();G.speed=0;useSim(G);sel=null;hover=null;panel={k:'none'};endArm=0;acc=0;lastPhase=1;lastEvN=G.evn||0;seenCards=new Set();histT=0;autoT=0;mode='pol';syncModes();terr.sig='';
- enterGame();homeView(true);AU.play('start');if(!tutSeen()&&!/#autotest/.test(location.hash))tutStart();else banner(G.fac[H_()].name,'Paused. Press Resume when you are ready.');renderUI()}
+ enterGame();homeView(true);AU.play('start');if(tutForce||(!tutSeen()&&!/#autotest/.test(location.hash))){tutForce=false;tutStart()}else banner(G.fac[H_()].name,'Paused. Press Resume when you are ready.');renderUI()}
 function enterGame(){const f=G.fac[G.human];document.documentElement.style.setProperty('--me',f.color);$('#meEmb').innerHTML=EMB[f.key].replace(/C/g,f.color);$('#meName').textContent=f.name;$('#meType').textContent=PDEF[G.human].type;running=true;show('game');resize();terrUpdate(true);renderUI();layoutVars()}
 let running=false;
 /* ---------- events to sound ---------- */
