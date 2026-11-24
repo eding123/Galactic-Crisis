@@ -1,11 +1,12 @@
 # Galactic Crisis
 
-Real-time grand strategy on a holographic war table. The old empire has fallen. Four powers fight over what comes next, and each one wins in its own way.
+Real-time grand strategy in a fallen galactic empire. Four powers fight over what comes next, each with its own goals.
 
 - **Single player** against AI rivals and dozens of minor factions
 - **Multiplayer** for up to four players, on a local network or online. The AI runs every faction nobody takes.
 - **Fog of war**: you see only what your worlds and armies can sense. Everything else shows as it was last seen.
 - Three galaxy sizes, saves, and no time limit
+- A hands-on tutorial on your first game
 
 ## Play
 
@@ -20,6 +21,24 @@ Download the latest build for your system from **[Releases](../../releases)**:
 | Any browser, single player only | `GalacticCrisis.html` | Double-click it. It works offline and can also join online games. |
 
 The app opens the game in your browser. Keep its small window open while you play.
+
+## How to play
+
+Your first game starts with a tutorial. You can skip it, and replay it from the title screen or the in-game menu (<kbd>Esc</kbd>). The **?** on the title screen has the rules on one page.
+
+- **Grow:** systems earn credits. Spend credits to upgrade systems (more credits) or build ships (more systems).
+- **Medals:** each faction has its own Blue, Purple and Gold goals. A medal is yours the moment you meet its goal, and the game goes on. **Red**, holding every system in the galaxy, ends the game.
+- **Armies:** click an army to select it, then right-click a system to send it there. An unclaimed system gets claimed when the army arrives. Enemy armies that meet on a lane fight there.
+- **Limits:** above your force limit, extra army strength costs 3× upkeep. In battle only part of a big army fights at once, and a siege can't go faster than its minimum time, so several armies beat one doomstack.
+
+| Key | Does |
+|---|---|
+| <kbd>Space</kbd> | Pause / resume |
+| <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> | Game speed |
+| <kbd>Tab</kbd> | Next army |
+| <kbd>Q</kbd> <kbd>E</kbd> <kbd>G</kbd> <kbd>L</kbd> | Realm, Diplomacy, Goals, Log |
+| <kbd>T</kbd> | Territory overlay |
+| <kbd>F5</kbd> | Save |
 
 ## Multiplayer
 
@@ -64,7 +83,7 @@ npm start        # build, then run the app (opens your browser)
 npm test         # headless simulation games + a 4-player multiplayer session
 ```
 
-Pushing a tag such as `v1.2.0` makes GitHub Actions build the Windows, macOS and Linux executables with [Node single executable applications](https://nodejs.org/api/single-executable-applications.html) and attach them to a release.
+Pushing a tag such as `v1.2.0` (or publishing a release with a new tag on GitHub) makes GitHub Actions build the Windows, macOS and Linux executables with [Node single executable applications](https://nodejs.org/api/single-executable-applications.html) and attach them to a release.
 
 ## How it fits together
 
