@@ -117,21 +117,34 @@ function tutTarget(){const me=H_(),fl=tutArmy();if(!fl)return-1;const at=fl.mv?f
  const n=s.adj.map(i=>G.sys[i]);return(n.find(x=>x.owner<0&&!x.outpost)||n.find(x=>x.owner!==me)||n[0]||s).id}
 const sysRing=id=>{if(id<0||!G.sys[id])return null;const s=G.sys[id];const[x,y]=toS(s.x,s.y);const r=Math.max(26,sysR(s)+18);return{x:x-r,y:y-r,w:2*r,h:2*r,round:true}};
 const elRing=q=>{const e=$(q);if(!e||e.classList.contains('hidden')||!e.offsetWidth)return null;const b=e.getBoundingClientRect();return{x:b.left-6,y:b.top-6,w:b.width+12,h:b.height+12}};
+const TI={cr:'<i class="rI cr"></i>',in:'<i class="rI in"></i>',sy:'<i class="rI sy"></i>',ar:'<i class="rI ar"></i>'};
+const tq=(...p)=>`<div class="eq">${p.map(x=>x==='>'?'<b class="ar">→</b>':`<span>${x}</span>`).join('')}</div>`;// one visual line: icon chips joined by arrows
+const tmine=()=>G.sys.filter(s=>s.owner===H_());
+function tutUpg(){const L=tmine().filter(s=>s.dev<5&&!s.job&&!s.pasture).sort((a,b)=>a.dev-b.dev||a.cap-b.cap);return L.length?L[0].id:G.fac[H_()].cap}
+function tutYard(){const L=tmine().filter(s=>s.yard);return L.length?(L.find(s=>s.cap)||L[0]).id:G.fac[H_()].cap}
+const devSum=()=>tmine().reduce((a,s)=>a+s.dev+(s.job&&s.job.k==='dev'?1:0),0);
+const shipSum=()=>tmine().reduce((a,s)=>a+(s.q?s.q.length:0),0)+G.fleets.filter(f=>f.own===H_()).reduce((a,f)=>a+(f.n.L||0)+(f.n.N||0)+(f.n.S||0),0);
+const selRing=(id,btn)=>sel&&sel.k==='sys'&&sel.id===id?(elRing(btn)||sysRing(id)):sysRing(id);
+const focus=id=>{const c=G.sys[id];if(c){cam.x=c.x;cam.y=c.y;cam.z=Math.max(cam.z,1.4)}};
 const TSTEPS=[
- {t:()=>'Welcome, '+G.fac[H_()].name,b:()=>'The old empire has fallen and four powers fight over what comes next. A few steps to get you going. Time is paused.'},
- {at:()=>sysRing(G.fac[H_()].cap),t:()=>'Your capital',b:()=>esc(G.sys[G.fac[H_()].cap].name)+' is your capital. The space shaded in your colour is your realm.',go:()=>{const c=G.sys[G.fac[H_()].cap];cam.x=c.x;cam.y=c.y;cam.z=Math.max(cam.z,1.4)}},
- {at:()=>elRing('#res'),t:()=>'Your resources',b:()=>'Credits build ships and upgrades. Influence pays for diplomacy. Army shows your strength against your force limit. Hover any number for details.'},
- {at:()=>elRing('#goal'),t:()=>'Your goal',b:()=>'Your next medal and what it needs. A medal is yours to keep the moment you meet it.'},
- {at:()=>{const f=tutArmy();if(!f)return null;const s=G.sys[f.mv?f.mv.to:f.at];const[x,y]=toS(s.x,s.y);const r=sysR(s);return{x:x-r-12,y:y-r-12,w:2*r+12+80,h:2*r+24}},t:()=>'Select your army',b:()=>'Click your army\'s badge next to the system, or press <kbd>Tab</kbd>.',wait:()=>!!selFleet(),go:()=>{const f=tutArmy();if(f){const s=G.sys[f.at>=0?f.at:f.mv.to];cam.x=s.x;cam.y=s.y}}},
- {at:()=>sysRing(TUT.d.to),t:()=>'Send it somewhere',b:()=>'<b>Right-click</b> '+esc(G.sys[TUT.d.to].name)+' to send your army there'+(G.sys[TUT.d.to].owner<0?' and claim it':'')+'.',wait:()=>G.fleets.some(f=>f.own===H_()&&(f.mv||f.path.length||f.claim!=null)),go:()=>{TUT.d.to=tutTarget()}},
- {at:()=>elRing('.spd'),t:()=>'Start time',b:()=>'Press <kbd>Space</kbd> or click a speed to let time run. <kbd>2</kbd> and <kbd>3</kbd> go faster.',wait:()=>!gamePaused()},
- {at:()=>elRing('#next'),t:()=>'Not sure what to do?',b:()=>'These are the best moves right now. Click a button to do it.'},
- {at:()=>elRing('#tnav [data-v=diplo]'),t:()=>'War and diplomacy',b:()=>'<kbd>E</kbd> opens Diplomacy. When anyone declares war on you, an alarm sounds and they appear in red at the top.'},
- {t:()=>'You are ready',b:()=>'Hover anything for details. <kbd>Esc</kbd> opens the menu, where you can replay this tutorial. Good luck.'}];
+ {t:()=>'Welcome, '+esc(G.fac[H_()].name),b:()=>`<p>The empire has fallen. Grow your realm and earn medals.</p>${tq(badge(1,22)+'Blue','>',badge(2,22)+'Purple','>',badge(3,22)+'Gold')}<p class="tsm">${badge(4,16)} <b style="color:#ff4d5e">Red</b>: hold every system. Medals are yours to keep.</p>`},
+ {t:()=>'How you grow',wide:1,b:()=>`${tq(TI.sy+'Systems','>',TI.cr+'Credits')}${tq(TI.cr+'Credits','>','<b>Upgrade</b> a system','>','more '+TI.cr+'every year')}${tq(TI.cr+'Credits','>','<b>Build</b> ships','>','take more '+TI.sy)}<p class="tsm">That is the whole loop. Everything else helps it along.</p>`},
+ {at:()=>elRing('#res'),t:()=>'Your top bar',b:()=>{const me=H_(),f=G.fac[me];return`<div class="tl">${TI.cr}<b>Credits</b><span>Spend on upgrades and ships</span></div><div class="tl">${TI.in}<b>Influence</b><span>Spend on deals and faction actions</span></div><div class="tl">${TI.sy}<b>Systems ${ownList(me).length}/${adminCap(me)}</b><span>Over the limit, all output drops</span></div><div class="tl">${TI.ar}<b>Army ${fmtN(f.mil)}/${fmtN(f.fl||forceLimit(me))}</b><span>Over the limit, upkeep ×3</span></div>`}},
+ {at:()=>selRing(TUT.d.up,'#actbar [data-x=dev]'),t:()=>'Make money faster',do:1,b:()=>`<p>Click <b>${esc(G.sys[TUT.d.up].name)}</b>, then <b>Upgrade colony</b> below.</p>${tq(TI.cr+'Credits','>','Upgrade','>','+ '+TI.cr+'every year')}`,go:()=>{TUT.d.up=tutUpg();TUT.d.dev0=devSum();focus(TUT.d.up)},wait:()=>devSum()>TUT.d.dev0},
+ {at:()=>{const f=tutArmy();if(!f)return null;const s=G.sys[f.mv?f.mv.to:f.at];const[x,y]=toS(s.x,s.y);const r=sysR(s);return{x:x-r-12,y:y-r-12,w:2*r+12+80,h:2*r+24}},t:()=>'Pick up your army',do:1,b:()=>'<p>Click your army\'s badge, or press <kbd>Tab</kbd>.</p>',wait:()=>!!selFleet(),go:()=>{const f=tutArmy();if(f)focus(f.at>=0?f.at:f.mv.to)}},
+ {at:()=>sysRing(TUT.d.to),t:()=>'Claim new land',do:1,b:()=>`<p><b>Right-click</b> ${esc(G.sys[TUT.d.to].name)}.${G.sys[TUT.d.to].owner<0?' Your army flies there and claims it.':''}</p>${tq('Army','>','empty system','>','+1 '+TI.sy)}`,wait:()=>G.fleets.some(f=>f.own===H_()&&(f.mv||f.path.length||f.claim!=null)),go:()=>{TUT.d.to=tutTarget()}},
+ {at:()=>elRing('.spd'),t:()=>'Start time',do:1,b:()=>'<p>Press <kbd>Space</kbd>. Upgrades and claims take a few seconds.</p><p class="tsm"><kbd>2</kbd> and <kbd>3</kbd> play faster. <kbd>Space</kbd> pauses again.</p>',wait:()=>!gamePaused()},
+ {at:()=>selRing(TUT.d.yd,'#actbar [data-a=build]'),t:()=>'Build ships',do:1,b:()=>`<p>Click <b>${esc(G.sys[TUT.d.yd].name)}</b> (it has a shipyard) and build a ship.</p><div class="tl"><b>Line</b><span>beats Light</span></div><div class="tl"><b>Light</b><span>beats Siege, fast</span></div><div class="tl"><b>Siege</b><span>captures enemy systems</span></div>`,go:()=>{TUT.d.yd=tutYard();TUT.d.s0=shipSum();focus(TUT.d.yd)},wait:()=>shipSum()>TUT.d.s0},
+ {at:()=>elRing('#tnav [data-v=diplo]'),t:()=>'Take systems by force',b:()=>`${tq('<kbd>E</kbd> Declare war','>','send '+TI.ar+' with <b>Siege</b>','>','system is yours')}<p class="tsm">If someone declares war on you, an alarm sounds and they show in red at the top.</p>`},
+ {at:()=>elRing('#next'),t:()=>'Stuck?',b:()=>'<p>These are the best moves right now. One click each.</p>'},
+ {at:()=>elRing('#goal'),t:()=>'Your next medal',b:()=>'<p>What it needs and how close you are. Click it for every goal.</p>'},
+ {t:()=>'Your turn',b:()=>'<p>Hover anything for details. <kbd>Esc</kbd> opens the menu, where you can replay this.</p>'}];
 function tutStart(){if(NET.on)return;TUT={i:-1,d:{}};let e=$('#tut');if(!e){e=document.createElement('div');e.id='tut';e.innerHTML='<div class="tring"></div><div class="tcard" role="dialog" aria-live="polite"></div>';document.body.appendChild(e)}e.classList.remove('hidden');tutGo(0);requestAnimationFrame(tutLoop)}
 function tutEnd(done){tutMark();TUT=null;const e=$('#tut');if(e)e.classList.add('hidden');if(!done)toast('Tutorial skipped. Replay it from the menu (Esc).')}
-function tutGo(i){if(!TUT)return;if(i>=TSTEPS.length){tutEnd(true);return}TUT.i=i;const S=TSTEPS[i];if(S.go)S.go();
- $('#tut .tcard').innerHTML=`<div class="tn">${i+1} / ${TSTEPS.length}</div><h3>${S.t()}</h3><p>${S.b()}</p><div class="tb"><button class="btn" data-a="tutskip">${i===TSTEPS.length-1?'Close':'Skip tutorial'}</button>${S.wait?'<span class="tw">Waiting for you…</span>':`<button class="btn pri" data-a="tutnext">${i===TSTEPS.length-1?'Play':'Next'}</button>`}</div>`;AU.play('open')}
+function tutGo(i){if(!TUT)return;if(i>=TSTEPS.length){tutEnd(true);return}TUT.i=i;const S=TSTEPS[i];if(S.go)S.go();const last=i===TSTEPS.length-1;
+ const dots=TSTEPS.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('');
+ const card=$('#tut .tcard');card.classList.toggle('wide',!!S.wide);
+ card.innerHTML=`<div class="tdots">${dots}</div><h3>${S.t()}</h3><div class="tbody">${S.b()}</div><div class="tb">${last?'':'<button class="tlink" data-a="tutskip">Skip tutorial</button>'}${S.wait?`<span class="tw">${S.do?'Your move':'Waiting…'}</span><button class="tlink" data-a="tutnext">Skip step</button>`:`<button class="btn pri" data-a="tutnext">${last?'Play':'Next'}</button>`}</div>`;AU.play('open')}
 function tutLoop(){if(!TUT)return;const S=TSTEPS[TUT.i];if(S.wait&&S.wait()){AU.play('confirm');tutGo(TUT.i+1)}
  const r=S.at?S.at():null,ring=$('#tut .tring'),card=$('#tut .tcard');
  if(r){ring.style.cssText=`display:block;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border-radius:${r.round?'50%':'12px'}`}else ring.style.display='none';
