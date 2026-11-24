@@ -99,6 +99,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='claim'){cmd({a:'claim',sid:+el.dataset.id},r=>{if(r.ok){AU.play('confirm');toast(r.msg||'Army sent');if(r.id)sel={k:'fleet',id:r.id,to:null}}else toast(r.why,true);renderUI()});return}
  if(a==='fclaim'){const fl=selFleet();cmd({a:'claim',sid:+el.dataset.id},r=>{if(r.ok){AU.play('confirm');toast(r.msg||'Army sent')}else toast(r.why,true);renderUI()});sel=null;renderUI();return}
  if(a==='terr'){toggleTerr();return}
+ if(a==='tutnext'){if(TUT)tutGo(TUT.i+1);return}if(a==='tutskip'){if(TUT)tutEnd(TUT.i===TSTEPS.length-1);return}if(a==='tutorial'){closeModal(true);tutStart();return}
  if(a==='fac'){const same=panel.k==='fac'&&panel.id===+el.dataset.id;panel={k:'fac',id:+el.dataset.id};HL=el.dataset.hl?{n:el.dataset.hl,t0:performance.now()}:null;if(!same||!HL)$('#winB').scrollTop=0;renderUI();return}
  if(a==='noop')return;
  if(a==='fcancel'){sel=null;renderUI();return}
@@ -145,7 +146,7 @@ document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());
 /* ---------- game start ---------- */
 function begin(k){const seed=(Date.now()%100000)+1;newGame(seed,k,sizeChoice,{fog:SET.fog!==false});refresh();economySec();G.speed=0;useSim(G);sel=null;hover=null;panel={k:'none'};endArm=0;acc=0;lastPhase=1;lastEvN=G.evn||0;seenCards=new Set();histT=0;autoT=0;mode='pol';syncModes();terr.sig='';
- enterGame();homeView(true);AU.play('start');banner(G.fac[H_()].name,'Paused. Press Resume when you are ready.');renderUI()}
+ enterGame();homeView(true);AU.play('start');if(!tutSeen()&&!/#autotest/.test(location.hash))tutStart();else banner(G.fac[H_()].name,'Paused. Press Resume when you are ready.');renderUI()}
 function enterGame(){const f=G.fac[G.human];document.documentElement.style.setProperty('--me',f.color);$('#meEmb').innerHTML=EMB[f.key].replace(/C/g,f.color);$('#meName').textContent=f.name;$('#meType').textContent=PDEF[G.human].type;running=true;show('game');resize();terrUpdate(true);renderUI();layoutVars()}
 let running=false;
 /* ---------- events to sound ---------- */
@@ -179,4 +180,4 @@ addEventListener('resize',()=>{resize();if(screen==='title')fitView(true,{l:W*0.
 loadSettings();resize();startDemo();renderTitle();syncModes();requestAnimationFrame(frame);
 detectApp().then(()=>{if(screen==='title')renderTitle();if(screen==='mp')renderMPScreen()});
 {const ci=$('#chatin');ci.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();sendChat(ci);closeChat()}else if(e.key==='Escape'){e.preventDefault();closeChat()}});ci.addEventListener('blur',()=>setTimeout(()=>{if(chatOpen&&document.activeElement!==ci)closeChat()},150))}
-if(location.hash==='#autotest')window.__gc={get G(){return G},get S(){return SIMG},step:dt=>{simRun(()=>step(dt));rebuildView()},cmd,NET,renderUI,showResults,act,begin,toS:(x,y)=>toS(x,y),terrBench(){let t0=performance.now();terrMap=null;terrSig='';terrLayer();const base=performance.now()-t0;t0=performance.now();for(let i=0;i<5;i++){terrSig='';terrLayer()}return[base,(performance.now()-t0)/5,terrC.width,terrC.height]},get cam(){return cam},set sizeChoice(k){sizeChoice=k},get screen(){return screen},writeSave,loadSave,endGame};
+if(location.hash==='#autotest')window.__gc={get G(){return G},get S(){return SIMG},step:dt=>{simRun(()=>step(dt));rebuildView()},cmd,NET,renderUI,showResults,act,begin,toS:(x,y)=>toS(x,y),tut:()=>tutStart(),get tutStep(){return TUT?TUT.i:-1},terrBench(){let t0=performance.now();terrMap=null;terrSig='';terrLayer();const base=performance.now()-t0;t0=performance.now();for(let i=0;i<5;i++){terrSig='';terrLayer()}return[base,(performance.now()-t0)/5,terrC.width,terrC.height]},get cam(){return cam},set sizeChoice(k){sizeChoice=k},get screen(){return screen},writeSave,loadSave,endGame};

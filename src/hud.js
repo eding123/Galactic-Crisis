@@ -27,7 +27,7 @@ function forecast(fl,sid){const s=G.sys[sid];const units=[];const clone=u=>({own
  const loss=1-strF(me)/Math.max(1,st0);const en1=units.filter(u=>atWar(u.own,fl.own)).reduce((a,u)=>a+tot(u),0);const enLoss=1-en1/Math.max(0.01,en0);
  if(tot(me)>0.01&&en1<0.02)return loss<0.25?{t:'Decisive victory',c:'var(--good)'}:loss<0.5?{t:'Victory',c:'var(--good)'}:{t:'Costly victory',c:'var(--warn)'};return enLoss>=0.25?{t:'Defeat',c:'var(--bad)'}:{t:'Rout',c:'var(--bad)'}}
 function toast(t,bad){const e=$('#toast');e.textContent=t;e.className='show'+(bad?' bad':'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2600);if(bad)AU.play('error')}
-function banner(a,b){const e=$('#banner');e.querySelector('b').textContent=a;e.querySelector('span').textContent=b||'';e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
+function banner(a,b,war){const e=$('#banner');e.classList.toggle('war',!!war);e.querySelector('b').textContent=a;e.querySelector('span').textContent=b||'';e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
 /* ---------- top bar ---------- */
 /* ---------- left: directives, ambition, rivals ---------- */
 /* ---------- right: tabs + content ---------- */
@@ -108,7 +108,7 @@ function sysPanel(s){const me=H_(),f=G.fac[me],o=s.owner,O=o>=0?G.fac[o]:null;co
 function relTag(o){const me=H_(),O=G.fac[o];if(!O.alive)return['Destroyed','var(--dim)'];if(atWar(o,me))return['At war','var(--bad)'];if(O.overlord===me)return['Your subject','var(--good)'];if(O.union&&me===KOR)return['Union','var(--good)'];if((G.truce[key(me,o)]||0)>G.t)return['Truce','var(--warn)'];if(O.charter&&me===KOR)return['Charter','#a8ecff'];return['Peace','var(--mute)']}
 function diploPanel(){const me=H_();let h=``;
  const row=o=>{const O=G.fac[o];const[t,c]=relTag(o);return`<button class="frow" data-a="fac" data-id="${o}"${tipA(O.name,(isP(o)?PDEF[o].type:ARCH[O.arch].label)+' · '+ownList(o).length+' systems'+(!isP(o)?' · opinion of you '+opinion(o,me):''))}>${isP(o)?emb(O.key,O.color,22):`<span class="dot" style="background:${O.color};color:${O.color}"></span>`}<span><b>${esc(O.name)}</b></span><span class="rel" style="color:${c}">${t}</span></button>`};
- h+='<div class="sect">Rival powers</div><div class="flist">'+[0,1,2,3].filter(i=>i!==me).map(row).join('')+'</div>';
+ h+='<div class="sect">Rival powers</div><div class="flist">'+[0,1,2,3].filter(i=>i!==me).sort((a,b)=>atWar(b,me)-atWar(a,me)).map(row).join('')+'</div>';
  const cl=G.fac.filter(c=>c.kind==='clique'&&c.alive).map(c=>c.id);
  const war=cl.filter(o=>atWar(o,me)),nb=cl.filter(o=>!atWar(o,me)&&G._border[key(me,o)]),rest=cl.filter(o=>!war.includes(o)&&!nb.includes(o)).sort((a,b)=>ownList(b).length-ownList(a).length);
  if(war.length)h+='<div class="sect">At war with you</div><div class="flist">'+war.map(row).join('')+'</div>';
@@ -147,7 +147,7 @@ function showTip(x,y){const tip=$('#tip');if(!hover||!G||G.human<0){tip.classLis
  setH(tip,h);tip.classList.remove('hidden');const z=SET.uiScale;const tw=tip.offsetWidth*z,th=tip.offsetHeight*z;const px=Math.min(W-tw-10,x+18),py=Math.min(H-th-10,y+18);tip.style.left=px/z+'px';tip.style.top=py/z+'px'}
 /* ================= LAYOUT: full-screen map, thin top bar, selection dock, Do next ================= */
 // panel = the optional window on the right: none | realm | diplo | fac | goals | log
-function renderUI(){if(!G||G.human<0)return;tiers=evalTiers(false);renderTop();renderGoal();renderNext();renderDock();renderWin();renderFeed();renderCards()}
+function renderUI(){if(!G||G.human<0)return;tiers=evalTiers(false);renderTop();renderWars();renderGoal();renderNext();renderDock();renderWin();renderFeed();renderCards()}
 const fmtN=n=>Math.abs(n)>=10000?(n/1000).toFixed(1)+'k':String(Math.round(n));
 function renderTop(){const me=H_(),f=G.fac[me];const net=f.inc-(f._paid||0)-f.upk;const cap=adminCap(me),use=ownList(me).length;
  let meter='';if(f.key==='sol'||f.key==='dex')meter=['Legitimacy',Math.round(f.leg)+'<i>/100</i>','How accepted your rule is. Low legitimacy breeds unrest.'];if(f.key==='rav')meter=['Dread',Math.round(f.dread),'Fear of the Horde. Higher Dread makes cliques submit.'];if(f.key==='kor')meter=['Union',G.fac.filter(c=>c.alive&&c.union).length,'Factions in the Korva Union'];
@@ -172,6 +172,20 @@ function goalsPanel(){const me=H_();const T=tiers[me];let h=`<p class="lead">Mee
  T.tiers.forEach((cs,k)=>{const got=T.tier>k,at=T.at[k+1];h+=`<div class="tier${got?' got':''}"><div class="th">${badge(k+1,20)}<span style="color:${TIERC[k+1]}">${TIERN[k+1]}</span>${k===3?'<span class="sub">total victory</span>':''}<small>${got?'✓ Earned'+(at!=null?' at '+Math.floor(at/60)+':'+String(Math.floor(at%60)).padStart(2,'0'):''):''}</small></div>`;if(!got)for(const c of cs){const pct=c[3]?clamp(c[2]/c[3],0,1):(c[1]?1:0);h+=`<div class="cond"><span>${esc(c[0])}</span><span class="v ${c[1]?'ok':'no'}">${typeof c[2]==='number'&&c[3]?c[2]+' / '+c[3]:esc(c[2])}</span>${c[3]?`<div class="bar"><span style="width:${pct*100}%;background:${c[1]?TIERC[k+1]:'#3a4a70'}"></span></div>`:''}</div>`}h+='</div>'});
  h+=`<div class="sect">Rivals</div>`;for(let i=0;i<4;i++){if(i===me)continue;const f=G.fac[i],t=tiers[i];h+=`<button class="riv" data-a="fac" data-id="${i}">${emb(f.key,f.color,26)}<span><b style="color:${f.color}">${esc(f.name)}</b><span class="sub" style="display:block">${f.alive?ownList(i).length+' systems'+(atWar(i,me)?' · <span style="color:var(--bad)">at war with you</span>':''):'Destroyed'}</span></span>${badge(t.tier,22)}</button>`}
  h+=`<button class="btn warn" data-a="endask" style="width:100%;margin-top:16px">${NET.on&&!NET.host?'Only the host can end the game':'End the game and score'}</button>`;return h}
+/* ---------- wars: who you are fighting, and an alarm when war comes ---------- */
+let warSeen=null,warSig='',warPulse=0;
+function renderWars(){const me=H_();const en=G.fac.filter(f=>f.alive&&atWar(me,f.id)).sort((a,b)=>isP(b.id)-isP(a.id)||ownList(b.id).length-ownList(a.id).length);const now=new Set(en.map(f=>f.id));
+ const sig=me+':'+G.seed;
+ if(sig!==warSig||!warSeen||G.t<warSeen.t){warSig=sig;warSeen={ids:now,t:G.t}}
+ else{const nu=en.filter(f=>!warSeen.ids.has(f.id)),gone=[...warSeen.ids].filter(i=>!now.has(i));
+  const att=nu.filter(f=>{const w=G.war[key(me,f.id)];return!w||w.a!==me});
+  if(att.length){banner('War',att[0].name+(att.length>1?' and '+(att.length-1)+' more declare':' declares')+' war on you',true);AU.play('alert');warPulse=performance.now()+9000}
+  else if(nu.length)toast('At war with '+nu.map(f=>f.name).join(', '));
+  for(const i of gone)if(G.fac[i].alive)toast('Peace with '+G.fac[i].name);
+  warSeen={ids:now,t:G.t}}
+ const el=$('#wars');if(!el)return;if(!en.length){el.classList.add('hidden');setH(el,'');return}el.classList.remove('hidden');el.classList.toggle('pulse',performance.now()<warPulse);
+ const chip=f=>{const w=G.war[key(me,f.id)]||{};return`<button class="wc" data-a="fac" data-id="${f.id}"${tipA(f.name,(w.a===me?'You declared this war.':'They declared war on you.')+(isP(me)?' War Score '+warScore(me,f.id)+'.':'')+' Click for diplomacy.')}>${isP(f.id)?emb(f.key,f.color,20):`<span class="dot" style="background:${f.color};color:${f.color}"></span>`}</button>`};
+ setH(el,`<span class="wl">At war</span>`+en.slice(0,5).map(chip).join('')+(en.length>5?`<button class="wc more" data-a="view" data-v="diplo"${tipA(en.length-5+' more wars',en.slice(5).map(f=>f.name).join(', '))}>+${en.length-5}</button>`:''))}
 /* Do next: the three things most worth doing right now */
 function renderNext(){setH($('#next'),`<div class="nh">Do next</div><div class="acts">${advisor()}</div>`)}
 /* the right-hand window, opened on demand */

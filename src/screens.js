@@ -50,7 +50,7 @@ function closeModal(all){mstack.pop();if(all)mstack=[];if(mstack.length){drawMod
 function drawModal(){const[k,arg]=mstack[mstack.length-1];const m=$('#modal');const back=mstack.length>1?`<button class="btn" data-a="mback">‹ Back</button>`:`<button class="btn" data-a="mclose">Close</button>`;let h='';
  if(k==='pause'){h=`<div class="mbox glass"><div class="ph cap">Command menu</div><div class="mbody"><h2>Paused</h2><div class="pmenu">
   <button class="btn pri" data-a="mclose">Resume<kbd style="background:transparent;color:#021422;border-color:rgba(2,20,34,.4)">Esc</kbd></button>
-  <button class="btn" data-a="savemenu">Save game<kbd>F5</kbd></button><button class="btn" data-a="loadmenu" ${hasSaves()?'':'disabled'}>Load game<kbd>F9</kbd></button>
+  <button class="btn" data-a="savemenu">Save game<kbd>F5</kbd></button>${NET.on?'':'<button class="btn" data-a="tutorial">Tutorial</button>'}<button class="btn" data-a="loadmenu" ${hasSaves()?'':'disabled'}>Load game<kbd>F9</kbd></button>
   <button class="btn" data-a="settings">Settings</button><button class="btn" data-a="howto">How to play</button>
   <button class="btn warn" data-a="endask">End the game and score</button><button class="btn" data-a="exitask">Main menu</button></div></div></div>`}
  if(k==='settings'){const sl=(id,l,v)=>`<div class="set"><label for="s_${id}">${l}</label><input type="range" id="s_${id}" data-set="${id}" min="0" max="100" value="${Math.round(v*100)}" style="--p:${Math.round(v*100)}%"><output>${Math.round(v*100)}%</output></div>`;
@@ -106,3 +106,35 @@ function drawHist(){const c=$('#hist');if(!c||!G.hist||G.hist.length<2)return;co
  g.strokeStyle='rgba(150,170,210,.12)';g.fillStyle='#8792ad';g.font='600 11px '+FONTC;g.textAlign='right';g.textBaseline='middle';for(let k=0;k<=4;k++){const y=h-pb-(h-pb-8)*k/4;g.beginPath();g.moveTo(pl,y);g.lineTo(w,y);g.stroke();g.fillText(Math.round(vmax*k/4),pl-6,y)}
  g.textAlign='center';g.textBaseline='top';const yrs=tmax/YEAR;for(let k=0;k<=4;k++){const y=yrs*k/4;g.fillText('Year '+(yrs<8?y.toFixed(1):Math.round(y)),pl+(w-pl)*k/4-(k===4?16:0),h-pb+6)}
  for(let i=0;i<4;i++){g.beginPath();G.hist.forEach((p,k)=>{const x=pl+(w-pl)*p.t/tmax,y=h-pb-(h-pb-8)*p.s[i]/vmax;k?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle=G.fac[i].color;g.lineWidth=i===H_()?2.6:1.6;g.shadowColor=G.fac[i].color;g.shadowBlur=i===H_()?8:0;g.stroke();g.shadowBlur=0}}
+
+/* ---------- tutorial: runs on a player's first game, skippable, replayable from the menu ---------- */
+const TUT_KEY='gc_tut_done';
+let TUT=null;// {i, data}
+function tutSeen(){try{return localStorage.getItem(TUT_KEY)==='1'}catch(e){return true}}
+function tutMark(){try{localStorage.setItem(TUT_KEY,'1')}catch(e){}}
+function tutArmy(){const me=H_();return G.fleets.find(f=>f.own===me&&f.role!=='scout'&&!f.mv)||G.fleets.find(f=>f.own===me)}
+function tutTarget(){const me=H_(),fl=tutArmy();if(!fl)return-1;const at=fl.mv?fl.mv.to:fl.at;const s=G.sys[at];
+ const n=s.adj.map(i=>G.sys[i]);return(n.find(x=>x.owner<0&&!x.outpost)||n.find(x=>x.owner!==me)||n[0]||s).id}
+const sysRing=id=>{if(id<0||!G.sys[id])return null;const s=G.sys[id];const[x,y]=toS(s.x,s.y);const r=Math.max(26,sysR(s)+18);return{x:x-r,y:y-r,w:2*r,h:2*r,round:true}};
+const elRing=q=>{const e=$(q);if(!e||e.classList.contains('hidden')||!e.offsetWidth)return null;const b=e.getBoundingClientRect();return{x:b.left-6,y:b.top-6,w:b.width+12,h:b.height+12}};
+const TSTEPS=[
+ {t:()=>'Welcome, '+G.fac[H_()].name,b:()=>'The old empire has fallen and four powers fight over what comes next. A few steps to get you going. Time is paused.'},
+ {at:()=>sysRing(G.fac[H_()].cap),t:()=>'Your capital',b:()=>esc(G.sys[G.fac[H_()].cap].name)+' is your capital. The space shaded in your colour is your realm.',go:()=>{const c=G.sys[G.fac[H_()].cap];cam.x=c.x;cam.y=c.y;cam.z=Math.max(cam.z,1.4)}},
+ {at:()=>elRing('#res'),t:()=>'Your resources',b:()=>'Credits build ships and upgrades. Influence pays for diplomacy. Army shows your strength against your force limit. Hover any number for details.'},
+ {at:()=>elRing('#goal'),t:()=>'Your goal',b:()=>'Your next medal and what it needs. A medal is yours to keep the moment you meet it.'},
+ {at:()=>{const f=tutArmy();if(!f)return null;const s=G.sys[f.mv?f.mv.to:f.at];const[x,y]=toS(s.x,s.y);const r=sysR(s);return{x:x-r-12,y:y-r-12,w:2*r+12+80,h:2*r+24}},t:()=>'Select your army',b:()=>'Click your army\'s badge next to the system, or press <kbd>Tab</kbd>.',wait:()=>!!selFleet(),go:()=>{const f=tutArmy();if(f){const s=G.sys[f.at>=0?f.at:f.mv.to];cam.x=s.x;cam.y=s.y}}},
+ {at:()=>sysRing(TUT.d.to),t:()=>'Send it somewhere',b:()=>'<b>Right-click</b> '+esc(G.sys[TUT.d.to].name)+' to send your army there'+(G.sys[TUT.d.to].owner<0?' and claim it':'')+'.',wait:()=>G.fleets.some(f=>f.own===H_()&&(f.mv||f.path.length||f.claim!=null)),go:()=>{TUT.d.to=tutTarget()}},
+ {at:()=>elRing('.spd'),t:()=>'Start time',b:()=>'Press <kbd>Space</kbd> or click a speed to let time run. <kbd>2</kbd> and <kbd>3</kbd> go faster.',wait:()=>!gamePaused()},
+ {at:()=>elRing('#next'),t:()=>'Not sure what to do?',b:()=>'These are the best moves right now. Click a button to do it.'},
+ {at:()=>elRing('#tnav [data-v=diplo]'),t:()=>'War and diplomacy',b:()=>'<kbd>E</kbd> opens Diplomacy. When anyone declares war on you, an alarm sounds and they appear in red at the top.'},
+ {t:()=>'You are ready',b:()=>'Hover anything for details. <kbd>Esc</kbd> opens the menu, where you can replay this tutorial. Good luck.'}];
+function tutStart(){if(NET.on)return;TUT={i:-1,d:{}};let e=$('#tut');if(!e){e=document.createElement('div');e.id='tut';e.innerHTML='<div class="tring"></div><div class="tcard" role="dialog" aria-live="polite"></div>';document.body.appendChild(e)}e.classList.remove('hidden');tutGo(0);requestAnimationFrame(tutLoop)}
+function tutEnd(done){tutMark();TUT=null;const e=$('#tut');if(e)e.classList.add('hidden');if(!done)toast('Tutorial skipped. Replay it from the menu (Esc).')}
+function tutGo(i){if(!TUT)return;if(i>=TSTEPS.length){tutEnd(true);return}TUT.i=i;const S=TSTEPS[i];if(S.go)S.go();
+ $('#tut .tcard').innerHTML=`<div class="tn">${i+1} / ${TSTEPS.length}</div><h3>${S.t()}</h3><p>${S.b()}</p><div class="tb"><button class="btn" data-a="tutskip">${i===TSTEPS.length-1?'Close':'Skip tutorial'}</button>${S.wait?'<span class="tw">Waiting for you…</span>':`<button class="btn pri" data-a="tutnext">${i===TSTEPS.length-1?'Play':'Next'}</button>`}</div>`;AU.play('open')}
+function tutLoop(){if(!TUT)return;const S=TSTEPS[TUT.i];if(S.wait&&S.wait()){AU.play('confirm');tutGo(TUT.i+1)}
+ const r=S.at?S.at():null,ring=$('#tut .tring'),card=$('#tut .tcard');
+ if(r){ring.style.cssText=`display:block;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border-radius:${r.round?'50%':'12px'}`}else ring.style.display='none';
+ const cw=card.offsetWidth,ch=card.offsetHeight,vw=innerWidth,vh=innerHeight;let x,y;
+ if(!r){x=(vw-cw)/2;y=vh*0.3}else{x=clamp(r.x+r.w/2-cw/2,12,vw-cw-12);y=r.y+r.h+14;if(y+ch>vh-12)y=r.y-ch-14;if(y<60){y=clamp(r.y+r.h/2-ch/2,60,vh-ch-12);x=r.x>vw/2?r.x-cw-16:r.x+r.w+16;x=clamp(x,12,vw-cw-12)}}
+ card.style.left=x+'px';card.style.top=y+'px';requestAnimationFrame(tutLoop)}
