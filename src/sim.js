@@ -64,6 +64,10 @@ const isH=i=>!!G.humans&&G.humans.includes(i);
 const tn=(g,b,d)=>'tn:'+g+':'+b+':'+(d||'info');
 const F=i=>G.fac[i];
 const tlm=i=>TLM[G.fac[i].tl];
+// battle width: per faction, only this much strength fights at once; the rest waits in reserve
+const BWIDTH=1500;const bWidth=i=>BWIDTH*tlm(i);
+// force limit grows with development; every faction gets at least FL_MIN. Army above it costs 3x upkeep.
+const FL_MIN=800,FL_DEV=40;function forceLimit(i){let d=0;for(const s of G.sys)if(s.owner===i)d+=s.dev;return(FL_MIN+FL_DEV*d)*(i===RAV||G.fac[i].arch==='nomad'?2:1)*tlm(i)}
 const atWar=(a,b)=>a!==b&&a>=0&&b>=0&&!!G.war[key(a,b)];
 const fmtT=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function log(txt,k,sid,who,priv){G.evn=(G.evn||0)+1;sid=sid==null?-1:sid;const e={n:G.evn,t:G.t,txt,k:k||'info',sid,who:who||[]};if(priv)e.priv=1;if(sid>=0&&G.fog&&G._vis)e.vs=(G.humans||[]).filter(h=>!G._vis[h]||G._vis[h][sid]);G.ev.push(e);if(G.ev.length>220)G.ev.splice(0,40);}
@@ -118,7 +122,7 @@ function mkFac(id,key,name,kind,arch,color){return{id,key,name,kind,arch,color,c
 function newGame(seed,humanKey,sizeKey,opts){
  opts=opts||{};R=rngMake(seed);const hk=humanKey==null?[]:Array.isArray(humanKey)?humanKey:[humanKey];buildCfg(sizeKey||'classic');
  const m=genMap();const NC=CDEF.length,Q=CFG.Q,q=v=>Math.max(1,Math.round(v*Q)),qf=o=>{const r={};for(const k in o)r[k]=k==='F'?o[k]:q(o[k]);return r};
- G={seed,size:CFG.key,K:CFG.K,Q:CFG.Q,D:CFG.D,JF:CFG.JF,NC,gold:Math.ceil(0.9*m.sys.length),t:0,speed:1,human:hk.length?PK.indexOf(hk[0]):-1,humans:hk.map(k=>PK.indexOf(k)),fog:opts.fog!==false,names:opts.names||{},hist:[],sys:m.sys,lanes:m.lanes,fac:[],fleets:[],lbat:{},war:{},truce:{},ev:[],cards:[],nf:1,nc:1,phase:1,samp:[],res:null,lock:false,closed:{},battle:{},pret:-1,mid:pick(['storm','panic','migration']),midArm:pick(['orion','perseus','scutum','norma']),deck:[],lastSec:-1,events:{},stats:{peak:{}}};
+ G={seed,size:CFG.key,K:CFG.K,Q:CFG.Q,D:CFG.D,JF:CFG.JF,NC,gold:Math.ceil(0.9*m.sys.length),t:0,speed:1,human:hk.length?PK.indexOf(hk[0]):-1,humans:hk.map(k=>PK.indexOf(k)),fog:opts.fog!==false,names:opts.names||{},hist:[],sys:m.sys,lanes:m.lanes,fac:[],fleets:[],lbat:{},medal:[0,0,0,0],medalT:[[],[],[],[]],war:{},truce:{},ev:[],cards:[],nf:1,nc:1,phase:1,samp:[],res:null,lock:false,closed:{},battle:{},pret:-1,mid:pick(['storm','panic','migration']),midArm:pick(['orion','perseus','scutum','norma']),deck:[],lastSec:-1,events:{},stats:{peak:{}}};
  PDEF.forEach((d,i)=>G.fac.push(mkFac(i,d.key,d.name,'player',null,d.color)));
  CDEF.forEach((c,j)=>G.fac.push(mkFac(4+j,'c'+j,c[0],'clique',c[1],(R(),ARCH[c[1]].color))));
  const own={sol:SOL,sol2:SOL,kor:KOR,dex:DEX,rav:RAV,frontier:-1};
@@ -253,6 +257,7 @@ function economySec(){
   f.plog=f.plog.filter(p=>p[0]>G.t-54);const pr=f.plog.reduce((a,p)=>a+p[1],0)/3;
   f.inc=f._inc+tin+pr;f.eco=f.inc-f._paid;
   let up=0;for(const fl of G.fleets){if(fl.own!==i)continue;for(const c of['L','N','S'])up+=fl.n[c]*SHIP[c].cost*0.05}
+  {const fl=forceLimit(i);f.fl=fl;const over=f.mil>fl?(f.mil-fl)/f.mil:0;f.flOver=over;up*=1+2*over}
   for(const sid of ownList(i)){const s=G.sys[sid];if(s.sb&&!s.cap)up+=SB[s.sb].up}
   if(i===RAV)up*=0.5;f.upk=up;
   const net=(f.inc-f._paid-up)/YEAR;f.cr+=net;
@@ -270,11 +275,11 @@ function ordu(){const f=G.fac[RAV];for(const fl of G.fleets)if(fl.own===RAV&&fl.
 function unitsAt(sid){const s=G.sys[sid];const u=[];for(const fl of (G._at[sid]||[]))if(tot(fl)>0.01)u.push(fl);if(s.sb>0&&s.sbF>0&&s.owner>=0)u.push({sbu:true,own:s.owner,sid,n:{B:s.sbF},dis:0});return u}
 function fightStep(units,ctx,credit){
  let S=0;for(const u of units){const n=u.n;S+=(n.L||0)+(n.N||0)+(n.S||0)+((n.F||0)>0.01?4:0)+((n.B||0)>0.01?4:0)}
- const dmg=units.map(()=>({}));let any=false;const aura={},shock={};
+ const dmg=units.map(()=>({}));let any=false;const aura={},shock={};const sideS={};for(const u of units)if(!u.sbu)sideS[u.own]=(sideS[u.own]||0)+strF(u);
  for(const u of units){if((u.n.F||0)>0.01){const k=G.fac[u.own].key;if(k==='sol')aura[u.own]=1;if(k==='dex')shock[u.own]=1}}
  for(let a=0;a<units.length;a++){const A=units[a];if(A.dis)continue;const en=[];let tt=0;
   for(let b=0;b<units.length;b++){const B=units[b];if(!atWar(A.own,B.own))continue;for(const c in B.n){if(!(B.n[c]>0))continue;const h=B.n[c]*hullOf(B,c)*tlm(B.own);if(h>0.01){en.push([b,c,h]);tt+=h}}}
-  if(tt<=0)continue;any=true;const fa=G.fac[A.own];let m=tlm(A.own);if(fa.unpaid)m*=0.9;if(fa.key==='rav'||fa.arch==='nomad')m*=doctrine(S);if(shock[A.own]&&ctx.el<5)m*=1.25;if(aura[A.own])m*=ctx.crown?1.25:1.15;if(isP(A.own)&&fa.subdued>=0&&ctx.owner===A.own)m*=1.25;
+  if(tt<=0)continue;any=true;const fa=G.fac[A.own];let m=tlm(A.own);if(fa.unpaid)m*=0.9;if(fa.key==='rav'||fa.arch==='nomad')m*=doctrine(S);if(shock[A.own]&&ctx.el<5)m*=1.25;if(aura[A.own])m*=ctx.crown?1.25:1.15;if(isP(A.own)&&fa.subdued>=0&&ctx.owner===A.own)m*=1.25;if(!A.sbu&&sideS[A.own]>bWidth(A.own))m*=bWidth(A.own)/sideS[A.own];
   for(const c in A.n){const nc=A.n[c];if(nc<=0.001)continue;const atk=nc*atkOf(A,c)*m;for(const[b,tc,h]of en){const d=atk*h/tt*bonus(c,tc);dmg[b][tc]=(dmg[b][tc]||0)+d;if(credit)credit(A.own,units[b].own,d/hullOf(units[b],tc)*valOf(units[b],tc))}}}
  for(let b=0;b<units.length;b++){const B=units[b];for(const tc in dmg[b]){B.n[tc]=Math.max(0,B.n[tc]-dmg[b][tc]/(hullOf(B,tc)*tlm(B.own)));if(B.n[tc]<0.02)B.n[tc]=0}}
  return any}
@@ -568,8 +573,16 @@ function evalTiers(final){
  const blueD=G.t>=300?[['Survived the Rising (checked 5:00)',dex.banked,dex.banked?'banked':'failed',null]]:[['Hold the Forge at 5:00',dcap,dcap?'held':'lost',null],['≥ '+sq(10)+' systems at 5:00',dn>=sq(10),dn,sq(10)]];
  out[DEX]=[blueD,[['Hold the Throneworld',own(G.throne)===DEX,own(G.throne)===DEX?'held':'not held',null],['Recognition ≥ 75%',rs>=0.75,Math.round(rs*100)+'%',null]],[['Dexar Control ≥ '+GD,dc>=GD,dc,GD]]];
  const clans=G.fac.filter(c=>c.arch==='nomad');const nu=clans.filter(c=>!c.alive||c.sworn).length,hc=domain(RAV);
+ const N=G.sys.length,ctl=[dm,size,dc,hc],red=i=>[['Control every system',ctl[i]>=N,ctl[i],N]];
  out[RAV]=[[['Military rank ≤ 2',mr[RAV]<=2,'rank '+mr[RAV],null],['Clans unified',unified(),nu+' / '+clans.length,null]],[['Military rank 1',mr[RAV]===1,'rank '+mr[RAV],null],['Clans unified',unified(),nu+' / '+clans.length,null],['Economy rank ≤ 2',er[RAV]<=2,'rank '+er[RAV],null]],[['Horde Control ≥ '+GD,hc>=GD,hc,GD]]];
- return out.map((tiers,i)=>{let tier=0;tiers.forEach((c,k)=>{if(c.every(x=>x[1]))tier=Math.max(tier,k+1)});if(!G.fac[i].alive){tier=i===DEX&&dex.banked?1:0}if(i!==RAV&&G.fac[i].subdued>=0&&tier===3)tier=2;return{tier,tiers,eco:eco[i],mil:mil[i],er:er[i],mr:mr[i]}})}
+ for(let i=0;i<4;i++)out[i].push(red(i));
+ return out.map((tiers,i)=>{let cur=0;tiers.forEach((c,k)=>{if(c.every(x=>x[1]))cur=Math.max(cur,k+1)});if(!G.fac[i].alive){cur=i===DEX&&dex.banked?1:0}if(i!==RAV&&G.fac[i].subdued>=0&&cur===3)cur=2;
+  const won=(G.medal&&G.medal[i])||0;return{tier:Math.max(won,cur),cur,tiers,at:(G.medalT&&G.medalT[i])||[],eco:eco[i],mil:mil[i],er:er[i],mr:mr[i]}})}
+const MEDAL=['','Blue','Purple','Gold','Red'];
+function medalSec(){if(!G.medal){G.medal=[0,0,0,0];G.medalT=[[],[],[],[]]}const T=evalTiers(false);
+ for(let i=0;i<4;i++){const c=T[i].cur;if(c<=G.medal[i])continue;for(let k=G.medal[i]+1;k<=c;k++)G.medalT[i][k]=G.t;G.medal[i]=c;
+  log(G.fac[i].name+' earns '+MEDAL[c]+(c===4?': total control of the galaxy.':'.'),tn(i,-9,'phase'),-1,[i]);
+  if(c===4&&!G.res){G.res=evalTiers(true);G.over=true;G.winner=i}}}
 
 /* ---------- AI ---------- */
 function canSiege(fl){return siegeOf(fl)>0.4}
@@ -667,7 +680,7 @@ function aiSec(){const t=Math.floor(G.t);for(const f of G.fac){if(!f.alive||isH(
 /* ---------- master step ---------- */
 function stepSecond(){refresh();combatSec();refresh();siegeSec();plunderSec();economySec();politicsSec();phaseSec();aiSec();
  for(const c of G.cards.slice()){if(G.t>=c.end)resolveCard(c,null)}
- if(!G.res&&Math.floor(G.t)%2===0){const T=evalTiers(false);const w=T.findIndex((x,i)=>x.tier===3&&G.fac[i].alive);if(w>=0){G.res=T;G.over=true;G.winner=w;log(G.fac[w].name+' achieves total victory.','phase')}else if(G.humans.length&&G.humans.every(h=>!G.fac[h].alive)){G.res=T;G.over=true;G.winner=-1;log(G.humans.length>1?'Every human faction has been destroyed.':'Your faction has been destroyed.','phase')}}
+ if(!G.res&&Math.floor(G.t)%2===0){medalSec();const T=evalTiers(false);if(G.res){}else if(G.humans.length&&G.humans.every(h=>!G.fac[h].alive)){G.res=T;G.over=true;G.winner=-1;log(G.humans.length>1?'Every human faction has been destroyed.':'Your faction has been destroyed.','phase')}}
  if(Math.floor(G.t)%5===0){(G.hist=G.hist||[]).push({t:G.t,s:[0,1,2,3].map(i=>G.fac[i].alive?ownList(i).length:0)})}
  claimSec();fogSec()}
 function endGame(){if(G.res)return;G.res=evalTiers(true);G.over=true;G.winner=-2;log('You end the game after '+Math.floor(G.t/YEAR)+' years.','phase')}
@@ -713,7 +726,7 @@ function visCalc(i){const v=new Array(G.sys.length).fill(0);const r=SENSE;const 
  for(const fl of G.fleets)if(fl.own===i||allied(fl.own,i)){if(fl.mv){mark(fl.mv.from);mark(fl.mv.to)}else mark(fl.at)}
  return v}
 const memOf=s=>[s.owner,s.dev,s.sb,s.yard?1:0,G.t];
-function normalizeG(){if(!G.lbat)G.lbat={};if(G.fac&&G.fac.some(f=>f.kind==='clique'&&!CPAL.includes(f.color)))colorCliques();if(!G.humans)G.humans=G.human>=0?[G.human]:[];if(G.fog==null)G.fog=false;if(!G.hist)G.hist=[];if(!G.names)G.names={};if(G.fog&&!G.mem)fogInit()}
+function normalizeG(){if(!G.medal){G.medal=[0,0,0,0];G.medalT=[[],[],[],[]]}if(!G.lbat)G.lbat={};if(G.fac&&G.fac.some(f=>f.kind==='clique'&&!CPAL.includes(f.color)))colorCliques();if(!G.humans)G.humans=G.human>=0?[G.human]:[];if(G.fog==null)G.fog=false;if(!G.hist)G.hist=[];if(!G.names)G.names={};if(G.fog&&!G.mem)fogInit()}
 function fogInit(){G.mem={};for(const h of G.humans||[])G.mem[h]=G.sys.map(memOf);fogSec()}
 function fogSec(){if(!G.humans||!G.humans.length)return;if(!G.mem)G.mem={};G._vis={};
  for(const h of G.humans){const v=visCalc(h);G._vis[h]=v;const m=G.mem[h]||(G.mem[h]=G.sys.map(memOf));for(let k=0;k<v.length;k++)if(v[k])m[k]=memOf(G.sys[k])}}

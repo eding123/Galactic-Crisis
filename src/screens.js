@@ -30,7 +30,7 @@ function renderSetup(){const I=sizeInfo(sizeChoice);const pd=PDEF[PK.indexOf(cho
   <p class="pklead">${esc(D.lead)}</p>
   <ul class="pkhow">${D.how.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
   <div class="pkfacts"><span><i>Strong</i>${strong.join(', ')||'Nothing'}</span>${weak.length?`<span><i>Weak</i>${weak.join(', ')}</span>`:''}</div>
-  <div class="pkwin">${[0,1,2].map(k=>`<span${tipA(TIERN[k+1]+(k===2?', wins the game':''),tt[k])}>${badge(k+1,k===2?26:20)}${k===2?`<b>Gold wins:</b> ${esc(tt[2])}`:''}</span>`).join('')}</div>
+  <div class="pkwin">${[0,1,2,3].map(k=>`<span${tipA(TIERN[k+1]+(k===3?', total victory':''),k===3?'Control every system in the galaxy. Ends the game.':tt[k])}>${badge(k+1,k===2?26:20)}</span>`).join('')+`<span><b>Gold:</b> ${esc(tt[2])}</span>`+('')}</div>
  </div><div class="pkart">${emb(choice,pd.color,300)}</div></main>
  <footer class="pkbar"><button class="btn" data-a="totitle">‹ Back</button>
   <label>Galaxy</label>${seg('size',sz,sizeChoice)}
@@ -61,7 +61,7 @@ function drawModal(){const[k,arg]=mstack[mstack.length-1];const m=$('#modal');co
   <div class="sect">Gameplay</div>${sg('edge','Edge scrolling',[[true,'On'],[false,'Off']])}${sg('autosave','Autosave every 3 years',[[true,'On'],[false,'Off']])}
   <div class="mrow">${back}</div></div></div>`}
  if(k==='howto'){h=`<div class="mbox glass howbox"><div class="ph cap">How to play<span class="r">${back}</span></div><div class="mbody how1">
-  <div class="hgoal">${badge(1,22)}${badge(2,22)}${badge(3,22)}<span><b>Win by reaching Gold.</b> The box at the top right shows your badge and what to do next. No time limit.</span></div>
+  <div class="hgoal">${badge(1,22)}${badge(2,22)}${badge(3,22)}${badge(4,22)}<span><b>Earn medals: Blue, Purple, Gold.</b> Each is yours the moment you meet it, and play goes on. <b style="color:#ff4d5e">Red</b>, every system, ends the game.</span></div>
   <div class="hloop"><div><b>1</b>Upgrade colonies</div><i>→</i><div><b>2</b>Earn credits</div><i>→</i><div><b>3</b>Build ships</div><i>→</i><div><b>4</b>Claim and conquer systems</div><i class="back">↺</i></div>
   <div class="hcols"><div class="hscreen"><div class="z t">Resources · Realm · Diplomacy · Goals</div><div class="z g">Goal</div><div class="z m">Map</div><div class="z s">Selected system or army<br><small>its actions sit above it</small></div><div class="z n">Do next<br><small>one click each</small></div></div>
   <div class="keys hk"><span><kbd>Click</kbd></span><span>Select a system or army</span><span><kbd>Right-click</kbd></span><span>Send the selected army there</span><span><kbd>T</kbd></span><span>Territory on / off</span><span><kbd>Drag</kbd> <kbd>Wheel</kbd></span><span>Pan and zoom</span><span><kbd>Space</kbd> <kbd>1</kbd>–<kbd>3</kbd></span><span>Pause, speed</span><span><kbd>Tab</kbd></span><span>Next army</span></div></div>
@@ -90,9 +90,9 @@ function loadSave(id){const d=readSave(id);if(!d)return toast('That save is empt
 /* ---------- results ---------- */
 function showResults(){if(!G.res)G.res=evalTiers(true);const me=H_();const R_=G.res[me];
  const win=G.winner===me,lost=G.winner>=0&&G.winner!==me,fell=me>=0&&!G.fac[me].alive;
- const head=win?'Victory':lost?esc(G.fac[G.winner].name)+' wins':fell?'Your faction falls':R_.tier?'You finish with '+TIERN[R_.tier]:'No badge';
- const nextT=R_.tier<3?R_.tiers[R_.tier]:null;const miss=nextT?nextT.filter(c=>!c[1]):[];
- const line=win?'You reached Gold.':lost?'They reached Gold first.':miss.length?TIERN[R_.tier+1]+' needed '+miss.map(c=>esc(c[0])+(typeof c[2]==='number'&&c[3]?' ('+c[2]+'/'+c[3]+')':'')).join(' and ')+'.':'';
+ const head=win?'Total victory':lost?esc(G.fac[G.winner].name)+' controls the galaxy':fell?'Your faction falls':R_.tier?'You finish with '+TIERN[R_.tier]:'No medal';
+ const nextT=R_.tier<4?R_.tiers[R_.tier]:null;const miss=nextT?nextT.filter(c=>!c[1]):[];
+ const line=win?'Every system is yours.':lost?'They took every system.':miss.length?TIERN[R_.tier+1]+' needed '+miss.map(c=>esc(c[0])+(typeof c[2]==='number'&&c[3]?' ('+c[2]+'/'+c[3]+')':'')).join(' and ')+'.':'';
  const order=[0,1,2,3].sort((a,b)=>G.res[b].tier-G.res[a].tier||ownList(b).length-ownList(a).length);
  const rows=order.map((i,k)=>{const f=G.fac[i],t=G.res[i];return`<div class="rrow ${i===me?'you':''}" style="--c:${f.color};animation-delay:${0.15+k*0.12}s">${emb(f.key,f.color,32)}<b>${esc(f.name)}</b><span class="sub"${tipA(f.name,f.alive?'Economy rank '+t.er+', military rank '+t.mr:'Destroyed')}>${f.alive?ownList(i).length+' systems':'Destroyed'}</span><span class="rt" style="color:${TIERC[t.tier]}">${badge(t.tier,24)}${TIERN[t.tier]}</span></div>`}).join('');
  const btns=NET.on?`<button class="btn pri" data-a="mplobby" ${NET.host?'':'disabled'}${tipA('Lobby',NET.host?'Back to the table with everyone':'Waiting for the host to reopen the lobby')}>Back to the lobby</button><button class="btn" data-a="mpleave">Leave</button>`:`<button class="btn pri" data-a="again">Play again</button><button class="btn" data-a="newgame">New game</button><button class="btn" data-a="totitle">Main menu</button>`;
