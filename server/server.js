@@ -53,8 +53,9 @@ const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 /* ---------- network helpers ---------- */
 function lanAddrs() {
-  const out = [];
-  for (const [name, list] of Object.entries(os.networkInterfaces())) for (const a of list || []) {
+  const out = []; let ifs = {};
+  try { ifs = os.networkInterfaces(); } catch (e) {} // sandboxed services may not list interfaces
+  for (const [name, list] of Object.entries(ifs)) for (const a of list || []) {
     if (a.family !== 'IPv4' && a.family !== 4) continue; if (a.internal) continue;
     if (/^(docker|br-|veth|vmnet|vboxnet|utun|tailscale)/i.test(name) && !/^tailscale/i.test(name)) continue;
     out.push({ ip: a.address, mask: a.netmask, name });
