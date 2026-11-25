@@ -5,3 +5,10 @@ out/
 *.png
 !docs/*.png
 .DS_Store
+
+# Private, local only: agent notes, session summaries, backups
+CLAUDE.md
+AGENTS.md
+.agent/
+.claude/
+.private/
