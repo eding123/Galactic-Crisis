@@ -128,22 +128,25 @@ function genMap(){
 }
 
 // Real names by true distance: in each region the systems nearest Sol on the map get the objects nearest the Sun
-// (in the Core, nearest Sagittarius A*). When a region has fewer systems than names, well-known names are kept first
-// (FAMOUS in the Orion Arm, named objects over coordinate names elsewhere), then an even spread; order by distance holds.
-// Large maps can outrun the charted lists: leftovers are Kepler survey stars in the Orion Arm, "Uncharted" elsewhere.
+// (in the Core, nearest Sagittarius A*). Only names a player can read are used (PLAIN): catalogue codes such as
+// "G13.71-0.08" or "S4711" mean nothing to players (owner, 2026-11-25), so other systems get invented names.
+// Real names are spread evenly over the region in distance order; invented names fill the gaps.
+const KEEPNUM=new Set(['Wolf 359','61 Cygni','TRAPPIST-1','47 Tucanae']);
+const RENAME={'Messier 13':'Hercules Cluster','HD 140283':'Methuselah','Sgr A West':'Sagittarius A West','Sgr A East':'Sagittarius A East','Sgr C':'Sagittarius C','Sgr D':'Sagittarius D'};
+const PLAIN=n=>KEEPNUM.has(n)||!(/\d/.test(n)||/ (I|II|III|IV)$/.test(n));
+const STA=['Ca','Ve','Ta','Ori','Ly','Me','Sa','Ka','No','Ae','Ze','Ri','Tho','Ira','Su','Al','Ny','Ce','Da','Ele','Va','Is','Pe','Co','Ar','Hal','Mo','Te'],STM=['ra','li','ne','va','ro','te','si','la','mi','do','','','',''],STE=['n','s','r','th','ra','ris','nus','tar','lon','vel','mir','des','ion','na','is','ce','phe','ra','sa'];
+function inventName(used){for(let k=0;k<400;k++){const w=pick(STA)+pick(STM)+pick(STE);if(w.length>=4&&w.length<=9&&!/(.)\1|[aeiou]{3}|iio/i.test(w)&&!used.has(w)){used.add(w);return w}}return 'Nameless '+used.size}
 function nameStars(fixed){const keep=new Set(fixed),used=new Set(fixed.map(i=>G.sys[i].name));
+ for(const f of G.fac)used.add(f.name.split(' ')[0]);
  const sol=G.sys[fixed[1]],thr=G.sys[fixed[0]];
  const spread=(L,n)=>L.length<=n?L.slice():Array.from({length:n},(_,i)=>L[n>1?Math.round(i*(L.length-1)/(n-1)):0]);
- let unch=0;
  for(const rk in REG){const ref=rk==='core'?thr:sol;const d=s=>Math.hypot(s.x-ref.x,s.y-ref.y);
   const ids=G.sys.filter(s=>s.reg===rk&&!keep.has(s.id)).sort((a,b)=>d(a)-d(b)||a.id-b.id);
-  const L=(STARS[rk]||[]).filter(e=>!used.has(e[0])),n=ids.length;let pk;
-  if(L.length<=n)pk=L.slice();
-  else{const pri=rk==='orion'?FAMOUS.map(f=>L.find(e=>e[0]===f)).filter(Boolean):L.filter(e=>!/^G\d/.test(e[0]));
-   if(pri.length>=n)pk=rk==='orion'?pri.slice(0,n):spread(pri,n);
-   else{const rest=L.filter(e=>!pri.includes(e));pk=pri.concat(spread(rest,n-pri.length))}
-   pk.sort((a,b)=>a[1]-b[1])}
-  ids.forEach((s,i)=>{let nm;if(i<pk.length)nm=pk[i][0];else if(rk==='orion'){let k=(s.id*7919+(G.seed|0))%1500;while(used.has('Kepler-'+(100+k)))k=(k+1)%1500;nm='Kepler-'+(100+k)}else nm='Uncharted '+(++unch);used.add(nm);s.name=nm})}}
+  const L=(STARS[rk]||[]).map(e=>[RENAME[e[0]]||e[0],e[1]]).filter(e=>PLAIN(e[0])&&!used.has(e[0])),n=ids.length;
+  let pk=L.length<=n?L:rk==='orion'?FAMOUS.map(f=>L.find(e=>e[0]===f)).filter(Boolean).concat(L.filter(e=>!FAMOUS.includes(e[0]))).slice(0,n):spread(L,n);
+  pk=pk.slice().sort((a,b)=>a[1]-b[1]);const m=pk.length,slot=new Map();
+  pk.forEach((e,i)=>slot.set(m>1?Math.round(i*(n-1)/(m-1)):0,e[0]));
+  ids.forEach((s,i)=>{let nm=slot.get(i);if(nm)used.add(nm);else nm=inventName(used);s.name=nm})}}
 /* ---------- setup ---------- */
 function mkFac(id,key,name,kind,arch,color){return{id,key,name,kind,arch,color,cr:0,inf:0,tl:1,leg:0,dread:0,infamy:0,stance:'N',alive:true,cap:-1,overlord:-1,loyal:60,subT:0,union:false,unionT:0,dep:0,secT:0,charter:false,loan:null,guar:false,gift:{},med:{},grudge:{},subdued:-1,banked:false,edicts:0,job:null,sworn:false,scat:0,coal:[],inc:0,eco:0,upk:0,mil:0,unpaid:false,oathT:0,sanct:{},recLock:0,cool:{},startCap:-1,chal:0,plog:[],flagLost:false,oq:[],ai:{t:0,tgt:-1},sysN:0,lent:0,stanceT:-99,chalBy:-1}}
 function newGame(seed,humanKey,sizeKey,opts){

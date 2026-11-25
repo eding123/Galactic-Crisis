@@ -54,7 +54,7 @@ ZH={
  'Declare war':'宣战','Offer white peace':'提出白色和平','Both sides keep what they hold':'双方保留现有领土','Peace demands need a high War Score':'和平要求需要较高的战争分数','Peace offer':'和平提议',
  'Send a gift':'赠送礼物','Opinion':'好感','opinion':'好感','How they feel about you.':'他们对你的看法。','Higher makes deals easier.':'越高越容易达成协议。','War score':'战争分数','war score':'战争分数',
  'Total strength of their armies':'他们军队的总战力','Systems they hold':'他们拥有的星系','Show their capital':'显示他们的首都','You declared this war.':'这场战争由你宣布。','They declared war on you.':'他们向你宣战。',
- 'Click for diplomacy.':'点击进行外交。','Accept':'接受','Decline':'拒绝','Refuse':'拒绝','Dismiss':'忽略','Do it':'执行','Show':'显示','Show me':'给我看','Open':'打开',
+ 'Click for diplomacy.':'点击进行外交。','Accept':'接受','Accept peace':'接受和平','Decline':'拒绝','Refuse':'拒绝','Dismiss':'忽略','Do it':'执行','Show':'显示','Show me':'给我看','Open':'打开',
  'Subject':'附庸','Your subject':'你的附庸','They become your subject':'他们成为你的附庸','They become your Tributary':'他们成为你的朝贡国','Their systems become yours':'他们的星系归你所有',
  'You keep what you captured.':'你保留已占领的星系。','Security guarantee':'安全保障','You join their defensive wars':'你会加入他们的防御战争','Charter':'特许状','Offer a trade charter':'提供贸易特许状',
  'Invite to the Union':'邀请加入联盟','Integrate':'吞并','Merchants grow dependent fast':'商人派很快会产生依附','Grant an imperial title':'授予帝国头衔','Demand tribute':'索取贡品','Demand submission':'要求臣服',

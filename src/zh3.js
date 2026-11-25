@@ -11,6 +11,7 @@ ZH_RE.push(
  R_('The '+N+' asks for help',x=>trn(x)+' 请求援助'),
  R_(N+' has attacked them\\. Answer for \\+'+D+' Legitimacy, or lose '+D+' by refusing\\.',(x,a,b)=>trn(x)+' 攻击了他们。响应可得正统性 +'+a+'，拒绝则失去 '+b+'。'),
  R_('The '+N+' offers white peace\\. You keep what you captured\\.',x=>trn(x)+' 提出白色和平。你保留已占领的星系。'),
+ R_('(?:The )?'+N+' offers peace\\. Both sides keep what they hold now\\.',x=>trn(x)+' 提议和平。双方保留现在占有的一切。'),
  R_('The '+N+' demands a dukedom and threatens to claim the throne\\.',x=>trn(x)+' 索要一块公爵领，并威胁要争夺皇位。'),
  R_('Taxpayers at '+N+' riot against the decayed court\\.',x=>trn(x)+' 的纳税人起来反抗腐朽的宫廷。'),
  R_('The '+N+' begs gold for its war\\.',x=>trn(x)+' 恳求金钱支援它的战争。'),
