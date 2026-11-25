@@ -68,6 +68,8 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='mpchat'){sendChat($('#lchatin'));return}
  if(a==='mpenter'){if(G&&!G.demo&&NET.entered){show('game');renderUI();renderPlayers();renderChat()}return}
  if(a==='mptable'){renderLobby();return}
+ if(a==='mpsit'){sitAt(el.dataset.x);return}
+ if(a==='mpnew'){sitAt('new');return}
  if(a==='mplobby'){netSend({t:'lobby'});return}
  if(a==='mpleave'){if(NET.on)leaveNet();return}
  if(a==='launch'){begin(choice);return}

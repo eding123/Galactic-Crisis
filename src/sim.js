@@ -696,7 +696,7 @@ function applyCmd(i,c){try{return applyCmd0(i,c)}catch(e){if(typeof console!=='u
 function applyCmd0(i,c){const f=G.fac[i];if(!f||!c)return no('Unknown command');if(G.over)return no('The game is over');if(!f.alive)return no('Your faction has fallen');
  const mine=id=>G.fleets.find(x=>x.id===id&&x.own===i);let r;
  switch(c.a){
- case'act':{if(typeof c.n!=='string'||!Object.prototype.hasOwnProperty.call(ACT,c.n)||c.n==='peace'||c.n==='loan')return no('Unknown action');if(!(c.x==null||typeof c.x==='number'||(typeof c.x==='string'&&c.x.length<=3)))return no('Not a valid target');r=act(i,c.n,c.x,true);if(!r.ok)return r;r.run();return{ok:true}}
+ case'act':{if(typeof c.n!=='string'||!Object.prototype.hasOwnProperty.call(ACT,c.n)||c.n==='peace'||c.n==='loan')return no('Unknown action');if(!(c.x==null||typeof c.x==='number'||(typeof c.x==='string'&&c.x.length<=3)))return no('Not a valid target');r=act(i,c.n,typeof c.x==='string'&&/^\d+$/.test(c.x)?+c.x:c.x,true);if(!r.ok)return r;r.run();return{ok:true}}
  case'peace':{const t=+c.t;if(!G.fac[t]||!['white','subject','union','recog','tribute'].includes(c.dem||'white'))return no('Not possible');if(isP(t)&&isH(t)&&t!==i){if(!atWar(i,t))return no('Not at war');if(G.lock)return no('Diplomacy is locked');if(G.cards.some(k=>k.kind==='peace'&&k.from===i&&k.to===t))return no('Proposal already sent');addCard({kind:'peace',from:i,to:t,human:true,dur:30});return{ok:true,msg:'Peace proposal sent to '+G.fac[t].name}}
   r=act(i,'peace',{t,dem:c.dem||'white'},true);if(!r.ok)return r;r.run();return{ok:true,msg:'Peace signed'}}
  case'loan':{if(!G.fac[+c.t])return no('Not possible');r=act(i,'loan',{t:+c.t,amt:200},true);if(!r.ok)return r;r.run();return{ok:true,msg:'Credit line extended'}}

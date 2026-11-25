@@ -18,16 +18,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const until = async (fn, ms = 8000, what = 'condition') => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (fn()) return; await sleep(50); } throw new Error('timed out waiting for ' + what); };
 
 class Client {
-  constructor(name, token) { this.name = name; this.token = token || name + Math.random(); this.msgs = []; this.snap = null; this.lobby = null; this.chat = []; this.res = new Map(); this.rid = 1; this.bytes = 0; this.snaps = 0; }
+  constructor(name, token, table) { this.name = name; this.table = table; this.token = token || name + Math.random(); this.msgs = []; this.snap = null; this.lobby = null; this.chat = []; this.res = new Map(); this.rid = 1; this.bytes = 0; this.snaps = 0; }
   connect(z = true) {
     return new Promise((ok, bad) => {
       const ws = this.ws = new WebSocket('ws://127.0.0.1:' + PORT + '/ws'); ws.binaryType = 'arraybuffer';
-      ws.onopen = () => { ws.send(JSON.stringify({ t: 'hello', token: this.token, name: this.name, ver: '1.2.0', z })); ok(); };
+      ws.onopen = () => { ws.send(JSON.stringify({ t: 'hello', token: this.token, name: this.name, ver: '1.3.0', z, table: this.table })); ok(); };
       ws.onerror = bad;
       ws.onmessage = e => {
         let m; if (typeof e.data === 'string') m = JSON.parse(e.data); else { this.bytes += e.data.byteLength; m = JSON.parse(inflateRawSync(Buffer.from(e.data)).toString()); }
         if (m.t === 'snap') { this.snap = m.v; this.snaps++; } else if (m.t === 'lobby') this.lobby = m.room; else if (m.t === 'chat') this.chat.push(m); else if (m.t === 'res') this.res.set(m.rid, m.r); else this.msgs.push(m);
-        if (m.t === 'welcome') this.pid = m.pid;
+        if (m.t === 'welcome') { this.pid = m.pid; this.tableId = m.table; } if (m.t === 'tables') this.tables = m;
       };
     });
   }
@@ -38,10 +38,22 @@ class Client {
 
 try {
   await until(() => true); await sleep(700);
-  const A = new Client('Ada'), B = new Client('Brin'), C = new Client('Cato');
+  // a player without a table first gets the list of tables
+  const W = new Client('Wanda'); await W.connect(); await until(() => W.tables, 4000, 'table list');
+  assert.equal(W.tables.list.length, 0, 'no tables yet'); W.close();
+  const A = new Client('Ada', null, 'new');
   await A.connect(); await until(() => A.lobby, 4000, 'lobby');
-  assert.equal(A.lobby.host, A.pid, 'first player hosts a dedicated server');
+  assert.equal(A.lobby.host, A.pid, 'whoever opens a table hosts it');
+  const T = A.tableId;
+  const B = new Client('Brin', null, T), C = new Client('Cato', null, T);
   await B.connect(); await C.connect(false);
+  // a second table runs at the same time, apart from the first
+  const E = new Client('Esme', null, 'new'); await E.connect(); await until(() => E.lobby, 4000, 'second table');
+  assert.notEqual(E.tableId, T, 'separate table'); assert.equal(E.lobby.players.length, 1, 'tables are apart');
+  E.send({ t: 'seat', k: 'rav' }); await until(() => E.lobby.players[0].seat === 'rav', 3000, 'seat at second table');
+  E.send({ t: 'opt', size: 'constructor' }); E.send({ t: 'start' }); await until(() => E.snap, 6000, 'second table plays');
+  assert.equal(E.lobby.size, 'large', 'inherited names are not galaxy sizes');
+  console.log('ok   two tables at once, each with its own game');
   await until(() => A.lobby.players.length === 3, 4000, '3 players');
   A.send({ t: 'seat', k: 'kor' }); B.send({ t: 'seat', k: 'dex' }); C.send({ t: 'seat', k: 'sol' });
   A.send({ t: 'opt', size: 'classic', fog: true });
@@ -90,12 +102,12 @@ try {
   C.close(); await until(() => A.lobby.players.find(p => p.name === 'Cato' && !p.conn), 4000, 'disconnect seen');
   await until(() => A.lobby.players.find(p => p.name === 'Cato').ai, 26000, 'AI takeover');
   console.log('ok   AI takes command of a player who is away');
-  const C2 = new Client('Cato', C.token); await C2.connect(); await until(() => C2.snap && C2.snap.human === 0, 6000, 'rejoin');
+  const C2 = new Client('Cato', C.token, T); await C2.connect(); await until(() => C2.snap && C2.snap.human === 0, 6000, 'rejoin');
   await until(() => !A.lobby.players.find(p => p.name === 'Cato').ai, 4000, 'back in command');
   console.log('ok   reconnecting resumes the same faction');
 
   // a fourth player joins the running game and takes the AI's faction
-  const D = new Client('Dara'); await D.connect(); await until(() => D.lobby && D.lobby.started, 4000, 'lobby for late joiner');
+  const D = new Client('Dara', null, T); await D.connect(); await until(() => D.lobby && D.lobby.started, 4000, 'lobby for late joiner');
   D.send({ t: 'seat', k: 'rav' }); await until(() => D.snap && D.snap.human === 3, 6000, 'join in progress');
   console.log('ok   joining a game in progress');
 
@@ -104,7 +116,7 @@ try {
   A.send({ t: 'end' }); await until(() => A.snap.over && A.snap.res, 5000, 'results');
   console.log('ok   host ends the game, results for all (winner ' + A.snap.winner + ')');
   A.send({ t: 'lobby' }); await until(() => !A.lobby.started, 3000, 'back to lobby');
-  const save = A.lobby.saves.find(s => s.file.startsWith('table-')); assert.ok(save, 'save listed');
+  const save = A.lobby.saves.find(s => s.file.startsWith(T + '-table-')); assert.ok(!A.lobby.saves.some(s => !s.file.startsWith(T + '-')), 'only this table’s saves'); assert.ok(save, 'save listed');
   A.send({ t: 'opt', load: save.file }); await until(() => A.lobby.load, 3000, 'load selected');
   for (const x of [B, C2, D]) x.send({ t: 'ready', v: true });
   await until(() => A.lobby.players.filter(p => p.ready).length === 3, 4000, 'ready again');
@@ -114,7 +126,7 @@ try {
   console.log('ok   saved game resumed at year ' + Math.floor(A.snap.t / 18));
   const per = A.bytes / Math.max(1, A.snaps);
   console.log('     average compressed snapshot: ' + (per / 1024).toFixed(1) + ' KB (' + A.snaps + ' snapshots)');
-  for (const x of [A, B, C2, D]) x.close();
+  for (const x of [A, B, C2, D, E]) x.close();
   console.log('\nALL MULTIPLAYER TESTS PASSED');
   srv.kill(); process.exit(0);
 } catch (e) {

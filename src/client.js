@@ -1,8 +1,8 @@
 /* ================= CLIENT STATE: a local game, or a mirror of a network game ================= */
 // SIMG is the real game when you play alone; G is always what *you* are allowed to see.
 let SIMG=null,VIEW=null,viewT=0;
-const VERSION='1.2.0';
-const NET={entered:false,create:false,on:false,ws:null,pid:null,token:null,host:false,me:-1,room:null,pend:new Map(),rid:1,state:'off',url:'',chat:[],stat:null,paused:null,lastSnap:0,snapT:0,q:Promise.resolve(),leaving:false,retry:0,app:null,lan:[],started:false};
+const VERSION='1.3.0';
+const NET={entered:false,create:false,on:false,ws:null,pid:null,token:null,host:false,me:-1,room:null,pend:new Map(),rid:1,state:'off',url:'',chat:[],stat:null,paused:null,lastSnap:0,snapT:0,q:Promise.resolve(),leaving:false,retry:0,app:null,lan:[],started:false,table:null,tables:null,tblT:null};
 function simRun(fn){const v=G;G=SIMG;try{return fn()}finally{G=v===SIMG?SIMG:v}}
 function useSim(g){SIMG=g;G=g;VIEW=null;rebuildView()}
 // Rebuild the local player's fogged view of the real game.
@@ -19,7 +19,7 @@ function gamePaused(){return NET.on?(!G||G.speed===0||!!NET.paused):(!G||G.speed
 /* ---------- network ---------- */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 function myName(){return LS.get('gc.name','')}
-function myToken(){let t=LS.get('gc.token','');if(!t){t=Math.random().toString(36).slice(2)+Date.now().toString(36);LS.set('gc.token',t)}return t}
+function myToken(){let t=LS.get('gc.token','');if(t.length<8){try{const a=new Uint8Array(16);crypto.getRandomValues(a);t=[...a].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){t=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36)}LS.set('gc.token',t)}return t}
 // '192.168.1.20' → ws://192.168.1.20:7733/ws · 'play.example.com' → wss://play.example.com/ws · full URLs kept
 function normAddr(a){a=(a||'').trim();if(!a)return'';if(/^https?:\/\//.test(a))a=a.replace(/^http/,'ws');
  if(!/^wss?:\/\//.test(a)){const host=a.split('/')[0];const hasPort=/:\d+$/.test(host);const local=/^(localhost|\d{1,3}(\.\d{1,3}){3}|\[[0-9a-f:]+\])(:\d+)?$/i.test(host)||/\.local(:\d+)?$/i.test(host);
@@ -27,20 +27,21 @@ function normAddr(a){a=(a||'').trim();if(!a)return'';if(/^https?:\/\//.test(a))a
  const u=new URL(a);if(!u.port&&u.protocol==='ws:')u.port='7733';u.pathname='/ws';return u.toString()}
 function netSend(m){if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(m))}
 function netConnect(addr){NET.wantHost=!!NET.create;let url;try{url=normAddr(addr)}catch(e){toast('That address is not valid',true);return}
- netClose(true);NET.leaving=false;NET.url=url;NET.state='connecting';NET.on=true;NET.retry=0;NET.chat=[];NET.room=null;NET.started=false;renderMP();openWS()}
+ netClose(true);NET.leaving=false;NET.url=url;NET.state='connecting';NET.on=true;NET.retry=0;NET.chat=[];NET.room=null;NET.started=false;NET.table=null;NET.tables=null;renderMP();openWS()}
 function openWS(){let ws;try{ws=new WebSocket(NET.url)}catch(e){NET.state='failed';renderMP();return}NET.ws=ws;ws.binaryType='arraybuffer';
  const t0=setTimeout(()=>{if(ws.readyState===0)ws.close()},6000);
- ws.onopen=()=>{clearTimeout(t0);NET.retry=0;NET.state='open';netSend({t:'hello',token:myToken(),name:myName()||'Commander',ver:VERSION,z:typeof DecompressionStream!=='undefined',create:!!NET.wantHost})};
+ ws.onopen=()=>{clearTimeout(t0);NET.retry=0;NET.state='open';netSend({t:'hello',token:myToken(),name:myName()||'Commander',ver:VERSION,z:typeof DecompressionStream!=='undefined',create:!!NET.wantHost,table:NET.table||undefined})};
  ws.onmessage=ev=>{NET.q=NET.q.then(()=>decode(ev.data)).then(m=>{if(m)netMsg(m)}).catch(e=>console.error(e))};
  ws.onclose=()=>{clearTimeout(t0);if(NET.ws!==ws)return;NET.ws=null;if(NET.leaving||!NET.on)return;
   if(NET.state==='connecting'&&!NET.pid){NET.state='failed';NET.on=false;renderMP();toast('Could not reach a game at that address',true);return}
   NET.state='lost';showNetLost(true);NET.retry++;setTimeout(()=>{if(NET.on&&!NET.leaving&&NET.state==='lost')openWS()},Math.min(5000,800*NET.retry))}}
 async function decode(d){if(typeof d==='string')return JSON.parse(d);const s=new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(s).text())}
-function netClose(silent){NET.leaving=true;const ws=NET.ws;NET.ws=null;if(ws)try{ws.close()}catch(e){}NET.on=false;NET.state='off';NET.pid=null;NET.host=false;NET.me=-1;NET.room=null;NET.stat=null;NET.paused=null;NET.pend.clear();showNetLost(false)}
+function netClose(silent){NET.leaving=true;const ws=NET.ws;NET.ws=null;if(ws)try{ws.close()}catch(e){}NET.on=false;NET.state='off';NET.pid=null;NET.host=false;NET.me=-1;NET.room=null;NET.stat=null;NET.paused=null;NET.table=null;NET.tables=null;clearInterval(NET.tblT);NET.pend.clear();showNetLost(false)}
 function leaveNet(){netSend({t:'leave'});netClose();running=false;startDemo();renderTitle()}
 function netMsg(m){
  switch(m.t){
- case'welcome':NET.pid=m.pid;NET.state='open';showNetLost(false);break;
+ case'welcome':NET.pid=m.pid;NET.table=m.table||null;NET.tables=null;clearInterval(NET.tblT);NET.state='open';showNetLost(false);break;
+ case'tables':NET.tables=m;NET.room=null;NET.pid=null;NET.state='open';showNetLost(false);if(screen!=='title'&&screen!=='mp'&&screen!=='lobby'){running=false;G=null;startDemo()}renderTables();break;
  case'reject':NET.leaving=true;toast(m.why,true);netClose();if(screen!=='title'&&screen!=='mp'){running=false;startDemo()}renderMPScreen();break;
  case'lobby':{const was=NET.room;NET.room=m.room;NET.host=m.room.host===NET.pid;const mine=m.room.players.find(p=>p.pid===NET.pid);NET.me=mine&&mine.seat?PK.indexOf(mine.seat):-1;
   if(!m.room.started){NET.started=false;NET.entered=false;if(screen==='game'||screen==='results'||screen==='brief'){running=false;G=null;startDemo()}renderLobby()}

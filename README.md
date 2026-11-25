@@ -69,9 +69,9 @@ node dist/galactic-crisis-server.cjs --dedicated --port 7733
 docker build -t galactic-crisis . && docker run -p 7733:7733 -v gc-saves:/data galactic-crisis
 ```
 
-The first player to join becomes the host. If the server runs behind HTTPS on a host such as Fly.io or Render, players join with the domain name alone, for example `play.example.com`.
+Players who join see the server's tables: they can join one or open their own, and whoever opens a table hosts it. Several games run at once, each on its own table. If the server runs behind HTTPS (for example behind nginx or Cloudflare), players join with the domain name alone, for example `play.example.com`.
 
-Options: `--port N`, `--name "Table name"`, `--saves DIR`, `--no-open`, `--dedicated`.
+Options: `--port N`, `--name "Server name"`, `--tables N` (most tables at once, default 6), `--saves DIR`, `--bind ADDRESS` (for example `127.0.0.1` behind a reverse proxy), `--no-open`, `--dedicated`.
 
 ## Build from source
 

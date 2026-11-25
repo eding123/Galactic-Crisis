@@ -33,6 +33,15 @@ function lanRows(){if(!NET.app)return`<div class="empty"><b>Needs the desktop ap
 function needName(){const n=($('#mpname')&&$('#mpname').value.trim())||myName();if(!n){toast('Enter a name first',true);const i=$('#mpname');if(i)i.focus();return false}LS.set('gc.name',n);return true}
 function mpHost(){if(!needName())return;NET.create=true;netConnect(location.host);NET.create=false}
 function mpJoin(addr){if(!needName())return;addr=(addr||'').trim();if(!addr){toast('Enter the host address',true);return}addRecent(addr);netConnect(addr)}
+/* ---------- tables on a dedicated server ---------- */
+function sitAt(id){NET.table=id;netSend({t:'hello',token:myToken(),name:myName()||'Commander',ver:VERSION,z:typeof DecompressionStream!=='undefined',table:id})}
+function renderTables(){const T=NET.tables;if(!T)return;const L=T.list||[];const full=L.length>=T.max;
+ const rows=L.length?L.map(t=>`<div class="lanrow"><div><b>${esc(t.name||'Table')}</b><div class="sub">${t.players} at the table · ${t.started?`<span style="color:var(--warn)">playing, year ${t.year}</span>`:'<span style="color:var(--good)">in the lobby</span>'} · ${esc((SIZES[t.size]||{label:''}).label)}</div></div><button class="btn sm ${t.started?'':'pri'}" data-a="mpsit" data-x="${esc(t.id)}" ${t.full?'disabled title="This table is full"':''}>${t.full?'Full':'Join'}</button></div>`).join('')
+  :`<div class="empty"><b>No tables yet</b><span>Open one, then tell your friends to join it.</span></div>`;
+ $('#lobby').innerHTML=`<div class="shead"><div><h2>${esc(T.name||'Online tables')}</h2><div class="sub">Join a table or open your own. Up to four players each.</div></div><button class="btn" data-a="mpleave">‹ Back</button></div>
+ <div class="tables"><div class="scroll">${rows}</div><button class="btn pri big" data-a="mpnew" ${full?'disabled':''}>Open a new table</button>${full?'<div class="why">Every table on this server is in use. Join one, or try again soon.</div>':''}</div>`;
+ if(screen!=='lobby')show('lobby');
+ clearInterval(NET.tblT);NET.tblT=setInterval(()=>{if(!NET.tables||screen!=='lobby'||!NET.on){clearInterval(NET.tblT);return}netSend({t:'tables'})},3000)}
 /* ---------- lobby ---------- */
 function renderLobby(){const R=NET.room;if(!R){return}const me=R.players.find(p=>p.pid===NET.pid);const host=NET.host;const started=R.started;
  const seatOwner=k=>R.players.find(p=>p.seat===k);const I=sizeInfo(R.size||'large');const gold={};for(const d of PDEF)gold[d.key]=tierText(d.key,I.c,I.n)[2];
@@ -50,7 +59,7 @@ function renderLobby(){const R=NET.room;if(!R){return}const me=R.players.find(p=
  const action=started?(me&&me.seat?`<button class="btn pri big" data-a="mpenter">Return to the game</button>`:`<div class="why">Take command of a faction above to join the game in progress.</div>`)
   :host?`<button class="btn pri big" data-a="mpstart" ${why?'disabled':''}>Start the game</button>${why?`<div class="why">${esc(why)}</div>`:''}`
   :me&&me.seat?`<button class="btn ${me.ready?'':'pri'} big" data-a="mpready" data-v="${me.ready?0:1}">${me.ready?'Not ready':'Ready'}</button><div class="sub" style="margin-top:8px">${me.ready?'Waiting for the host to start.':'Mark yourself ready when you have picked a faction.'}</div>`:`<div class="why">Pick a faction to play.</div>`;
- const saves=(R.saves||[]).filter(s=>s.file!=='last-finished.json');
+ const saves=(R.saves||[]).filter(s=>!s.file.endsWith('last-finished.json'));
  $('#lobby').innerHTML=`<div class="shead"><div><h2>${esc(R.name||'Lobby')}</h2><div class="sub">${started?`Game in progress · year ${R.year}${R.paused?' · paused':''}`:'Lobby'} · ${R.players.length} of 8 at the table${R.dedicated?' · dedicated server':''}</div></div><button class="btn" data-a="mpleave">Leave table</button></div>
  <div class="lobgrid">
   <div class="lcol"><section class="glass"><div class="ph cap">Factions<span class="r sub">Empty seats are played by the AI</span></div><div class="pbody seats">${seats}</div></section>
