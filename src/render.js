@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const cv=$('#map'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,cam={x:800,y:660,z:0.5},camGo=null,mode='pol',sel=null,hover=null,hits=[],tiers=null;
 let bgC=null,terr={sig:'',x0:0,y0:0,w:1,h:1};
-const FONT='"GC",Roboto,"Segoe UI",system-ui,sans-serif',FONTC=FONT;
+const FONT='"GC",Roboto,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif',FONTC=FONT;
 const SET={fog:true,master:0.8,music:0.55,sfx:0.75,uiScale:1,fx:'high',scan:false,edge:false,terr:true,autosave:true,speed:1};
 const clamp01=v=>v<0?0:v>1?1:v;
 const hex2rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255]};

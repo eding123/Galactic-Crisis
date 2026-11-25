@@ -57,7 +57,7 @@ function drawModal(){const[k,arg]=mstack[mstack.length-1];const m=$('#modal');co
   const sg=(id,l,opts)=>`<div class="set"><label>${l}</label><div class="seg" style="grid-column:2/4">${opts.map(([v,t])=>`<button data-a="setv" data-k="${id}" data-v="${v}" aria-pressed="${String(SET[id])===String(v)}">${t}</button>`).join('')}</div></div>`;
   h=`<div class="mbox glass" style="width:min(640px,92vw)"><div class="ph cap">Settings</div><div class="mbody scroll"><h2>Settings</h2>
   <div class="sect">Audio</div>${sl('master','Master volume',SET.master)}${sl('music','Ambience',SET.music)}${sl('sfx','Effects',SET.sfx)}
-  <div class="sect">Display</div>${sg('uiScale','Interface size',[[0.9,'90%'],[1,'100%'],[1.15,'115%'],[1.3,'130%']])}
+  <div class="sect">Display</div><div class="set"><label>Language</label><div class="seg" style="grid-column:2/4"><button data-a="lang" data-v="en" aria-pressed="${LANG==='en'}">English</button><button data-a="lang" data-v="zh" aria-pressed="${LANG==='zh'}">简体中文</button></div></div>${sg('uiScale','Interface size',[[0.9,'90%'],[1,'100%'],[1.15,'115%'],[1.3,'130%']])}
   <div class="sect">Gameplay</div>${sg('edge','Edge scrolling',[[true,'On'],[false,'Off']])}${sg('autosave','Autosave every 3 years',[[true,'On'],[false,'Off']])}
   <div class="mrow">${back}</div></div></div>`}
  if(k==='howto'){h=`<div class="mbox glass howbox"><div class="ph cap">How to play<span class="r">${back}</span></div><div class="mbody how1">

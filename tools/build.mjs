@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = f => readFileSync(join(root, 'src', f), 'utf8');
 const font = readFileSync(join(root, 'src', 'roboto.woff')).toString('base64');
-const parts = ['sim.js', 'client.js', 'audio.js', 'render.js', 'hud.js', 'screens.js', 'mp.js', 'main.js'];
+const parts = ['sim.js', 'i18n.js', 'zh.js', 'zh2.js', 'zh3.js', 'client.js', 'audio.js', 'render.js', 'hud.js', 'screens.js', 'mp.js', 'main.js'];
 const head = src('head.html').replace('__FONT__', font);
 const html = head + parts.map(src).join('\n') + '\n}\n</script>\n</body>\n</html>\n';
 mkdirSync(join(root, 'dist'), { recursive: true });
