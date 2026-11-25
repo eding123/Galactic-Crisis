@@ -101,7 +101,7 @@ ZH={
  'Join a table or open your own. Up to four players each.':'加入一张牌桌或自己开一张。每桌最多四人。','No tables yet':'还没有牌桌','Open one, then tell your friends to join it.':'开一张，然后叫朋友来加入。',
  'Open a new table':'开新牌桌','Full':'已满','This table is full':'这张牌桌已满','in the lobby':'在大厅中','Online tables':'在线牌桌',
  'Factions':'势力','Empty seats are played by the AI':'空座位由 AI 操控','Take seat':'入座','Leave seat':'离座','Switch here':'换到这里','Take command':'接管指挥','Remove':'移出','Ready':'准备','Not ready':'未准备',
- 'Still choosing':'仍在选择','Game settings':'游戏设置','The host chooses':'由主持人选择','Set when the game started':'游戏开始时已设定','Saved game':'存档','New galaxy':'新银河',
+ 'Still choosing':'仍在选择','At the table':'在座玩家','choosing':'选择中','Game settings':'游戏设置','The host chooses':'由主持人选择','Set when the game started':'游戏开始时已设定','Saved game':'存档','New galaxy':'新银河',
  'Start the game':'开始游戏','Leave table':'离开牌桌','Table chat':'牌桌聊天','No messages yet.':'还没有消息。','Message the table':'给牌桌发消息','Send':'发送','Return to the game':'返回游戏',
  'Lobby':'大厅','dedicated server':'专用服务器','Take a faction first':'请先选择势力','Pick a faction to play.':'选择一个势力来玩。','Waiting for the host to start.':'等待主持人开始。',
  'Mark yourself ready when you have picked a faction.':'选好势力后请点“准备”。','Take command of a faction above to join the game in progress.':'接管上方某个势力，加入进行中的游戏。',

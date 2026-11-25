@@ -377,6 +377,7 @@ body:has(#win:not(.hidden)) #banner{opacity:0!important;transition:opacity .2s}
 .pkshow{grid-row:1;align-self:center;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:40px;padding:40px 72px}
 .pkart{opacity:.95}
 .pkshow svg.em{display:block}
+.pkshow>div:first-child{min-height:400px}
 .pkname{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
 .pkname h2{margin:0;font-size:64px;line-height:1;font-weight:800;color:var(--c)}
 .pkname span{font-size:20px;color:var(--mute)}
@@ -394,7 +395,7 @@ body:has(#win:not(.hidden)) #banner{opacity:0!important;transition:opacity .2s}
 .btn.pri.pkgo{margin-left:auto;color:#06101a;min-height:48px;padding:0 34px;font-size:17px;background:var(--c);border-color:var(--c)}
 .btn.pri.pkgo:hover:not(:disabled){background:var(--c)}
 @media (max-height:820px){.pkart svg.em{width:200px;height:200px}.pkname h2{font-size:48px}.pklead{margin:10px 0 18px;font-size:18px}.pkhow{margin-bottom:18px}.pklist{padding-top:32px}}
-@media (max-width:1365px){.pkart svg.em{width:180px;height:180px}.pick{grid-template-columns:300px minmax(0,1fr)}.pklist{padding-left:28px}.pkshow{padding:32px 44px}.pkbar{padding:14px 28px}}
+@media (max-width:1365px){.pkart svg.em{width:180px;height:180px}.pick{grid-template-columns:300px minmax(0,1fr)}.pklist{padding-left:28px}.pkshow{padding:32px 44px}.pkshow>div:first-child{min-height:350px}.pkbar{padding:14px 28px}}
 /* title */
 #title .side{width:min(520px,44vw)}
 #title .logo{margin:0 0 6px;font-size:clamp(52px,6vw,84px);line-height:.95;font-weight:800;letter-spacing:-.01em;color:#fff}
@@ -560,9 +561,9 @@ select.inp option{background:#0b1326}
 .occ .pname{font-size:16px;font-weight:700;color:#fff}
 .occ.ai .pname{color:var(--dim)}
 .sbtn{display:flex;gap:6px;margin-left:auto}
-.wait{display:flex;flex-wrap:wrap;gap:14px;font-size:15px}.wait>span{display:inline-flex;align-items:center;gap:8px}
+.wait{display:flex;flex-wrap:wrap;gap:14px;font-size:15px;min-height:26px;align-items:center}.wait>.choosing{color:var(--mute)}.wait>span{display:inline-flex;align-items:center;gap:8px}
 .pdot{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}.pdot.none{background:var(--dim)}
-.lact{flex:none}
+.lact{flex:none;min-height:80px}
 .chatbox{flex:1;min-height:220px}
 .chatbox .pbody{flex:1 1 0;min-height:0;overflow:auto}
 .chatin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:10px 14px 14px}

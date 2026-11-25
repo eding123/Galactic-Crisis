@@ -56,7 +56,6 @@ function renderLobby(){const R=NET.room;if(!R){return}const me=R.players.find(p=
   return`<div class="seat ${mine?'mine':''} ${o?'taken':''}" style="--c:${d.color}">${emb(d.key,d.color,54)}<div class="sinfo"><h3>${d.name}</h3><span class="stars">${'★'.repeat(X.stars)}<i>${'★'.repeat(5-X.stars)}</i></span></div><div class="seatfoot">${who}<div class="sbtn">${btn}</div></div></div>`}).join('');
  const seg=(k,opts,cur,dis)=>`<div class="seg">${opts.map(([v,t])=>`<button data-a="mpopt" data-k="${k}" data-v="${v}" aria-pressed="${String(cur)===String(v)}" ${dis?'disabled':''}>${t}</button>`).join('')}</div>`;
  const lock=!host||started;const lockWhy=started?'Set when the game started':'The host chooses';
- const others=R.players.filter(p=>!p.seat);
  const why=lobbyBlock(R);
  const action=started?(me&&me.seat?`<button class="btn pri big" data-a="mpenter">Return to the game</button>`:`<div class="why">Take command of a faction above to join the game in progress.</div>`)
   :host?`<button class="btn pri big" data-a="mpstart" ${why?'disabled':''}>Start the game</button>${why?`<div class="why">${esc(why)}</div>`:''}`
@@ -65,7 +64,7 @@ function renderLobby(){const R=NET.room;if(!R){return}const me=R.players.find(p=
  $('#lobby').innerHTML=`<div class="shead"><div><h2>${esc(R.name||'Lobby')}</h2><div class="sub">${started?`Game in progress · year ${R.year}${R.paused?' · paused':''}`:'Lobby'} · ${R.players.length} of 8 at the table${R.dedicated?' · dedicated server':''}</div></div><button class="btn" data-a="mpleave">Leave table</button></div>
  <div class="lobgrid">
   <div class="lcol"><section class="glass"><div class="ph cap">Factions<span class="r sub">Empty seats are played by the AI</span></div><div class="pbody seats">${seats}</div></section>
-   ${others.length?`<section class="glass"><div class="ph cap">Still choosing</div><div class="pbody wait">${others.map(p=>`<span>${facDot(null)}${esc(p.name)}${p.pid===R.host?' <span class="tag">Host</span>':''}${!p.conn?' <span class="tag warnt">Reconnecting</span>':''}</span>`).join('')}</div></section>`:''}
+   <section class="glass"><div class="ph cap">At the table</div><div class="pbody wait">${R.players.map(p=>`<span class="${p.seat?'':'choosing'}">${facDot(p.seat)}${esc(p.name)}${p.pid===R.host?' <span class="tag">Host</span>':''}${!p.seat?' <span class="sub">choosing</span>':''}${!p.conn?' <span class="tag warnt">Reconnecting</span>':''}</span>`).join('')}</div></section>
    <section class="glass"><div class="ph cap">Game settings${lock?`<span class="r sub">${lockWhy}</span>`:''}</div><div class="pbody">
     <div class="optrow"><span>Galaxy</span>${seg('size',[['classic','Classic'],['large','Large'],['vast','Vast']],R.size,lock||!!R.load)}</div>
     <div class="optrow"><span>Fog of war</span>${seg('fog',[['true','On'],['false','Off']],R.fog,lock||!!R.load)}</div>
