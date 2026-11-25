@@ -3,7 +3,7 @@ let lanTimer=null,chatOpen=false;
 const recent=()=>{try{return JSON.parse(LS.get('gc.recent','[]'))}catch(e){return[]}};
 function addRecent(a){const r=recent().filter(x=>x!==a);r.unshift(a);LS.set('gc.recent',JSON.stringify(r.slice(0,4)))}
 async function detectApp(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('/api/info',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.version)NET.app=j}}catch(e){}}
-function pollLan(){clearInterval(lanTimer);if(!NET.app)return;const go=async()=>{if(screen!=='mp'){clearInterval(lanTimer);return}try{const r=await fetch('/api/lan',{cache:'no-store'});NET.lan=await r.json()}catch(e){NET.lan=[]}const el=$('#lanlist');if(el)setH(el,lanRows())};go();lanTimer=setInterval(go,2000)}
+function pollLan(){clearInterval(lanTimer);if(!NET.app||NET.app.dedicated)return;const go=async()=>{if(screen!=='mp'){clearInterval(lanTimer);return}try{const r=await fetch('/api/lan',{cache:'no-store'});NET.lan=await r.json()}catch(e){NET.lan=[]}const el=$('#lanlist');if(el)setH(el,lanRows())};go();lanTimer=setInterval(go,2000)}
 function renderMP(){if(screen==='mp')renderMPScreen();else if(screen==='lobby')renderLobby()}
 const facDot=(k,sz)=>{const d=PDEF[PK.indexOf(k)];return d?`<span class="pdot" style="background:${d.color};color:${d.color};${sz?`width:${sz}px;height:${sz}px`:''}"></span>`:'<span class="pdot none"></span>'};
 /* ---------- hub ---------- */
@@ -15,15 +15,17 @@ function renderMPScreen(fresh){if(fresh!==false&&/^https?:$/.test(location.proto
  <div class="mpgrid">
   <section class="mpmain">
    <label class="fl" for="mpname">Your name</label><input id="mpname" class="inp" maxlength="20" placeholder="Commander" value="${esc(nm)}" autocomplete="off" spellcheck="false">
-   <h3>Host</h3>
+   ${app&&app.dedicated?`<h3>Play online</h3>
+   <button class="btn pri big" data-a="mponline" ${busy?'disabled':''}>${busy?'Connecting…':'Find a table'}</button>
+   <h3>Another server</h3>`:`<h3>Host</h3>
    <button class="btn pri big" data-a="mphost" ${hostWhy||busy?'disabled':''}${tipA('Host a game','Opens a table on this computer. Players on your network see it automatically.',hostWhy)}>${reopen?'Return to your table':'Host a game'}</button>
    ${hostWhy?`<div class="why">${esc(hostWhy)}</div>`:app&&app.addr&&app.addr.length?`<div class="addrs">Your address ${app.addr.slice(0,2).map(a=>`<code>${esc(a)}</code>`).join('')}</div>`:''}
-   <h3>Join</h3>
-   <div class="joinrow"><input id="mpaddr" class="inp" placeholder="Host address, e.g. 192.168.1.20" value="${esc(rc[0]||(app&&app.dedicated?location.host:''))}" autocomplete="off" spellcheck="false"><button class="btn pri" data-a="mpjoin" ${busy?'disabled':''}>${busy?'Connecting…':'Join'}</button></div>
+   <h3>Join</h3>`}
+   <div class="joinrow"><input id="mpaddr" class="inp" placeholder="Host address, e.g. 192.168.1.20" value="${esc(rc[0]&&!(app&&app.dedicated&&rc[0]===location.host)?rc[0]:'')}" autocomplete="off" spellcheck="false"><button class="btn pri" data-a="mpjoin" ${busy?'disabled':''}>${busy?'Connecting…':'Join'}</button></div>
    ${rc.length>1?`<div class="chips">${rc.slice(1).map(a=>`<button class="chip" data-a="mprecent" data-x="${esc(a)}">${esc(a)}</button>`).join('')}</div>`:''}
    <span class="help"${tipA('Playing over the internet',net)}>Playing over the internet?</span>
   </section>
-  <section class="mplan"><h3>On your network ${app?'<span class="scan"></span>':''}</h3><div class="scroll" id="lanlist">${lanRows()}</div></section>
+  ${app&&app.dedicated?'':`<section class="mplan"><h3>On your network ${app?'<span class="scan"></span>':''}</h3><div class="scroll" id="lanlist">${lanRows()}</div></section>`}
  </div></div>`;show('mp');
  const ni=$('#mpname');ni.addEventListener('input',()=>LS.set('gc.name',ni.value.trim()));
  const ai=$('#mpaddr');ai.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#mp [data-a=mpjoin]').click()}});pollLan()}

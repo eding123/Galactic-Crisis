@@ -79,6 +79,8 @@ function sameOrigin(req) {
 
 /* ---------- minimal WebSocket (RFC 6455) ---------- */
 const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
+let dropLogT = 0, dropLogN = 0;
+function dropLog(why, ip) { const now = Date.now(); if (now - dropLogT > 60000) { dropLogT = now; dropLogN = 0; } if (++dropLogN <= 20) console.log('[drop] ' + why + ' ' + String(ip || '').replace(/(\.\d+|:[0-9a-f]*)$/i, '.x')); }
 function wsAccept(req, sock, onOpen) {
   const key = req.headers['sec-websocket-key'];
   if (!key) { sock.destroy(); return; }
@@ -99,20 +101,20 @@ function wsAccept(req, sock, onOpen) {
     try { sock.write(Buffer.concat([h, p])); } catch (e) { ws.kill(); }
   };
   ws.ctrl = (op, p) => { if (!ws.open) return; p = p || Buffer.alloc(0); if (p.length > 125) p = p.subarray(0, 125); const h = Buffer.from([0x80 | op, p.length]); try { sock.write(Buffer.concat([h, p])); } catch (e) {} };
-  ws.kill = () => { if (!ws.open) return; ws.open = false; ws.frag = null; try { sock.destroy(); } catch (e) {} if (ws.onclose) ws.onclose(); };
+  ws.kill = why => { if (!ws.open) return; if (why) dropLog(why, ws.cip); ws.open = false; ws.frag = null; try { sock.destroy(); } catch (e) {} if (ws.onclose) ws.onclose(); };
   ws.close = () => { if (!ws.open) return; ws.ctrl(8); ws.open = false; ws.frag = null; setTimeout(() => { try { sock.end(); } catch (e) {} }, 50); if (ws.onclose) ws.onclose(); };
   // a flood of messages closes the connection instead of slowing everyone down
-  ws.spend = () => { const now = Date.now(); ws.tokens = Math.min(BURST, ws.tokens + (now - ws.tokT) * RATE / 1000); ws.tokT = now; if (ws.tokens < 1) { ws.kill(); return false; } ws.tokens--; return true; };
+  ws.spend = () => { const now = Date.now(); ws.tokens = Math.min(BURST, ws.tokens + (now - ws.tokT) * RATE / 1000); ws.tokT = now; if (ws.tokens < 1) { ws.kill('message flood'); return false; } ws.tokens--; return true; };
   sock.on('data', d => {
     ws.last = Date.now();
-    if (buf.length + d.length > MAX_MSG + 64) { ws.kill(); return; }
+    if (buf.length + d.length > MAX_MSG + 64) { ws.kill('buffer too large'); return; }
     buf = buf.length ? Buffer.concat([buf, d]) : d;
     while (ws.open && buf.length >= 2) {
       const fin = buf[0] & 0x80, op = buf[0] & 0x0f, masked = buf[1] & 0x80; let len = buf[1] & 0x7f, off = 2;
       if (len === 126) { if (buf.length < 4) return; len = buf.readUInt16BE(2); off = 4; }
-      else if (len === 127) { if (buf.length < 10) return; const big = buf.readBigUInt64BE(2); if (big > BigInt(MAX_MSG)) { ws.kill(); return; } len = Number(big); off = 10; }
-      if (len > MAX_MSG) { ws.kill(); return; }
-      if (op >= 8 && (len > 125 || !fin)) { ws.kill(); return; }
+      else if (len === 127) { if (buf.length < 10) return; const big = buf.readBigUInt64BE(2); if (big > BigInt(MAX_MSG)) { ws.kill('frame too large'); return; } len = Number(big); off = 10; }
+      if (len > MAX_MSG) { ws.kill('frame too large'); return; }
+      if (op >= 8 && (len > 125 || !fin)) { ws.kill('bad control frame'); return; }
       const mo = off; if (masked) off += 4;
       if (buf.length < off + len) return;
       let p = buf.subarray(off, off + len);
@@ -122,21 +124,21 @@ function wsAccept(req, sock, onOpen) {
       if (op === 9) { if (ws.spend()) ws.ctrl(10, p); continue; }
       if (op === 10) continue;
       if (op === 1 || op === 2) {
-        if (ws.frag) { ws.kill(); return; } // a new message may not start inside another
+        if (ws.frag) { ws.kill('message inside message'); return; } // a new message may not start inside another
         if (fin) { if (ws.onmsg) ws.onmsg(p.toString()); } else { ws.frag = [p]; ws.fragLen = p.length; }
         continue;
       }
       if (op === 0) {
-        if (!ws.frag) { ws.kill(); return; }
-        ws.fragLen += p.length; if (ws.fragLen > MAX_MSG) { ws.kill(); return; } // the whole message counts, not each piece
+        if (!ws.frag) { ws.kill('stray continuation'); return; }
+        ws.fragLen += p.length; if (ws.fragLen > MAX_MSG) { ws.kill('message too large'); return; } // the whole message counts, not each piece
         ws.frag.push(p);
         if (fin) { const all = Buffer.concat(ws.frag); ws.frag = null; ws.fragLen = 0; if (ws.onmsg) ws.onmsg(all.toString()); }
         continue;
       }
-      ws.kill(); return; // unknown opcode
+      ws.kill('unknown opcode ' + op); return; // unknown opcode
     }
   });
-  sock.on('close', () => ws.kill()); sock.on('error', () => ws.kill());
+  sock.on('close', () => { if (ws.open && Date.now() - ws.born < 5000) dropLog('player closed after ' + (Date.now() - ws.born) + ' ms' + (ws.player ? '' : ' (no table yet)'), ws.cip); ws.kill(); }); sock.on('error', e => ws.kill('socket error ' + (e && e.code)));
   onOpen(ws);
 }
 
@@ -171,7 +173,7 @@ function publicRoom(r) {
 }
 function pushLobby(r) { const pr = publicRoom(r); each(r, p => send(p.ws, { t: 'lobby', room: pr })); }
 function tableList() {
-  return [...rooms.values()].filter(r => r.open).map(r => ({ id: r.id, name: r.name, players: connected(r), seats: [...r.players.values()].filter(p => p.seat).length,
+  return [...rooms.values()].filter(r => r.open && (connected(r) > 0 || !r.started)).map(r => ({ id: r.id, name: r.name, players: connected(r), seats: [...r.players.values()].filter(p => p.seat).length,
     started: r.started, year: r.G ? Math.floor(r.G.t / SIM0.YEAR) : 0, size: r.size, full: r.players.size >= MAX_CLIENTS }));
 }
 function sendTables(ws) { send(ws, { t: 'tables', name: SERVER_NAME, ver: VERSION, max: MAX_TABLES, list: tableList() }); }
@@ -289,8 +291,8 @@ function tick() {
   const now = Date.now();
   for (const r of [...rooms.values()]) { try { tickRoom(r, now); } catch (e) { console.error('table ' + r.id + ' failed', e); } }
   for (const ws of conns) {
-    if (!ws.player && now - ws.born > (ws.helloed ? PICK_MS : HELLO_MS)) { ws.kill(); continue; } // say hello, then pick a table, in time
-    if (now - ws.last > 45000) ws.kill(); else if (now - ws.last > 15000) ws.ctrl(9);
+    if (!ws.player && now - ws.born > (ws.helloed ? PICK_MS : HELLO_MS)) { ws.kill(ws.helloed ? 'no table picked' : 'no hello'); continue; } // say hello, then pick a table, in time
+    if (now - ws.last > 45000) ws.kill('silent 45 s'); else if (now - ws.last > 15000) ws.ctrl(9);
   }
 }
 setInterval(() => { try { tick(); } catch (e) { console.error('tick failed', e); } }, TICK);
@@ -462,7 +464,7 @@ server.on('upgrade', (req, sock) => {
   if (req.url.split('?')[0] !== '/ws') { sock.destroy(); return; }
   const cip = clientIp(req);
   let mine = 0; for (const c of conns) if (c.cip === cip) mine++;
-  if (conns.size >= MAX_CONNS || mine >= MAX_PER_IP) { sock.destroy(); return; }
+  if (conns.size >= MAX_CONNS || mine >= MAX_PER_IP) { dropLog(mine >= MAX_PER_IP ? 'too many connections from one address' : 'server full', cip); sock.destroy(); return; }
   wsAccept(req, sock, ws => {
     conns.add(ws);
     ws.onmsg = txt => {

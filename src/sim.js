@@ -55,6 +55,16 @@ function colorCliques(){// neighbours (sharing a lane) and nearby factions get t
  for(const f of order){let bi=0,bc=1e9;P.forEach((c,k)=>{let cost=used[k]*0.6;for(const g of done){const o=lab[g];const de=Math.hypot(c[0]-o[0],c[1]-o[1],c[2]-o[2]);cost+=W(f.id,g)*Math.exp(-de/0.07)}if(cost<bc){bc=cost;bi=k}});
   f.color=CPAL[bi];lab[f.id]=P[bi];used[bi]++;done.push(f.id)}}
 function tint(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const t=a>0?255:0,m=Math.abs(a);r=Math.round(r+(t-r)*m);g=Math.round(g+(t-g)*m);b=Math.round(b+(t-b)*m);return'#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+// Real names for the map, by region. The Core holds objects at the Milky Way's centre; the Orion Arm holds the
+// Sun's neighbours; the Perseus, Scutum and Norma arms start with objects known to lie in or towards them, then other
+// real star names; the Outer Expanse holds halo stars, globular clusters and dwarf galaxies. Fallback: Kepler survey stars.
+const STARS={
+ core:['S2','S1','S4','S8','S9','S12','S13','S14','S17','S18','S19','S21','S24','S29','S31','S38','S54','S55','S62','S4711','S4716','IRS 1W','IRS 3','IRS 7','IRS 8','IRS 9','IRS 10','IRS 13','IRS 16','IRS 21','Pistol Star','Quintuplet','Arches','Sgr B1','Sgr B2','Sgr C','Sgr D','Sgr A East','Sgr A West'],
+ orion:['Sirius','Vega','Arcturus','Capella','Rigel','Procyon','Betelgeuse','Altair','Aldebaran','Antares','Spica','Pollux','Fomalhaut','Deneb','Regulus','Castor','Bellatrix','Polaris','Alnilam','Alnitak','Mintaka','Saiph','Mira','Algol','Canopus','Achernar','Mizar','Dubhe','Alioth','Alkaid','Albireo','Tau Ceti','Epsilon Eridani','Barnard’s Star','Proxima Centauri','Alpha Centauri','Wolf 359','61 Cygni','Rasalhague','Thuban'],
+ perseus:['Cassiopeia A','Rho Cassiopeiae','PZ Cassiopeiae','V509 Cassiopeiae','S Persei','h Persei','Chi Persei','Crab Pulsar','SN 1572','NGC 7538','Mirfak','Atik','Menkib','Miram','Misam','Gorgonea Tertia','Schedar','Caph','Ruchbah','Segin','Achird','Fulu','Alderamin','Alfirk','Errai','Kurhah','Garnet Star','Almach','Mirach','Alpheratz','Hamal','Sheratan','Mesarthim','Menkar','Hassaleh','Elnath','Mahasim','Menkalinan','Saclateni','Haedus','Nembus','Alcyone','Electra','Maia','Merope','Taygeta','Atlas','Pleione','Celaeno','Asterope'],
+ scutum:['UY Scuti','Stephenson 2-18','RSGC1','RSGC3','Stephenson 2','Hadar','Menkent','Mimosa','Acrux','Gacrux','Imai','Ginan','Kaus Australis','Kaus Media','Kaus Borealis','Nunki','Ascella','Alnasl','Rukbat','Arkab Prior','Albaldah','Polis','Ainalrami','Terebellum','Tarazed','Alshain','Okab','Shaula','Sargas','Lesath','Dschubba','Acrab','Fang','Jabbah','Alniyat','Paikauhale','Larawag','Pipirima','Xamidimura','Iklil','Sabik','Yed Prior','Yed Posterior','Marfik','Cebalrai','Unukalhai','Rasalgethi','Kornephoros','Sarin','Maasym','Atria','Peacock','Alnair','Aldhanab','Tiaki'],
+ norma:['Westerlund 1','Westerlund 2','Eta Carinae','Pismis 24','WR 104','Avior','Miaplacidus','Aspidiske','Suhail','Markeb','Alsephina','Naos','Tureis','Azmidi','Alphard','Gienah','Algorab','Kraz','Minkar','Alchiba','Porrima','Vindemiatrix','Zavijava','Zaniah','Heze','Syrma','Kang','Khambalia','Zubenelgenubi','Zubeneschamali','Brachium','Zubenelhakrabi','Alkes','Alterf'],
+ expanse:['Omega Centauri','47 Tucanae','Hercules Cluster','Messier 4','Messier 15','Messier 22','Messier 3','Messier 5','Messier 2','Messier 92','NGC 6397','NGC 2419','Palomar 5','Palomar 14','Kapteyn’s Star','Groombridge 1830','Methuselah','S5-HVS1','US 708','HVS 1','Segue 1','Draco Dwarf','Sculptor Dwarf','Fornax Dwarf','Ursa Minor Dwarf','Carina Dwarf','Sextans Dwarf','Bootes I','Leo I','Sagittarius Dwarf','Messier 54']};
 const SYL1=['Ar','Bel','Cor','Dra','El','Fen','Gal','Hel','Ix','Jor','Kael','Lyr','Mar','Nev','Or','Pra','Quel','Ry','Sel','Tor','Ul','Vey','Wex','Xan','Yr','Zan','Ast','Cyr','Nyx','Vol','Tal','Sar','Om','Kes','Bry'];
 const SYL2=['a','e','i','o','ae','ia','or','an','is','us','on','ex','ar','en','ul','y'];
 const SYL3=['ra','ne','tis','dor','mir','lon','vos','thea','gard','phi','kos','rin','dar','nus','vel','x','ce','th','mos'];
@@ -76,13 +86,13 @@ function log(txt,k,sid,who,priv){G.evn=(G.evn||0)+1;sid=sid==null?-1:sid;const e
 function segX(p1,p2,p3,p4){const d=(a,b,c)=>(c.x-a.x)*(b.y-a.y)-(b.x-a.x)*(c.y-a.y);const d1=d(p3,p4,p1),d2=d(p3,p4,p2),d3=d(p1,p2,p3),d4=d(p1,p2,p4);return((d1>0)!==(d2>0))&&((d3>0)!==(d4>0));}
 function genMap(){
  const sys=[],used=new Set(),lanes=[];
- const mkName=()=>{for(let k=0;k<60;k++){const n=pick(SYL1)+pick(SYL2)+pick(SYL3);if(!used.has(n)){used.add(n);return n}}return 'Sys'+used.size};
+ const mkName=rk=>{const L=(STARS[rk]||[]).filter(n=>!used.has(n));if(L.length){const n=pick(L);used.add(n);return n}for(let k=0;k<200;k++){const n='Kepler-'+(1+Math.floor(R()*1600));if(!used.has(n)){used.add(n);return n}}return 'Kepler-'+(2000+used.size)};
  const regs=Object.keys(REG);
  for(const rk of regs){const r=REG[rk];let md=r.md,made=0,tries=0;
   while(made<r.n){if(tries++>2500){md*=0.93;tries=0}
    const a=R()*Math.PI*2,rr=Math.sqrt(R());const x=r.cx+Math.cos(a)*r.rx*rr,y=r.cy+Math.sin(a)*r.ry*rr;
    let ok=true;for(const s of sys){const d=Math.hypot(s.x-x,s.y-y);if(d<(s.reg===rk?md:58)){ok=false;break}}
-   if(!ok)continue;sys.push({id:sys.length,x,y,reg:rk,name:mkName(),adj:[]});made++;}}
+   if(!ok)continue;sys.push({id:sys.length,x,y,reg:rk,name:mkName(rk),adj:[]});made++;}}
  const dist=(a,b)=>Math.hypot(sys[a].x-sys[b].x,sys[a].y-sys[b].y);
  const addLane=(a,b,kind)=>{if(a===b||sys[a].adj.includes(b))return false;sys[a].adj.push(b);sys[b].adj.push(a);lanes.push([a,b,kind||'']);return true};
  const crosses=(a,b)=>{for(const[c,d]of lanes){if(c===a||c===b||d===a||d===b)continue;if(segX(sys[a],sys[b],sys[c],sys[d]))return true}return false};
@@ -129,10 +139,10 @@ function newGame(seed,humanKey,sizeKey,opts){
  for(const s of G.sys){const tg=s.owner;s.owner=tg===undefined?-1:(tg in own?own[tg]:4+(+tg.slice(1)));s.frontier=s.owner<0;
   Object.assign(s,{dev:1,hub:false,yard:false,sb:0,sbF:0,unrest:0,occ:0,cap:false,crown:false,throne:false,pasture:false,plT:0,q:[],job:null,def:null,siegeT:-99,siegeStart:-99,clan:-1,inc:null,outpost:null,prev:-1})}
  const C=m.caps,Gr=m.groups,S=id=>G.sys[id];
- Gr.sol.forEach(i=>S(i).dev=2);S(C.sol).dev=4;Object.assign(S(C.sol),{cap:true,crown:true,throne:true,yard:true,sb:2,sbF:1,name:'Throneworld'});
+ Gr.sol.forEach(i=>S(i).dev=2);S(C.sol).dev=4;Object.assign(S(C.sol),{cap:true,crown:true,throne:true,yard:true,sb:2,sbF:1,name:'Sagittarius A*'});
  Gr.sol2.forEach(i=>S(i).dev=1);Object.assign(S(C.sol2),{dev:3,crown:true,sb:1,sbF:1,yard:true,name:'Sol'});
  Gr.kor.forEach(i=>S(i).dev=3);Object.assign(S(C.kor),{dev:4,cap:true,yard:true,sb:1,sbF:1,name:'Praxium'});S(Gr.kor[1]).hub=true;
- Gr.dex.forEach(i=>S(i).dev=2);Object.assign(S(C.dex),{dev:3,cap:true,yard:true,sb:1,sbF:1,name:'The Forge'});
+ Gr.dex.forEach(i=>S(i).dev=2);Object.assign(S(C.dex),{dev:3,cap:true,yard:true,sb:1,sbF:1,name:'Dexar'});
  Gr.rav.forEach(i=>Object.assign(S(i),{dev:1,pasture:true}));
  for(let j=0;j<NC;j++){const g=Gr['c'+j]||[];const a=ARCH[CDEF[j][1]];g.forEach(i=>{S(i).dev=a.dev[0]+Math.floor(R()*(a.dev[1]-a.dev[0]+1));if(a===ARCH.nomad){S(i).pasture=true;S(i).clan=4+j}});
   if(C['c'+j]!=null){const c=S(C['c'+j]);c.cap=true;c.yard=true;c.dev=a.dev[1];G.fac[4+j].cap=c.id;G.fac[4+j].startCap=c.id}}
@@ -383,7 +393,7 @@ function capture(s,by){const prev=s.owner;const P=G.fac[prev],B=G.fac[by];s.owne
  if(by===DEX&&(prev===SOL||P.overlord===SOL||P.stance==='L'))B.leg=clamp(B.leg+2,0,100);
  if(prev===SOL||prev===DEX)P.leg=clamp(P.leg-2,0,100);
  if(s.id===G.solW&&prev===SOL)P.leg=clamp(P.leg-10,0,100);
- if(s.throne&&prev===SOL){P.leg=clamp(P.leg-30,0,100);if(by===DEX)B.leg=clamp(B.leg+30,0,100);if(by===RAV)B.dread=clamp(B.dread+20,0,100);log('The Throneworld falls to '+B.name+'!','crit',s.id,[by,SOL])}
+ if(s.throne&&prev===SOL){P.leg=clamp(P.leg-30,0,100);if(by===DEX)B.leg=clamp(B.leg+30,0,100);if(by===RAV)B.dread=clamp(B.dread+20,0,100);log('Sagittarius A*, the imperial throne, falls to '+B.name+'!','crit',s.id,[by,SOL])}
  if(s.cap&&by===RAV)B.dread=clamp(B.dread+10,0,100);
  if(s.cap&&!isP(prev)&&prev>=4){s.cap=false;const nc=ownList(prev).filter(x=>x!==s.id).sort((a,b)=>G.sys[b].dev-G.sys[a].dev)[0];if(nc!=null){G.sys[nc].cap=true;G.sys[nc].yard=true;P.cap=nc}else P.cap=-1;s.cap=false;if(G.pret===prev&&(by===SOL||by===DEX))B.leg=clamp(B.leg+5,0,100)}
  if(prev===KOR||P.union){}
@@ -566,12 +576,12 @@ function evalTiers(final){
  const er=ranks(i=>eco[i]),mr=ranks(i=>mil[i]);const out=[];const own=id=>G.sys[id].owner;
  const sol=G.fac[SOL],dex=G.fac[DEX],kor=G.fac[KOR],rav=G.fac[RAV];
  const dm=domain(SOL),th=own(G.throne)===SOL,sw=own(G.solW)===SOL;const sd=x=>Math.round(x*(G.D||1)),sq=x=>Math.round(x*(G.Q||1)),GD=G.gold||98;
- out[SOL]=[[['Hold the Throneworld or Sol',th||sw,(th?1:0)+(sw?1:0)+' / 2 held',null]],[['Imperial Domain ≥ '+Math.round(36*(G.K||1)),dm>=Math.round(36*(G.K||1)),dm,Math.round(36*(G.K||1))],['Hold the Throneworld',th,th?'held':'lost',null]],[['Imperial Domain ≥ '+GD,dm>=GD,dm,GD],['Hold the Throneworld',th,th?'held':'lost',null]]];
+ out[SOL]=[[['Hold Sagittarius A* or Sol',th||sw,(th?1:0)+(sw?1:0)+' / 2 held',null]],[['Imperial Domain ≥ '+Math.round(36*(G.K||1)),dm>=Math.round(36*(G.K||1)),dm,Math.round(36*(G.K||1))],['Hold Sagittarius A*',th,th?'held':'lost',null]],[['Imperial Domain ≥ '+GD,dm>=GD,dm,GD],['Hold Sagittarius A*',th,th?'held':'lost',null]]];
  const size=ownList(KOR).length+G.fac.filter(g=>g.alive&&g.union).reduce((a,g)=>a+ownList(g.id).length,0);
  out[KOR]=[[['Size ≥ '+sq(12),size>=sq(12),size,sq(12)],['Economy rank ≤ 3',er[KOR]<=3,'rank '+er[KOR],null]],[['Size ≥ '+sq(24),size>=sq(24),size,sq(24)],['Economy rank ≤ 2',er[KOR]<=2,'rank '+er[KOR],null]],[['Size ≥ '+sq(36),size>=sq(36),size,sq(36)],['Economy rank 1',er[KOR]===1,'rank '+er[KOR],null]]];
  const dn=ownList(DEX).length,dcap=own(dex.startCap)===DEX,rs=recogShare(),dc=domain(DEX);
- const blueD=G.t>=300?[['Survived the Rising (checked 5:00)',dex.banked,dex.banked?'banked':'failed',null]]:[['Hold the Forge at 5:00',dcap,dcap?'held':'lost',null],['≥ '+sq(10)+' systems at 5:00',dn>=sq(10),dn,sq(10)]];
- out[DEX]=[blueD,[['Hold the Throneworld',own(G.throne)===DEX,own(G.throne)===DEX?'held':'not held',null],['Recognition ≥ 75%',rs>=0.75,Math.round(rs*100)+'%',null]],[['Dexar Control ≥ '+GD,dc>=GD,dc,GD]]];
+ const blueD=G.t>=300?[['Survived the Rising (checked 5:00)',dex.banked,dex.banked?'banked':'failed',null]]:[['Hold Dexar at 5:00',dcap,dcap?'held':'lost',null],['≥ '+sq(10)+' systems at 5:00',dn>=sq(10),dn,sq(10)]];
+ out[DEX]=[blueD,[['Hold Sagittarius A*',own(G.throne)===DEX,own(G.throne)===DEX?'held':'not held',null],['Recognition ≥ 75%',rs>=0.75,Math.round(rs*100)+'%',null]],[['Dexar Control ≥ '+GD,dc>=GD,dc,GD]]];
  const clans=G.fac.filter(c=>c.arch==='nomad');const nu=clans.filter(c=>!c.alive||c.sworn).length,hc=domain(RAV);
  const N=G.sys.length,ctl=[dm,size,dc,hc],red=i=>[['Control every system',ctl[i]>=N,ctl[i],N]];
  out[RAV]=[[['Military rank ≤ 2',mr[RAV]<=2,'rank '+mr[RAV],null],['Clans unified',unified(),nu+' / '+clans.length,null]],[['Military rank 1',mr[RAV]===1,'rank '+mr[RAV],null],['Clans unified',unified(),nu+' / '+clans.length,null],['Economy rank ≤ 2',er[RAV]<=2,'rank '+er[RAV],null]],[['Horde Control ≥ '+GD,hc>=GD,hc,GD]]];

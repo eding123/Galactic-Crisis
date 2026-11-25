@@ -59,6 +59,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='mpmenu'){renderMPScreen();return}
  if(a==='mphost'){mpHost();return}
  if(a==='mpjoin'){mpJoin($('#mpaddr').value);return}
+ if(a==='mponline'){mpJoin(location.host);return}
  if(a==='mprecent'||a==='mplanjoin'){if(a==='mprecent'){$('#mpaddr').value=el.dataset.x;return}mpJoin(el.dataset.x);return}
  if(a==='mpseat'){netSend({t:'seat',k:el.dataset.k||null});return}
  if(a==='mpkick'){const p=NET.room&&NET.room.players.find(x=>x.pid===+el.dataset.x);openModal('confirm',{title:'Remove '+(p?p.name:'this player')+'?',text:'They leave the table. If a game is running, the AI takes command of their faction.',ok:'Remove',warn:true,fn:()=>netSend({t:'kick',pid:+el.dataset.x})});return}
