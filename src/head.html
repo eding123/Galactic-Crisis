@@ -41,8 +41,8 @@ input,select{font:inherit}
 .btn.pri:disabled{background:#1a2848;border-color:var(--line2);color:var(--mute);opacity:1}
 .mbox:not(.howbox)>.ph{display:none}
 .slot{grid-template-columns:minmax(0,1fr) auto}
-.btn.pri{background:var(--me);border-color:var(--me);color:#06101a}
-.btn.pri:hover:not(:disabled){background:var(--me);filter:brightness(1.12)}
+.btn.pri{background:var(--act,var(--me));border-color:var(--act,var(--me));color:#06101a}
+.btn.pri:hover:not(:disabled){background:var(--act,var(--me));filter:brightness(1.12)}
 .btn.warn{background:rgba(255,93,108,.12);border-color:rgba(255,93,108,.5);color:#ffc2c8}
 .btn.warn:hover:not(:disabled){background:rgba(255,93,108,.22)}
 .btn.sm{min-height:30px;padding:0 10px;font-size:13px;border-radius:8px}
@@ -66,6 +66,7 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--lin
 .rs b{display:block;font-size:18px;line-height:1.15;font-weight:700;font-stretch:85%;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rs b i{font-style:normal;font-size:12px;color:var(--mute);margin-left:4px;font-weight:600}
 .rs b i.up{color:var(--good)}.rs b i.dn{color:var(--bad)}
+/* room for growing numbers, so the buttons to the right never shift */.rs:has(.cr){min-width:126px}.rs:has(.in){min-width:106px}.rs:has(.sy){min-width:92px}.rs:has(.ar){min-width:128px}
 .rs.alert{border-color:rgba(255,93,108,.6)}.rs.alert b{color:var(--bad)}
 .rI{display:block;width:14px;height:14px;flex:none;border-radius:50%}
 .rI.cr{background:radial-gradient(circle at 35% 35%,#ffe9a6,#f2c14e 55%,#a87a18);box-shadow:0 0 0 2px rgba(242,193,78,.18)}
@@ -151,9 +152,9 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--lin
 .ab small.why{color:#ff98a2}
 .ab:disabled{cursor:not-allowed;background:rgba(20,32,58,.75)}
 .ab:disabled b{color:var(--dim)}
-.ab.pri{background:var(--me);border-color:var(--me);color:#06101a}
+.ab.pri{background:var(--act,var(--me));border-color:var(--act,var(--me));color:#06101a}
 .ab.pri small{color:rgba(6,16,26,.72)}
-.ab.pri:hover:not(:disabled){background:var(--me);filter:brightness(1.12)}
+.ab.pri:hover:not(:disabled){background:var(--act,var(--me));filter:brightness(1.12)}
 .sep{width:1px;align-self:stretch;margin:4px 4px;background:var(--line2)}
 .dockrow{display:flex;gap:8px;align-items:stretch}
 #mini{position:relative;width:200px;height:132px;flex:none;border-radius:12px;overflow:hidden;background:#070c18;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -191,7 +192,7 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--lin
 #next{position:absolute;right:12px;bottom:12px;width:330px;padding:12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .nh{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px;font-size:16px;font-weight:700}
 .nh small{color:var(--mute);font-size:12px;font-weight:400}
-#next .act{min-height:0;padding:9px 10px 9px 12px}#next .act small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#next .act em.go{padding:7px 12px}
+#next .act{min-height:0;height:62px;padding:9px 10px 9px 12px}#next .act>span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#next .act.empty{visibility:hidden}#next .sub.nslot{height:62px;display:flex;align-items:center}#next .act small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#next .act em.go{padding:7px 12px}
 /* event ticker, bottom centre-right */
 #log{position:absolute;bottom:12px;right:354px;width:min(420px,calc(100% - 1220px));min-width:260px;pointer-events:none}
 #log #feed{display:flex;flex-direction:column-reverse;gap:3px}
@@ -227,7 +228,7 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--lin
 .act small.why{color:#ff98a2}
 .act em{font-style:normal;font-weight:700;font-stretch:85%;font-size:16px;white-space:nowrap;color:var(--ink2);font-variant-numeric:tabular-nums}
 .act em.ok{color:var(--good)}.act em.no{color:#ff98a2}
-.act em.go{padding:7px 14px;border-radius:9px;background:var(--me);color:#06101a;font-size:14px;font-stretch:100%;font-weight:700}
+.act em.go{padding:7px 14px;border-radius:9px;background:var(--act,var(--me));color:#06101a;font-size:14px;font-stretch:100%;font-weight:700}
 .act em.busy{color:var(--warn)}
 .act em.lock{color:var(--dim);font-size:13px}
 .act{min-height:44px;padding:8px 12px}

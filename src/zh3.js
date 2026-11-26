@@ -40,3 +40,4 @@ for(const[k,v]of Object.entries({'Founding the outpost… # s':'正在建立前�
  const re=new RegExp('^'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/#/g,'(-?\\d+(?:\\.\\d+)?)')+'$');ZH_RE.push([re,(...a)=>{let i=0;return v.replace(/#/g,()=>a[i++])}])}
 ZH_RE.push(R_('You rule '+N,x=>'你统治 '+trn(x)),R_(N+' is yours\\.',x=>trn(x)+' 归你了。'),R_('That is '+N+'\\.',x=>'那是 '+trn(x)+'。'),R_(N+' is now level '+D+'\\.',(x,n)=>trn(x)+' 现在是 '+n+' 级。'));
 ZH_RE.push(R_('Your new ship is ready at '+N+'\.',x=>'新舰船已在 '+trn(x)+' 就绪。'));
+ZH_RE.push(R_('Enemy heading to '+N,x=>'敌军正前往 '+trn(x)),R_('Enemy army heading to '+N,x=>'敌军正前往 '+trn(x)),R_('The '+N+' army \\('+D+'\\) will take it if nothing defends it',(x,n)=>trn(x)+' 的军队（'+n+'）会夺取它，除非有人防守'));

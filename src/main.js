@@ -153,7 +153,10 @@ window.addEventListener('blur',()=>keys.clear());
 let tutForce=false;
 function begin(k){const seed=(Date.now()%100000)+1;newGame(seed,k,sizeChoice,{fog:SET.fog!==false});refresh();economySec();G.speed=0;useSim(G);sel=null;hover=null;panel={k:'none'};endArm=0;acc=0;lastPhase=1;lastEvN=G.evn||0;seenCards=new Set();histT=0;autoT=0;mode='pol';syncModes();terr.sig='';
  enterGame();homeView(true);AU.play('start');if(tutForce||(!tutSeen()&&!/#autotest/.test(location.hash))){tutForce=false;tutStart()}else banner(G.fac[H_()].name,'Paused. Press Resume when you are ready.');renderUI()}
-function enterGame(){const f=G.fac[G.human];document.documentElement.style.setProperty('--me',f.color);$('#meEmb').innerHTML=EMB[f.key].replace(/C/g,f.color);$('#meName').textContent=f.name;$('#meType').textContent=PDEF[G.human].type;running=true;show('game');resize();terrUpdate(true);renderUI();layoutVars()}
+// Buttons you should press use your colour, except a red one (Dexar): red reads as "can't afford" or danger,
+// so red factions get a light tint of their colour instead.
+function actColor(hex){const n=parseInt(hex.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);if(!d)return hex;let h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;return(h<15||h>320)&&d>0.4?tint(hex,0.62):hex}
+function enterGame(){const f=G.fac[G.human];document.documentElement.style.setProperty('--me',f.color);document.documentElement.style.setProperty('--act',actColor(f.color));$('#meEmb').innerHTML=EMB[f.key].replace(/C/g,f.color);$('#meName').textContent=f.name;$('#meType').textContent=PDEF[G.human].type;running=true;show('game');resize();terrUpdate(true);renderUI();layoutVars()}
 let running=false;
 /* ---------- events to sound ---------- */
 function eventSounds(){const me=H_();let snd=null,msg=null,bad=false;for(const e of G.ev){if(!e.n||e.n<=lastEvN)continue;if(e.k==='phase')continue;const mine=e.who.includes(me);if(!mine&&e.k!=='crit')continue;

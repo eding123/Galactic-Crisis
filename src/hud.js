@@ -57,6 +57,10 @@ function advisor(){const me=H_(),f=G.fac[me];const out=[];const cl=G.fac.filter(
  const go=(sc,txt,sub,sid)=>item(sc,txt,sub,'Show',`data-a="goto" data-id="${sid}"`);
  const dip=(sc,txt,sub,id,n)=>item(sc,txt,sub,'Open',`data-a="fac" data-id="${id}" data-hl="${n}"`);
  for(const s of mine)if(s.def!=null&&G.t-s.siegeT<3&&s.siegeBy!=null)go(500+(s.cap?100:0),'Defend '+s.name,'Under siege by the '+fname(s.siegeBy),s.id);
+ // warn while an enemy army is still on its way, not only once the siege has started (blind playtest, 2026-11-25)
+ for(const e of G.fleets){if(e.own===me||!atWar(e.own,me)||!e.mv)continue;const t=G.sys[e.mv.to];if(!t||t.owner!==me)continue;const held=(G._at[t.id]||[]).some(x=>x.own===me);
+  if(!held){go(450+(t.cap?100:0),'Enemy heading to '+t.name,'The '+fname(e.own)+' army ('+Math.round(strF(e))+') will take it if nothing defends it',t.id);
+   const k=e.id+':'+t.id;if(!WARNED||WARNED.g!==G){WARNED=new Set();WARNED.g=G}if(!WARNED.has(k)){WARNED.add(k);toast('Enemy army heading to '+t.name,true)}}}
  if(f.unpaid)item(320,'Upkeep unpaid','Your ships fight 10% weaker. Upgrade colonies or build fewer ships.','Realm','data-a="view" data-v="realm"');
  const dv=mine.filter(s=>!s.job&&s.dev<5&&s.occ<=G.t).map(s=>({s,r:buildJob(me,s.id,'dev'),g:devGain(s,me)})).filter(x=>x.r.ok).sort((a,b)=>parseInt(a.r.cost)/a.g-parseInt(b.r.cost)/b.g)[0];
  if(dv)item(110,'Upgrade '+dv.s.name+' to level '+(dv.s.dev+1),'+'+Math.round(dv.g*10)/10+'/yr for '+dv.r.cost+' · best payback','Upgrade',`data-a="job" data-id="${dv.s.id}" data-x="dev"`);
@@ -68,7 +72,17 @@ function advisor(){const me=H_(),f=G.fac[me];const out=[];const cl=G.fac.filter(
  if(me===RAV){for(const c of cl.filter(c=>c.arch==='nomad'&&!c.sworn))go(c.chal>G.t?300:90,'Unify the '+c.name,c.chal>G.t?'Warband broken: bring the Ordu there now':'Break their warband, then hold the Ordu there',c.cap)}
  const yard=mine.filter(s=>s.yard&&s.q.length<2&&s.occ<=G.t).sort((a,b)=>b.cap-a.cap)[0];
  if(me!==RAV&&yard&&f.cr>=300&&!f.unpaid&&!dv)item(65,'Build ships at '+yard.name,'Credits are piling up','Show',`data-a="goto" data-id="${yard.id}"`);
- out.sort((a,b)=>b[0]-a[0]);return out.slice(0,3).map(x=>x[1]).join('')||'<div class="sub">Nothing urgent. Save up for the next upgrade, or pick a target for your army.</div>'}
+ out.sort((a,b)=>b[0]-a[0]);return out}
+// Do next keeps three fixed slots. A suggestion stays in its slot while it is still valid, so clicking one never
+// reshuffles the others (owner: a click changes only what was clicked). A freed slot takes the best new
+// suggestion; an urgent one (score 300+) may replace the least important in place.
+let NEXT=[null,null,null],WARNED=null;
+function nextSlots(){const c=advisor(),key=x=>(x[1].match(/data-a="[^"]*"(?: data-(?:id|x|n|v|hl)="[^"]*")*/)||[x[1]])[0];if(NEXT.g!==G){NEXT=[null,null,null];NEXT.g=G}const by=new Map(c.map(x=>[key(x),x]));
+ NEXT=Object.assign(NEXT.map(k=>k&&by.has(k)?k:null),{g:G});const shown=new Set(NEXT.filter(Boolean));
+ for(const x of c){const k=key(x);if(shown.has(k))continue;const free=NEXT.indexOf(null);if(free>=0){NEXT[free]=k;shown.add(k);continue}
+  if(x[0]>=300){let lo=-1,ls=1e9;NEXT.forEach((q,i)=>{const sc=by.get(q)[0];if(sc<ls){ls=sc;lo=i}});if(ls<300){shown.delete(NEXT[lo]);NEXT[lo]=k;shown.add(k)}}}
+ if(!NEXT.some(Boolean))return'<div class="sub nslot">Nothing urgent. Save up for the next upgrade, or pick a target for your army.</div><div class="act nslot empty"></div><div class="act nslot empty"></div>';
+ return NEXT.map(k=>k?by.get(k)[1]:'<div class="act empty"></div>').join('')}
 function fleetPanel(fl){const me=H_(),mine=fl.own===me;const f=G.fac[fl.own];let h=`<div class="head"><span class="dot" style="background:${f.color};color:${f.color}"></span><div><h2>${esc(mine?'Your army':f.name+' army')}</h2><div class="sub">${fl.mv?'Moving to '+esc(G.sys[fl.mv.to].name)+(fl.path.length?', then '+fl.path.length+' more':''):'At '+esc(G.sys[fl.at].name)}${!fl.mv&&G.battle[fl.at]?' · in battle':''}${fl.dis?' · retreating':''}</div></div></div>`;
  if(mine)h+=`<div class="hint"><b>Right-click</b> a system to move there.</div>`;
  h+=`<div class="comp"><div><b>${fl.n.F>0.01?1:0}</b><span>Flagship</span></div><div><b>${Math.ceil(fl.n.N-0.05)}</b><span>Line</span></div><div><b>${Math.ceil(fl.n.L-0.05)}</b><span>Light</span></div><div><b>${Math.ceil(fl.n.S-0.05)}</b><span>Siege</span></div></div><div class="kv"><div><span>Strength</span><b>${Math.round(strF(fl))}</b></div><div><span>Siege rate</span><b>${siegeOf(fl).toFixed(1)}/s</b></div><div><span>Per jump</span><b>${jumpTime(fl).toFixed(1)} s</b></div></div>`;
@@ -192,7 +206,7 @@ function renderWars(){const me=H_();const en=G.fac.filter(f=>f.alive&&atWar(me,f
  const chip=f=>{const w=G.war[key(me,f.id)]||{};return`<button class="wc" data-a="fac" data-id="${f.id}"${tipA(f.name,(w.a===me?'You declared this war.':'They declared war on you.')+(isP(me)?' War Score '+warScore(me,f.id)+'.':'')+' Click for diplomacy.')}>${isP(f.id)?emb(f.key,f.color,20):`<span class="dot" style="background:${f.color};color:${f.color}"></span>`}</button>`};
  setH(el,`<span class="wl">At war</span>`+en.slice(0,5).map(chip).join('')+(en.length>5?`<button class="wc more" data-a="view" data-v="diplo"${tipA(en.length-5+' more wars',en.slice(5).map(f=>f.name).join(', '))}>+${en.length-5}</button>`:''))}
 /* Do next: the three things most worth doing right now */
-function renderNext(){setH($('#next'),`<div class="nh">Do next</div><div class="acts">${advisor()}</div>`)}
+function renderNext(){setH($('#next'),`<div class="nh">Do next</div><div class="acts">${nextSlots()}</div>`)}
 /* the right-hand window, opened on demand */
 function renderWin(){const el=$('#win');let h='',t='';const k=panel.k;
  if(k==='fac'){const F=G.fac[panel.id];if(!F||!F.alive&&!isP(panel.id))panel={k:'diplo'};else{t='Diplomacy';h=facPanel(panel.id)}}
