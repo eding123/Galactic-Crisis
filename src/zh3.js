@@ -17,3 +17,26 @@ ZH_RE.push(
  R_('The '+N+' begs gold for its war\\.',x=>trn(x)+' 恳求金钱支援它的战争。'),
  R_('The '+N+' offers fealty in exchange for autonomy\\.',x=>trn(x)+' 愿以效忠换取自治。'),
  R_('No route · (.*)',x=>'无航线 · '+tr(x)),R_('Right-click to move and claim',()=>'右键移动并宣称'),R_('Right-click to move here',()=>'右键移动到这里'));
+/* the first-game tour (screens.js TSTEPS) */
+Object.assign(ZH,{
+ 'The empire has fallen and every power wants the galaxy.':'帝国已然崩塌，各方势力都想夺取银河。','Your systems have your colour.':'你的星系显示你的颜色。',
+ 'Take systems':'夺取星系','earn':'赚取','credits':'信用点','build ships':'建造舰船','This short tour plays your first minute with you.':'这段简短引导会陪你玩完第一分钟。',
+ 'Skip tour':'跳过引导','Select your army':'选择你的军队','Click your army: the badge with a number, inside the ring.':'点击你的军队：圆圈里带数字的徽标。','The number is its strength.':'数字代表它的战力。',
+ 'That is a system. Click the army badge next to it.':'那是一个星系。请点击它旁边的军队徽标。','Selected. The bar at the bottom shows what it is made of.':'已选中。底部栏显示它由哪些舰船组成。',
+ 'Claim an empty system':'宣称一个空星系',', the system in the ring.':'（圆圈中的星系）。','Grey systems belong to nobody. Your army flies there and founds an outpost.':'灰色星系无人占有。你的军队会飞过去建立前哨。',
+ 'Select your army first (click its badge), then right-click the system.':'先选择你的军队（点击它的徽标），再右键点击该星系。','Flying there…':'正在飞往…','The game runs fast while you watch.':'观看时游戏会加速运行。',
+ 'send ships, including':'派出舰船，包括','Your systems count went up by one.':'你的星系数量增加了一个。','Spend credits on upgrades and ships.':'把信用点花在升级和舰船上。','Upgrade a system':'升级一个星系',
+ 'Left-click selects a system.':'左键点击即可选择星系。','Now click':'现在点击','at the bottom.':'（在底部）。','A bigger colony pays more every year.':'殖民地越大，每年收入越多。',
+ ', inside the bright ring.':'（亮圈里的那个）。','Build a ship':'建造一艘舰船','at the bottom to build a light ship.':'（在底部）建造一艘轻型舰。','ships are the strongest.':'最强。',
+ 'ships capture other powers’ systems.':'能攻占其他势力的星系。',', which has a shipyard.':'（它有船坞）。','.':'。',
+ 'More ships make a stronger army; your total is at the top.':'舰船越多，军队越强；总战力显示在顶部。','Taking other powers’ systems':'夺取其他势力的星系',
+ 'Declaring war costs influence.':'宣战需要花费影响力。','Systems your army leaves empty can be taken: if anyone attacks, an alarm sounds and they appear in red at the top.':'军队离开后的空星系可能被夺走：有人进攻时会响起警报，对方以红色显示在顶部。','is busy building something else. Upgrade':'正在建造别的东西。请改为升级','instead.':'。','Coloured systems belong to someone.':'有颜色的星系都有主人。','If anyone attacks you, an alarm sounds and they appear in red at the top.':'如果有人攻击你，会响起警报，对方会以红色显示在顶部。',
+ 'Not sure what to do?':'不知道该做什么？','This list always shows good next moves.':'这个列表总会显示不错的下一步。','Each button does it for you in one click.':'每个按钮一键帮你完成。',
+ 'Your score: medals':'你的得分：勋章','Reach this goal to earn your next medal.':'达成这个目标即可获得下一枚勋章。','Click it to see every goal.':'点击它查看所有目标。','Red means you hold the whole galaxy.':'红色代表你掌控整个银河。',
+ 'Your turn':'轮到你了','Press Play and the game runs.':'按“开始”后游戏开始运行。','pauses.':'暂停。','Faster:':'加速：','on the map.':'（在地图上）。','opens the menu, where you can replay this tour.':'打开菜单，可在那里重玩这段引导。',
+ 'Tour skipped. Replay it from the menu (Esc).':'已跳过引导。可在菜单（Esc）中重玩。','Watch':'观看','Move your army':'移动你的军队','Right-click sends the selected army. On a grey, empty system it also claims it.':'右键会派出选中的军队。在灰色空星系上右键还会宣称它。','Your army arrived. Grey, empty systems are claimed the same way: right-click them.':'军队已抵达。灰色空星系也用同样方式宣称：右键点击它们。',
+});
+for(const[k,v]of Object.entries({'Founding the outpost… # s':'正在建立前哨… # 秒','Upgrading… # s':'升级中… # 秒','Building… # s':'建造中… # 秒','Your systems pay # credits a year.':'你的星系每年支付 # 信用点。','Your army costs # a year to keep.':'维持军队每年花费 #。','What is left, # a year, shows next to your credits.':'剩下的每年 #，显示在信用点旁边。','It now pays # credits a year instead of #.':'它现在每年支付 # 信用点，原来是 #。'})){
+ const re=new RegExp('^'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/#/g,'(-?\\d+(?:\\.\\d+)?)')+'$');ZH_RE.push([re,(...a)=>{let i=0;return v.replace(/#/g,()=>a[i++])}])}
+ZH_RE.push(R_('You rule '+N,x=>'你统治 '+trn(x)),R_(N+' is yours\\.',x=>trn(x)+' 归你了。'),R_('That is '+N+'\\.',x=>'那是 '+trn(x)+'。'),R_(N+' is now level '+D+'\\.',(x,n)=>trn(x)+' 现在是 '+n+' 级。'));
+ZH_RE.push(R_('Your new ship is ready at '+N+'\.',x=>'新舰船已在 '+trn(x)+' 就绪。'));
