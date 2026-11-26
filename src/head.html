@@ -136,7 +136,7 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--lin
 .gw .more{margin-top:6px}
 .bar{height:4px;margin-top:6px;border-radius:4px;background:#1c2742;overflow:hidden}.bar span{display:block;height:100%;border-radius:4px}
 /* window (Realm, Diplomacy, Goals, Log), right side, on demand */
-#win{position:absolute;top:62px;right:312px;width:420px;max-height:calc(100% - 62px - 214px);display:flex;flex-direction:column;border-radius:12px;background:var(--panel);border:1px solid var(--line2);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+#win{position:absolute;top:62px;right:354px;width:420px;max-height:calc(100% - 62px - 214px);display:flex;flex-direction:column;border-radius:12px;background:var(--panel);border:1px solid var(--line2);box-shadow:0 16px 40px rgba(0,0,0,.5)}
 .wh{display:flex;align-items:center;min-height:48px;padding:0 8px 0 18px;border-bottom:1px solid var(--line);font-size:17px;font-weight:700;flex:none}
 .wh button{margin-left:auto;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-size:22px;line-height:1;cursor:pointer}
 .wh button:hover{background:rgba(255,255,255,.06);color:#fff}
@@ -595,7 +595,7 @@ select.inp option{background:#0b1326}
 #netlost.hidden{display:none}
 .spin{width:32px;height:32px;margin:16px auto 4px;border:3px solid var(--line2);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
 /* ================= smaller screens ================= */
-@media (max-width:1599px){#tnav kbd{display:none}#tnav button{padding:0 10px}.rs{padding:0 9px 0 8px}#win{right:324px;top:118px;width:400px;max-height:calc(100% - 130px)}#log{display:none}.seat .stats{grid-template-columns:1fr}}
+@media (max-width:1599px){#tnav kbd{display:none}#tnav button{padding:0 10px}.rs{padding:0 9px 0 8px}#win{right:354px;top:118px;width:min(400px,calc(100vw - 986px));max-height:calc(100% - 130px)}#log{display:none}.seat .stats{grid-template-columns:1fr}}
 @media (max-width:1365px){.tid div{display:none}.rs:nth-child(5){display:none}#goal{width:250px}#next{width:300px}#mini{width:180px}.ab{min-width:96px}}
 @media (max-height:820px){#mp,#lobby{padding:20px 28px}.mplan{min-height:200px}.empty{padding:14px 10px}.empty.radar i{width:56px;height:56px}#mini{height:150px}#info{min-height:150px}.ab{min-height:44px;padding:4px 10px}}
 @media (max-height:800px){.fcard p{display:none}.sgrid{margin-top:10px}.launch{min-height:46px;margin-top:10px}}
