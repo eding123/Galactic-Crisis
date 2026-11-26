@@ -122,9 +122,9 @@ function drawFleet(fl,x,y,ang,isSel,moving){const c=fcol(fl.own);const mine=fl.o
  ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=mine?'#fff':'rgba(220,228,245,0.85)';ctx.fillText(String(v),bx+cw+8,by+h/2+0.5);
  if(fl.pl){ctx.beginPath();ctx.arc(bx+w/2,by+h/2,w/2+4,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-(fl.pl.end-G.t)/5));ctx.strokeStyle='#ffb547';ctx.lineWidth=2;ctx.stroke()}
  hits.push({id:fl.id,x:bx+w/2,y:by+h/2,w:w/2+3,h:h/2+3})}
-function hitTest(x,y,sysFirst){let best=null,bd=1e9;const sysHit=()=>{for(const s of G.sys){const[sx,sy]=toS(s.x,s.y);const d=Math.hypot(sx-x,sy-y);if(d<Math.max(13,sysR(s)+6)&&d<bd){bd=d;best={k:'sys',id:s.id}}}};
+function hitTest(x,y,sysFirst){let best=null,bd=1e9;const sysHit=()=>{for(const s of G.sys){const[sx,sy]=toS(s.x,s.y);const d=Math.hypot(sx-x,sy-y);if(d<Math.max(13,sysR(s)+6)+hitPad&&d<bd){bd=d;best={k:'sys',id:s.id}}}};
  if(sysFirst){sysHit();if(best)return best}
- for(const h of hits){if(Math.abs(h.x-x)<=h.w&&Math.abs(h.y-y)<=h.h){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best={k:'fleet',id:h.id}}}}if(best)return best;sysHit();return best}
+ for(const h of hits){if(Math.abs(h.x-x)<=h.w+hitPad&&Math.abs(h.y-y)<=h.h+hitPad){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best={k:'fleet',id:h.id}}}}if(best)return best;sysHit();return best}
 /* ---------- minimap ---------- */
 const miniC=$('#miniC'),mctx=miniC.getContext('2d');let miniDirty=true,miniBox=null;
 function drawMini(){if(!G)return;terrUpdate();const r=miniC.getBoundingClientRect();if(!r.width)return;const d=DPR;if(miniC.width!==Math.round(r.width*d)||miniC.height!==Math.round(r.height*d)){miniC.width=Math.round(r.width*d);miniC.height=Math.round(r.height*d)}

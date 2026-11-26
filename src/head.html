@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#060a14">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Galactic Crisis</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b1326'/><path d='M11 44L9 19L22 31L32 11L42 31L55 19L53 44Z' fill='%23ffd56b'/><path d='M32 11L29 26L34.5 33L30 44' fill='none' stroke='%230b1326' stroke-width='3.4' stroke-linejoin='round'/><rect x='11' y='47.5' width='42' height='6' rx='2.5' fill='%23ffd56b'/></svg>">
 <style>
@@ -599,6 +601,71 @@ select.inp option{background:#0b1326}
 @media (max-width:1365px){.tid div{display:none}.rs:nth-child(5){display:none}#goal{width:250px}#next{width:300px}#mini{width:180px}.ab{min-width:96px}}
 @media (max-height:820px){#mp,#lobby{padding:20px 28px}.mplan{min-height:200px}.empty{padding:14px 10px}.empty.radar i{width:56px;height:56px}#mini{height:150px}#info{min-height:150px}.ab{min-height:44px;padding:4px 10px}}
 @media (max-height:800px){.fcard p{display:none}.sgrid{margin-top:10px}.launch{min-height:46px;margin-top:10px}}
+/* ---------- phones (landscape): the map gets the screen; panels shrink; Do next folds into a button ---------- */
+#map{touch-action:none}html,body{overscroll-behavior:none}button,.btn,.act,.ab{touch-action:manipulation}
+#rotate{display:none}.touch #tut kbd,.touch .ab kbd,.touch .btn kbd,.touch .pmenu kbd,.touch #paused kbd{display:none}
+#next .nh button{all:unset;display:flex;align-items:center;gap:8px;width:100%;cursor:pointer}#next .nh .nc{display:none}
+@media (max-height:500px) and (orientation:landscape){
+ #top{height:44px;gap:4px;padding:0 6px}
+ .tid{height:36px;padding:0 4px}.tid svg{width:26px;height:26px}.tid div{display:none}
+ #res{gap:3px}.rs{height:32px;gap:6px;padding:0 7px}.rs b{font-size:15px}.rs b i{font-size:11px;margin-left:3px}
+ .rs:has(.cr){min-width:104px}.rs:has(.in){min-width:90px}.rs:has(.sy){min-width:62px}.rs:has(.mt),.rs:has(.ar){display:none}
+ #tnav{margin-left:4px;gap:3px}#tnav kbd,#tnav [data-v=realm],#tnav [data-v=log]{display:none}#tnav button{height:34px;padding:0 9px;font-size:13px}
+ #wars{margin-left:4px;padding:2px 4px 2px 6px}#wars .wl{display:none}#wars .wc{width:28px;height:28px}
+ .clk .yr{display:none}.spd{gap:3px}.spd button{height:34px;min-width:34px;font-size:12.5px;padding:0}
+ #menuBtn{height:34px;width:36px}
+ #paused{top:52px;font-size:13px;padding:3px 3px 3px 12px}#paused button{height:28px}#paused kbd{display:none}
+ #goal{display:none}
+ #cards{top:52px;width:min(420px,calc(100vw - 24px))}
+ #win{top:50px;left:8px;right:8px;bottom:8px;width:auto;max-height:none}
+ #dock{left:8px;bottom:8px;max-width:calc(100% - 210px);gap:6px}
+ #mini{display:none}
+ #info{min-width:0;width:min(560px,calc(100vw - 226px));max-width:none;padding:8px 12px;min-height:0!important}
+ .ih{gap:8px}.ih h2{font-size:16px}.ih .own{font-size:12.5px}.ih .str b{font-size:18px}
+ .stl{gap:4px;margin-top:6px}.stl>div{min-width:0;padding:3px 8px}.stl span{font-size:10.5px}.stl b{font-size:14.5px}
+ .sts{gap:2px 14px;margin-top:4px}.st{padding:0;border:0;background:none}.st b{font-size:14.5px}.st i{font-size:11.5px}
+ body:has(#win:not(.hidden)) :is(#dock,#next,#tools){display:none}body:has(#win:not(.hidden)) #toast{top:auto;bottom:14px}
+ #info{min-height:112px!important}
+ .mbox .mrow{position:sticky;bottom:-14px;margin-bottom:-14px;padding:8px 0 14px;background:#0d1424;z-index:2}
+ #actbar.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+ .slot{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 0}.slot .n{display:none}
+ .howbox .ph{position:sticky;top:0;z-index:2;background:var(--panel2)}.touch .hscreen{display:none}.touch .hcols{grid-template-columns:1fr!important}
+ .inotes{margin-top:5px;font-size:12.5px}.ihint{font-size:13px;margin-top:5px}
+ #actbar{flex-wrap:nowrap;overflow-x:auto;max-width:calc(100vw - 226px);scrollbar-width:none;padding-bottom:1px}#actbar::-webkit-scrollbar{display:none}
+ .ab{min-height:40px!important;min-width:72px;padding:3px 10px!important;flex:none}.ab b{font-size:13px}.ab small{font-size:11px}
+ #next{right:8px;bottom:8px;width:190px;padding:0;background:transparent;border:0;box-shadow:none}
+ #next .nh{margin:0}#next .nh button{box-sizing:border-box;height:40px;padding:0 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line2);font-size:14px;font-weight:700}
+ #next .nh .nc{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:auto;border-radius:10px;background:var(--me);color:#06101a;font-size:12px}
+ #next .acts{display:none;position:absolute;right:0;bottom:46px;width:min(330px,calc(100vw - 16px));padding:8px;border-radius:12px;background:var(--panel);border:1px solid var(--line2);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+ #next.open .acts{display:flex}#next .act{height:52px!important}#next .sub.nslot{height:52px!important}
+ #tools{right:8px;bottom:56px;gap:5px}#tools button{width:36px;height:36px}#tools #terrBtn{margin-bottom:0}
+ #tools [data-z="1"],#tools [data-z="-1"]{display:none}
+ #toast{bottom:auto;top:54px;font-size:13px;white-space:normal;max-width:calc(100vw - 32px);text-align:center}
+ #banner{top:22%}#banner b{font-size:34px!important}#banner span{font-size:14px!important}
+ #tut .tcard{width:300px;padding:10px 14px 10px;border-radius:12px}#tut .tcard.wide{width:380px}
+ #tut h3{font-size:16px;margin-bottom:6px}#tut .tbody p{font-size:13.5px;margin-bottom:5px}#tut .tbody p.big{font-size:15px}#tut .tbody .tsm{font-size:12.5px}
+ #tut .tdots{margin-bottom:6px}#tut .tb{margin-top:6px}#tut .eq{margin-bottom:6px}#tut .eq>span{padding:3px 8px;font-size:13px}#tut .tl{padding:3px 0;font-size:13px}
+ .screen{overflow-y:auto}
+ .mbox,.mbox.wide{max-height:calc(100vh - 16px);height:auto;overflow-y:auto}.mbody{padding:12px 16px 14px}.pmenu .btn{min-height:40px}
+ .pick{grid-template-columns:210px minmax(0,1fr)}
+ .pklist{padding:12px 8px 8px 12px;gap:2px;overflow-y:auto}.pklist h1{font-size:17px;margin:0 0 6px 8px}
+ .pk{gap:10px;padding:7px 10px}.pk svg{width:28px;height:28px}.pk b{font-size:15px}.stars{font-size:11px;letter-spacing:1px}
+ .pkshow{align-self:stretch;overflow-y:auto;padding:14px 20px;gap:0;grid-template-columns:minmax(0,1fr)}.pkart{display:none}.pkshow>div:first-child{min-height:0}
+ .pkname{gap:10px}.pkname h2{font-size:26px}.pkname span{font-size:14px}
+ .pklead{margin:6px 0 10px;font-size:14px}.pkhow{gap:4px;margin-bottom:10px}.pkhow li{font-size:13px;padding-left:16px}
+ .pkfacts{gap:16px;margin-bottom:8px;font-size:13px}.pkwin{font-size:13px;gap:6px}
+ .pkbar{gap:8px;padding:8px 12px}.pkbar label{margin-left:4px;font-size:11px;white-space:nowrap}.pkbar label:first-of-type{display:none}.pkbar .seg button{min-height:36px;padding:0 10px}.pkbar .btn{min-height:36px}
+ #results{align-items:flex-start;padding:14px 20px}.rhead{margin-bottom:12px}.rhead h1{font-size:30px;margin:2px 0 4px}.rhead p{font-size:14px}.rbody{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+ .rrow{gap:8px;padding:6px 10px;grid-template-columns:auto minmax(0,1fr) auto}.rrow>:nth-child(4){grid-column:2/4}.rrow b{font-size:14px}.rt{min-width:0}.rchart canvas{height:150px}#results .rbtns{margin-top:14px}
+ #title .side{padding-left:6vw;width:52vw;background:linear-gradient(90deg,rgba(6,10,20,.98) 0%,rgba(6,10,20,.94) 70%,transparent)}#title .logo{font-size:38px}#title .tagline{margin:0 0 14px;font-size:14px}#title .menu button{padding:8px 14px;font-size:16px}#title .menu button.pri{margin-bottom:4px}
+ #title .corner{top:10px;right:10px}#title .help{width:38px;height:38px}.ver{left:auto;right:14px;bottom:8px}
+ .btn.pri.pkgo{min-height:40px;padding:0 16px;font-size:15px;white-space:nowrap}
+}
+@media (max-width:500px) and (orientation:portrait){
+ #rotate{display:grid;position:fixed;inset:0;z-index:90;place-items:center;align-content:center;gap:18px;padding:24px;background:var(--bg);text-align:center;color:var(--ink)}
+ #rotate svg{width:72px;height:72px;color:var(--me);animation:rot 2.4s ease-in-out infinite}#rotate b{font-size:20px}#rotate span{color:var(--mute);font-size:15px;max-width:280px}
+ @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+}
 </style>
 </head>
 <body>
@@ -630,6 +697,7 @@ select.inp option{background:#0b1326}
 <div id="tip" class="glass hidden"></div>
 <div id="uitip" class="hidden"></div>
 <div id="toast"></div>
+<div id="rotate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><b>Turn your phone sideways</b><span>Galactic Crisis plays in landscape.</span></div>
 <div id="banner"><b></b><span></span></div>
 <div id="title" class="screen hidden"></div>
 <div id="setup" class="screen hidden"></div>

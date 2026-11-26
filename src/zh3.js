@@ -42,3 +42,17 @@ ZH_RE.push(R_('You rule '+N,x=>'你统治 '+trn(x)),R_(N+' is yours\\.',x=>trn(x
 ZH_RE.push(R_('Your new ship is ready at '+N+'\.',x=>'新舰船已在 '+trn(x)+' 就绪。'));
 ZH_RE.push(R_('Enemy heading to '+N,x=>'敌军正前往 '+trn(x)),R_('Enemy army heading to '+N,x=>'敌军正前往 '+trn(x)),R_('The '+N+' army \\('+D+'\\) will take it if nothing defends it',(x,n)=>trn(x)+' 的军队（'+n+'）会夺取它，除非有人防守'));
 Object.assign(ZH,{'Singleplayer':'单人游戏','New here? Start with this':'新玩家？从这里开始','Sound, speed, language and more':'声音、速度、语言等'});
+// touch screens
+Object.assign(ZH,{'Tap':'点击','Tap a destination':'点击目的地','a system twice to move there.':'一个星系两次即可移动到那里。','twice, the system in the ring.':'两次（圆圈中的星系）。',
+ 'Select your army first (tap its badge), then tap the system twice.':'先选择你的军队（点击它的徽标），再点击该星系两次。',
+ 'The first tap shows the route, the second sends the army. On a grey, empty system it also claims it.':'第一次点击显示航线，第二次派出军队。点击灰色空星系还会宣称它。',
+ 'Your army arrived. Grey, empty systems are claimed the same way: tap them twice.':'你的军队已抵达。灰色空星系也用同样方式宣称：点击两次。',
+ 'Turn your phone sideways':'请把手机横过来','Galactic Crisis plays in landscape.':'Galactic Crisis 需要横屏游玩。'});
+Object.assign(ZH,{'Tap twice':'点击两次','Pan the map':'平移地图','Pinch':'双指捏合','Zoom':'缩放','Hold':'长按','Details of a button or number':'查看按钮或数字的详情','Press and hold anything for details.':'长按任何东西查看详情。','Tap a system to select it.':'点击即可选择星系。'});
+Object.assign(ZH,{'The buttons at the top right pause it and speed it up.':'右上角的按钮可暂停或加速。','The menu at the top right can replay this tour.':'右上角的菜单可以重玩这段引导。'});
+Object.assign(ZH,{'Move and claim':'移动并宣称','Founds an outpost on arrival':'抵达后建立前哨','Pick another target (Esc or right-click)':'选择其他目标（Esc 或右键）','Light ship queued':'轻型舰已排队','Building…':'建造中…'});
+ZH_RE.push(R_('Go to '+N+' \(Enter\)',x=>'前往 '+trn(x)+'（回车）'),R_('Moving to claim '+N+' · arrives in '+D+' s',(x,n)=>'正在前往宣称 '+trn(x)+' · '+n+' 秒后抵达'),
+ R_('→ '+N+' · claiming '+N,(a,b)=>'→ '+trn(a)+' · 正在宣称 '+trn(b)),R_('Construction started at '+N,x=>trn(x)+' 开始建造'),R_('Colony level '+D,n=>'殖民地等级 '+n));
+ZH_RE.unshift(R_('Go to ([^()]+) [(]Enter[)]',x=>'前往 '+trn(x)+'（回车）'),R_(N+' · claiming '+N,(a,b)=>trn(a)+' · 正在宣称 '+trn(b)));
+Object.assign(ZH,{'a destination':'目的地','Shows the route; tap':'显示航线；点击','or tap it again to send the army':'或再次点击以派出军队'});
+ZH_RE.push(R_('→ '+N,x=>'→ '+trn(x)));

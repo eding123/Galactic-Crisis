@@ -84,7 +84,7 @@ function nextSlots(){const c=advisor(),key=x=>(x[1].match(/data-a="[^"]*"(?: dat
  if(!NEXT.some(Boolean))return'<div class="sub nslot">Nothing urgent. Save up for the next upgrade, or pick a target for your army.</div><div class="act nslot empty"></div><div class="act nslot empty"></div>';
  return NEXT.map(k=>k?by.get(k)[1]:'<div class="act empty"></div>').join('')}
 function fleetPanel(fl){const me=H_(),mine=fl.own===me;const f=G.fac[fl.own];let h=`<div class="head"><span class="dot" style="background:${f.color};color:${f.color}"></span><div><h2>${esc(mine?'Your army':f.name+' army')}</h2><div class="sub">${fl.mv?'Moving to '+esc(G.sys[fl.mv.to].name)+(fl.path.length?', then '+fl.path.length+' more':''):'At '+esc(G.sys[fl.at].name)}${!fl.mv&&G.battle[fl.at]?' · in battle':''}${fl.dis?' · retreating':''}</div></div></div>`;
- if(mine)h+=`<div class="hint"><b>Right-click</b> a system to move there.</div>`;
+ if(mine)h+=TOUCH?`<div class="hint"><b>Tap</b> a system twice to move there.</div>`:`<div class="hint"><b>Right-click</b> a system to move there.</div>`;
  h+=`<div class="comp"><div><b>${fl.n.F>0.01?1:0}</b><span>Flagship</span></div><div><b>${Math.ceil(fl.n.N-0.05)}</b><span>Line</span></div><div><b>${Math.ceil(fl.n.L-0.05)}</b><span>Light</span></div><div><b>${Math.ceil(fl.n.S-0.05)}</b><span>Siege</span></div></div><div class="kv"><div><span>Strength</span><b>${Math.round(strF(fl))}</b></div><div><span>Siege rate</span><b>${siegeOf(fl).toFixed(1)}/s</b></div><div><span>Per jump</span><b>${jumpTime(fl).toFixed(1)} s</b></div></div>`;
  if(!mine)return h;
  const A=Acts();const s=G.sys[fl.mv?fl.mv.to:fl.at];
@@ -206,7 +206,8 @@ function renderWars(){const me=H_();const en=G.fac.filter(f=>f.alive&&atWar(me,f
  const chip=f=>{const w=G.war[key(me,f.id)]||{};return`<button class="wc" data-a="fac" data-id="${f.id}"${tipA(f.name,(w.a===me?'You declared this war.':'They declared war on you.')+(isP(me)?' War Score '+warScore(me,f.id)+'.':'')+' Click for diplomacy.')}>${isP(f.id)?emb(f.key,f.color,20):`<span class="dot" style="background:${f.color};color:${f.color}"></span>`}</button>`};
  setH(el,`<span class="wl">At war</span>`+en.slice(0,5).map(chip).join('')+(en.length>5?`<button class="wc more" data-a="view" data-v="diplo"${tipA(en.length-5+' more wars',en.slice(5).map(f=>f.name).join(', '))}>+${en.length-5}</button>`:''))}
 /* Do next: the three things most worth doing right now */
-function renderNext(){setH($('#next'),`<div class="nh">Do next</div><div class="acts">${nextSlots()}</div>`)}
+function renderNext(){const a=nextSlots();setH($('#next'),`<div class="nh"><button data-a="nexttog" aria-expanded="${NEXTOPEN}">Do next<span class="nc">${NEXT.filter(Boolean).length||''}</span></button></div><div class="acts">${a}</div>`);$('#next').classList.toggle('open',NEXTOPEN)}
+let NEXTOPEN=false;
 /* the right-hand window, opened on demand */
 function renderWin(){const el=$('#win');let h='',t='';const k=panel.k;
  if(k==='fac'){const F=G.fac[panel.id];if(!F||!F.alive&&!isP(panel.id))panel={k:'diplo'};else{t='Diplomacy';h=facPanel(panel.id)}}
@@ -226,7 +227,10 @@ function renderDock(){const me=H_();const fl=selFleet();let info='',acts='';
  else if(sel&&sel.k==='fleet'){const f2=G.fleets.find(x=>x.id===sel.id);if(f2)[info,acts]=dockEnemy(f2);else sel=null}
  if(!info&&sel&&sel.k==='sys'&&G.sys[sel.id])[info,acts]=dockSys(G.sys[sel.id]);
  if(!info)[info,acts]=dockNone();
- setH($('#info'),info);setH($('#actbar'),acts)}
+ setH($('#info'),info);setH($('#actbar'),acts);actMore()}
+// phones: fade the right edge of the action row when more buttons are off to the side
+function actMore(){const b=$('#actbar');b.classList.toggle('more',b.scrollWidth>b.clientWidth+b.scrollLeft+4)}
+$('#actbar').addEventListener('scroll',actMore,{passive:true});
 function stat(k,v,tip,cls){return`<span class="st ${cls||''}"${tipA(k,tip)}><i>${k}</i><b>${v}</b></span>`}
 function dockNone(){const me=H_(),f=G.fac[me];
  return[`<div class="ih">${emb(f.key,f.color,28)}<h2 style="color:${f.color}">${esc(f.name)}</h2></div><p class="ihint">Select a system or an army.</p>`,'']}
@@ -265,7 +269,7 @@ function dockFleet(fl){const me=H_();const f=G.fac[me];const dest=fl.path.length
   acts=ab('Move','Go to '+s.name+' (Enter)',e?{ok:true}:{ok:false,why:'No route'},'data-a="fconfirm"',true);
   if(o<0&&!s.outpost)acts+=ab('Move and claim','Founds an outpost on arrival',e?{ok:true}:{ok:false,why:'No route'},`data-a="fclaim" data-id="${s.id}"`);
   acts+=ab('Cancel','Pick another target (Esc or right-click)',{ok:true},'data-a="fretarget"')}
- else{if(dest==null)info+=`<div class="inotes"><span class="tgt pulse">Right-click a destination</span></div>`;
+ else{if(dest==null)info+=`<div class="inotes"><span class="tgt pulse">${TOUCH?'Tap a destination':'Right-click a destination'}</span></div>`;
   const s=G.sys[fl.mv?fl.mv.to:fl.at];
   acts+=ab('Found outpost','Claim this unowned system',fl.mv?{ok:false,why:'Army is moving'}:act(me,'outpost',s.id,true),`data-a="act" data-n="outpost" data-x="${s.id}"`);
   if(me===RAV)acts+=ab('Plunder','Take credits; the system loses a level',act(me,'plunder',fl.id,true),`data-a="act" data-n="plunder" data-x="${fl.id}"`);

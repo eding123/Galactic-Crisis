@@ -1,5 +1,5 @@
 /* ================= MAIN: input, loop, boot ================= */
-let acc=0,last=0,uiT=0,miniT2=0,lastPhase=1,lastSpd=1,drag=null,mouse={x:-1,y:-1,in:false},keys=new Set(),seenCards=new Set(),histT=0,autoT=0;
+let TOUCH=false,hitPad=0,acc=0,last=0,uiT=0,miniT2=0,lastPhase=1,lastSpd=1,drag=null,mouse={x:-1,y:-1,in:false},keys=new Set(),seenCards=new Set(),histT=0,autoT=0;
 /* ---------- settings ---------- */
 function loadSettings(){try{const s=JSON.parse(localStorage.getItem('gc.settings')||'{}');Object.assign(SET,s)}catch(e){}applySettings()}
 function saveSettings(){try{localStorage.setItem('gc.settings',JSON.stringify(SET))}catch(e){}}
@@ -11,11 +11,28 @@ function fitView(instant,box){if(!G)return;let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for
 function homeView(instant){const f=G.fac[H_()];let id=f.cap>=0&&G.sys[f.cap].owner===H_()?f.cap:ownList(H_())[0];if(id==null){const o=G.fleets.find(x=>x.own===H_());if(o)id=o.at}if(id==null)return fitView(instant);const s=G.sys[id];focusOn(s.x,s.y,Math.max(cam.z,0.85));if(instant){cam={...camGo};camGo=null}}
 function focusSys(id){const s=G.sys[id];const v=viewBox();const[x,y]=toS(s.x,s.y);if(x<v.l+40||x>v.r-40||y<v.t+40||y>v.b-40||cam.z<0.55)focusOn(s.x,s.y,Math.max(cam.z,0.8))}
 /* ---------- map input ---------- */
-cv.addEventListener('pointerdown',e=>{AU.resume();if(screen!=='game')return;cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,btn:e.button};camGo=null});
-cv.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.in=true;if(screen!=='game'||!G)return;
- if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>5)drag.moved=true;if(drag.moved){cv.classList.add('drag');cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;$('#tip').classList.add('hidden');return}}
+// Touch: tap selects; with your army selected, the first tap on a system shows the route and the second tap sends it.
+// One finger drags the map, two fingers pinch to zoom.
+const ptrs=new Map();let pinch=null;
+function setTouch(on){if(TOUCH===on)return;TOUCH=on;hitPad=on?12:0;document.body.classList.toggle('touch',on);if(G&&screen==='game')renderUI()}
+cv.addEventListener('pointerdown',e=>{AU.resume();setTouch(e.pointerType==='touch');if(screen!=='game')return;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});camGo=null;
+ if(ptrs.size===2){const[p,q]=[...ptrs.values()];const mx=(p.x+q.x)/2,my=(p.y+q.y)/2;pinch={d:Math.hypot(p.x-q.x,p.y-q.y)||1,z:cam.z,w:toW(mx,my)};if(drag)drag.moved=true;$('#tip').classList.add('hidden');return}
+ if(ptrs.size>2)return;drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,btn:e.button,touch:e.pointerType==='touch'}});
+cv.addEventListener('pointermove',e=>{const pt=ptrs.get(e.pointerId);if(pt){pt.x=e.clientX;pt.y=e.clientY}
+ if(e.pointerType!=='touch'){mouse.x=e.clientX;mouse.y=e.clientY;mouse.in=true}if(screen!=='game'||!G)return;
+ if(pinch&&ptrs.size>=2){const[p,q]=[...ptrs.values()];const mx=(p.x+q.x)/2,my=(p.y+q.y)/2;cam.z=clamp(pinch.z*Math.hypot(p.x-q.x,p.y-q.y)/pinch.d,ZMIN,ZMAX);const[nx,ny]=toW(mx,my);cam.x+=pinch.w[0]-nx;cam.y+=pinch.w[1]-ny;return}
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>(drag.touch?10:5))drag.moved=true;if(drag.moved){cv.classList.add('drag');cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;$('#tip').classList.add('hidden');return}}
+ if(e.pointerType==='touch')return;
  const h=hitTest(e.clientX,e.clientY,!!selFleet());if((h&&h.k)!==(hover&&hover.k)||(h&&h.id)!==(hover&&hover.id)){hover=h;if(h)AU.play('hover')}showTip(e.clientX,e.clientY)});
-cv.addEventListener('pointerup',e=>{cv.classList.remove('drag');if(drag&&!drag.moved&&screen==='game'&&G){if(drag.btn===2)rclick(e.clientX,e.clientY);else if(drag.btn===0)click(e.clientX,e.clientY)}drag=null});
+const ptrEnd=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2&&pinch){pinch=null;if(ptrs.size===1){const[p]=[...ptrs.values()];drag={x:p.x,y:p.y,cx:cam.x,cy:cam.y,moved:true,btn:0,touch:true}}else drag=null;return}
+ cv.classList.remove('drag');if(e.type==='pointerup'&&drag&&!drag.moved&&screen==='game'&&G){if(drag.touch)tap(e.clientX,e.clientY);else if(drag.btn===2)rclick(e.clientX,e.clientY);else if(drag.btn===0)click(e.clientX,e.clientY)}if(!ptrs.size)drag=null};
+cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',ptrEnd);
+function tap(x,y){hover=null;const fl=selFleet();if(!fl||fl.own!==H_())return click(x,y);
+ const h=hitTest(x,y,true);let to=null;if(h&&h.k==='sys')to=h.id;else if(h&&h.k==='fleet'){const f2=G.fleets.find(f=>f.id===h.id);if(f2&&f2.own===H_()){if(f2===fl){sel=null;AU.play('close')}else{sel={k:'fleet',id:f2.id,to:null};AU.play('select')}renderUI();return}to=f2.mv?f2.mv.to:f2.at}
+ if(to==null){if(sel.to!=null)sel.to=null;else sel=null;AU.play('close');renderUI();return}
+ if(to===fl.at&&!fl.mv&&!(G.sys[to].owner<0&&!G.sys[to].outpost)){sel={k:'sys',id:to};AU.play('click');renderUI();return}// the army's own system: select it
+ if(sel.to===to||to===fl.at){sel.to=null;sendArmy(fl,to);renderUI();return}
+ hover={k:'sys',id:to};setTarget(to);renderUI()}
 cv.addEventListener('pointerleave',()=>{hover=null;mouse.in=false;$('#tip').classList.add('hidden')});
 document.addEventListener('mouseleave',()=>{mouse.in=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -41,14 +58,24 @@ function setTarget(id){sel.to=id;AU.play('target')}
 function confirmMove(){const fl=selFleet();if(!fl||sel.to==null)return;const to=sel.to;const e=eta(fl,to);cmd({a:'move',id:fl.id,to},r=>{if(r.ok){toast('Army moving to '+G.sys[to].name+(e?' · arrives in '+Math.ceil(e.t)+' s':''));AU.play('confirm')}else toast(r.why||'No route to that system',true);renderUI()});sel=null;renderUI()}
 /* ---------- hover tooltips for interface elements: details live here, not on screen ---------- */
 {let tipEl=null;const ut=$('#uitip');const hide=()=>{tipEl=null;ut.classList.add('hidden')};
- document.addEventListener('pointerover',e=>{const el=e.target.closest('[data-td],[data-tw]');if(el===tipEl)return;if(!el){hide();return}tipEl=el;const d=el.dataset;
+ const showFor=el=>{tipEl=el;const d=el.dataset;
   ut.innerHTML=(d.tt?`<b>${esc(d.tt)}</b>`:'')+(d.td?`<div>${esc(d.td)}</div>`:'')+(d.tw?`<div class="w">${esc(d.tw)}</div>`:'');ut.classList.remove('hidden');
-  const r=el.getBoundingClientRect(),z=SET.uiScale;const tw=ut.offsetWidth*z,th=ut.offsetHeight*z;let x=r.left+r.width/2-tw/2,y=r.top-th-8;if(y<6)y=r.bottom+8;x=Math.max(6,Math.min(innerWidth-tw-6,x));ut.style.left=x/z+'px';ut.style.top=y/z+'px'});
- document.addEventListener('pointerdown',hide);document.addEventListener('scroll',hide,true)}
+  const r=el.getBoundingClientRect(),z=SET.uiScale;const tw=ut.offsetWidth*z,th=ut.offsetHeight*z;let x=r.left+r.width/2-tw/2,y=r.top-th-8;if(y<6)y=r.bottom+8;x=Math.max(6,Math.min(innerWidth-tw-6,x));ut.style.left=x/z+'px';ut.style.top=y/z+'px'};
+ document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const el=e.target.closest('[data-td],[data-tw]');if(el===tipEl)return;if(!el){hide();return}showFor(el)});
+ // touch: press and hold anything with details to read them; the press then does not count as a tap
+ let lp=null,lpFired=false;const lpEnd=()=>{clearTimeout(lp);lp=null};
+ document.addEventListener('pointerdown',e=>{hide();lpEnd();lpFired=false;if(e.pointerType!=='touch')return;setTouch(true);const el=e.target.closest('[data-td],[data-tw]');if(!el)return;const x=e.clientX,y=e.clientY;
+  lp=setTimeout(()=>{lpFired=true;showFor(el);if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}},450);el.addEventListener('pointermove',function mv(ev){if(Math.hypot(ev.clientX-x,ev.clientY-y)>10){lpEnd();el.removeEventListener('pointermove',mv)}})},true);
+ document.addEventListener('pointerup',lpEnd,true);document.addEventListener('pointercancel',lpEnd,true);
+ document.addEventListener('click',e=>{if(lpFired){lpFired=false;e.preventDefault();e.stopPropagation()}},true);
+ document.addEventListener('contextmenu',e=>{if(TOUCH)e.preventDefault()});
+ document.addEventListener('scroll',hide,true)}
 /* ---------- buttons ---------- */
 document.addEventListener('pointerover',e=>{const b=e.target.closest('.btn,.act,.menu button,.frow,.riv,.fcard,.tabs button,.sizes button,.hownav button,.seg button,#tools button,.spd button');if(b&&!b.disabled&&!b.contains(e.relatedTarget))AU.play('hover')});
 for(const id of['#dock','#next','#win','#goal','#cards','#log','#top','#tools'])$(id).addEventListener('pointerdown',()=>{uiHold=true});document.addEventListener('pointerup',()=>{if(uiHold)setTimeout(()=>{uiHold=false},80)});
-document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a;const me=G&&G.human>=0?G.human:-1;let r=null;
+// phones: any menu tap goes full screen and turns sideways where the browser allows it (Android; iPhone Safari cannot)
+function phoneFull(){const d=document.documentElement;if(!TOUCH||Math.min(innerWidth,innerHeight)>500||document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{window.screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}
+document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a;if(screen!=='game')phoneFull();if(NEXTOPEN&&a!=='nexttog'&&el.closest('#next'))NEXTOPEN=false;const me=G&&G.human>=0?G.human:-1;let r=null;
  const quiet=['noop','mode'];if(!quiet.includes(a)&&!['fconfirm','command','launch','job','build','buildordu','act','peace','loan','card'].includes(a))AU.play('click');
  // front end
  if(a==='single'){if(hasSaves())openModal('single');else renderSetup();return}
@@ -103,6 +130,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='wclose'){panel={k:'none'};renderUI();return}
  if(a==='nextarmy'){cycleArmy();return}
  if(a==='claim'){cmd({a:'claim',sid:+el.dataset.id},r=>{if(r.ok){AU.play('confirm');toast(r.msg||'Army sent');if(r.id)sel={k:'fleet',id:r.id,to:null}}else toast(r.why,true);renderUI()});return}
+ if(a==='nexttog'){NEXTOPEN=!NEXTOPEN;renderNext();return}
  if(a==='fclaim'){const fl=selFleet();cmd({a:'claim',sid:+el.dataset.id},r=>{if(r.ok){AU.play('confirm');toast(r.msg||'Army sent')}else toast(r.why,true);renderUI()});sel=null;renderUI();return}
  if(a==='terr'){toggleTerr();return}
  if(a==='tutnext'){if(TUT)tutGo(TUT.i+1);return}if(a==='tutskip'){if(TUT)tutEnd(TUT.i===TSTEPS.length-1);return}if(a==='tutorial'){closeModal(true);tutStart();return}
@@ -186,8 +214,8 @@ function frameBody(ts){const dt=Math.min(0.25,last?(ts-last)/1000:0);last=ts;
  uiT+=dt;if(uiT>0.25&&screen==='game'&&!uiHold&&G&&G.human>=0){uiT=0;renderUI();layoutVars();if(NET.on){renderPlayers();if(!chatOpen)renderChat()}}
  miniT2+=dt;if(miniT2>0.2&&screen==='game'){miniT2=0;drawMini()}}
 /* ---------- boot ---------- */
-addEventListener('resize',()=>{resize();if(screen==='title')fitView(true,{l:W*0.34,r:W-20,t:20,b:H-20})});
+addEventListener('resize',()=>{resize();if(screen==='title')fitView(true,{l:W*(H<=500?0.5:0.34),r:W-20,t:20,b:H-20})});
 loadSettings();resize();startDemo();renderTitle();syncModes();requestAnimationFrame(frame);
 detectApp().then(()=>{if(screen==='title')renderTitle();if(screen==='mp')renderMPScreen()});
 {const ci=$('#chatin');ci.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();sendChat(ci);closeChat()}else if(e.key==='Escape'){e.preventDefault();closeChat()}});ci.addEventListener('blur',()=>setTimeout(()=>{if(chatOpen&&document.activeElement!==ci)closeChat()},150))}
-if(location.hash==='#autotest')window.__gc={i18nMiss:I18N_MISS,scanAll(){const seen=new Set();const go=v=>{if(typeof v==='string'){if(/[a-z]{2}/.test(v))trHTML(v.includes('<')?v:'<i>'+v+'</i>')}else if(v&&typeof v==='object'&&!seen.has(v)){seen.add(v);for(const k in v)go(v[k])}};go([TSTEPS,DESC,ACT,CRISES,PDEF,REG0,ARCH]);for(const k of PK)for(const z of ['classic','large','vast']){const I=sizeInfo(z);go(tierText(k,I.c,I.n))}},get G(){return G},get S(){return SIMG},step:dt=>{simRun(()=>step(dt));rebuildView()},cmd,NET,renderUI,showResults,act,begin,toS:(x,y)=>toS(x,y),tut:()=>tutStart(),tutState:()=>TUT&&{i:TUT.i,ph:TUT.ph,d:TUT.d,target:tutTarget()},get tutStep(){return TUT?TUT.i:-1},terrBench(){let t0=performance.now();terrMap=null;terrSig='';terrLayer();const base=performance.now()-t0;t0=performance.now();for(let i=0;i<5;i++){terrSig='';terrLayer()}return[base,(performance.now()-t0)/5,terrC.width,terrC.height]},get cam(){return cam},set sizeChoice(k){sizeChoice=k},get screen(){return screen},writeSave,loadSave,endGame};
+if(location.hash==='#autotest')window.__gc={i18nMiss:I18N_MISS,scanAll(){const seen=new Set();const go=v=>{if(typeof v==='string'){if(/[a-z]{2}/.test(v))trHTML(v.includes('<')?v:'<i>'+v+'</i>')}else if(v&&typeof v==='object'&&!seen.has(v)){seen.add(v);for(const k in v)go(v[k])}};go([TSTEPS,DESC,ACT,CRISES,PDEF,REG0,ARCH]);for(const k of PK)for(const z of ['classic','large','vast']){const I=sizeInfo(z);go(tierText(k,I.c,I.n))}},get G(){return G},get S(){return SIMG},step:dt=>{simRun(()=>step(dt));rebuildView()},cmd,NET,renderUI,showResults,act,begin,toS:(x,y)=>toS(x,y),tut:()=>tutStart(),tutState:()=>TUT&&{i:TUT.i,ph:TUT.ph,d:TUT.d,target:tutTarget()},get tutStep(){return TUT?TUT.i:-1},terrBench(){let t0=performance.now();terrMap=null;terrSig='';terrLayer();const base=performance.now()-t0;t0=performance.now();for(let i=0;i<5;i++){terrSig='';terrLayer()}return[base,(performance.now()-t0)/5,terrC.width,terrC.height]},get cam(){return cam},set sizeChoice(k){sizeChoice=k},get screen(){return screen},writeSave,loadSave,endGame,get hits(){return hits},get sel(){return sel},get touch(){return TOUCH}};
