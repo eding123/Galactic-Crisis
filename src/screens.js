@@ -195,14 +195,8 @@ function tutAdvance(){const S=TSTEPS[TUT.i];if(TUT.ph==='do'&&S.wait&&S.wait()){
 function tflight(){let r=0;for(const f of G.fleets)if(f.own===H_()&&(f.mv||f.path.length))r=Math.max(r,(f.mv?Math.max(0,f.mv.t0+f.mv.dur-G.t):0)+f.path.length*jumpTime(f));return r}
 // Watching never takes more than 3 s (aims for 2.4): the game speeds up to finish in time.
 function tutPace(S){if(TUT.ph!=='watch'||!S.watch.rem||NET.on||!SIMG)return;const left=Math.max(0.3,2.4-(performance.now()-TUT.w0)/1000);SIMG.speed=G.speed=clamp(S.watch.rem()/left,3,400)}
-// Body text types in letter by letter. The card keeps its final size from the start; a click shows it all.
-function tutType(card){const b=card.querySelector('.tbody');if(!b)return;const key=TUT.i+TUT.ph+b.textContent.replace(/[\d.]+/g,'');
- if(key!==TUT.tk){TUT.tk=key;TUT.t0=performance.now()}if(TUT.t0<0||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- const el=(performance.now()-TUT.t0)/1000;let d=0;const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT),L=[];while(w.nextNode())L.push(w.currentNode);
- for(const n of L){if(n.nodeType===1){const cs=getComputedStyle(n);if(cs.backgroundColor!=='rgba(0, 0, 0, 0)'||cs.borderTopWidth!=='0px'||!n.textContent){n.classList.add('tch');n.style.animationDelay=(d-el).toFixed(3)+'s'}continue}// boxes and icons appear with their first letter
-  const f=document.createDocumentFragment();for(const ch of n.data){const sp=document.createElement('span');sp.className='tch';sp.append(ch);sp.style.animationDelay=(d-el).toFixed(3)+'s';f.append(sp);d+=/[\u3000-\u9fff\uff00-\uffef]/.test(ch)?0.05:/[.!?。！？]/.test(ch)?0.14:0.018}n.replaceWith(f)}}
 function tutLoop(){if(!TUT)return;if(tutAdvance()){requestAnimationFrame(tutLoop);return}const S=TSTEPS[TUT.i];tutPace(S);
- const card=$('#tut .tcard'),h=tutCard();if(h!==TUT.html){TUT.html=h;card.innerHTML=h;tutType(card)}
+ const card=$('#tut .tcard'),h=tutCard();if(h!==TUT.html){TUT.html=h;card.innerHTML=h}
  const r=TUT.ph==='done'?(S.doneAt?S.doneAt():null):TUT.ph==='watch'?(S.watch.at?S.watch.at():null):S.at?S.at():null,ring=$('#tut .tring');
  if(r){ring.style.cssText=`display:block;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border-radius:${r.round?'50%':'12px'}`}else ring.style.display='none';
  $('#tut').classList.toggle('dim',!r);
