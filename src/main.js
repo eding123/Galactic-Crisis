@@ -48,10 +48,13 @@ function confirmMove(){const fl=selFleet();if(!fl||sel.to==null)return;const to=
 /* ---------- buttons ---------- */
 document.addEventListener('pointerover',e=>{const b=e.target.closest('.btn,.act,.menu button,.frow,.riv,.fcard,.tabs button,.sizes button,.hownav button,.seg button,#tools button,.spd button');if(b&&!b.disabled&&!b.contains(e.relatedTarget))AU.play('hover')});
 for(const id of['#dock','#next','#win','#goal','#cards','#log','#top','#tools'])$(id).addEventListener('pointerdown',()=>{uiHold=true});document.addEventListener('pointerup',()=>{if(uiHold)setTimeout(()=>{uiHold=false},80)});
+// A click on the tour card shows its whole text at once.
+document.addEventListener('pointerdown',e=>{if(TUT&&e.target.closest('#tut .tcard')&&TUT.t0>=0){TUT.t0=-1;TUT.html=''}},true);
 document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a;const me=G&&G.human>=0?G.human:-1;let r=null;
  const quiet=['noop','mode'];if(!quiet.includes(a)&&!['fconfirm','command','launch','job','build','buildordu','act','peace','loan','card'].includes(a))AU.play('click');
  // front end
- if(a==='newgame'){if(screen==='results'||(G&&!G.demo))startDemo();renderSetup();return}
+ if(a==='single'){if(hasSaves())openModal('single');else renderSetup();return}
+ if(a==='newgame'){if(modalOpen())closeModal(true);if(screen==='results'||(G&&!G.demo))startDemo();renderSetup();return}
  if(a==='pick'){choice=el.dataset.k;renderSetup();return}
  if(a==='size'){sizeChoice=el.dataset.k;renderSetup();return}
  if(a==='fogopt'){SET.fog=el.dataset.v==='1';saveSettings();renderSetup();return}

@@ -14,6 +14,7 @@ const http = require('http'), crypto = require('crypto'), zlib = require('zlib')
 const fs = require('fs'), path = require('path'), dgram = require('dgram'), vm = require('vm'), { exec } = require('child_process');
 
 const VERSION = '1.3.0';
+const ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b1326"/><path d="M11 44L9 19L22 31L32 11L42 31L55 19L53 44Z" fill="#ffd56b"/><path d="M32 11L29 26L34.5 33L30 44" fill="none" stroke="#0b1326" stroke-width="3.4" stroke-linejoin="round"/><rect x="11" y="47.5" width="42" height="6" rx="2.5" fill="#ffd56b"/></svg>';
 const LAN_PORT = 7734, MAX_CLIENTS = 8, AWAY_MS = 20000, TICK = 100, SNAP_MS = 250;
 const MAX_MSG = 1048576;            // largest message a client may send (bytes)
 const MAX_CONNS = 256, MAX_PER_IP = 12;
@@ -457,7 +458,7 @@ const server = http.createServer((req, res) => {
   }
   if (u === '/api/lan') { const now = Date.now(); for (const [k, v] of lan) if (now - v.seen > 7000) lan.delete(k); res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, sec)); res.end(JSON.stringify([...lan.values()])); return; }
   if (u === '/health') { res.writeHead(200); res.end('ok'); return; }
-  if (u === '/favicon.ico') { res.writeHead(204); res.end(); return; }
+  if (u === '/favicon.ico' || u === '/icon.svg') { res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' }); res.end(ICON_SVG); return; }
   res.writeHead(404); res.end();
 });
 server.on('upgrade', (req, sock) => {

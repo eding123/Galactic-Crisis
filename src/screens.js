@@ -4,16 +4,16 @@ const modalOpen=()=>!$('#modal').classList.contains('hidden');
 function show(id){if(id!=='game')$('#banner').classList.remove('show');for(const s of['title','setup','brief','results','mp','lobby'])$('#'+s).classList.toggle('hidden',s!==id);screen=id;$('#hud').classList.toggle('hidden',!(id==='game'||id==='brief'));$('#tip').classList.add('hidden')}
 /* ---------- title ---------- */
 function startDemo(){newGame((Date.now()%9999)+7,null,'classic');G.demo=true;G.speed=1;useSim(G);sel=null;hover=null;terr.sig='';resize();fitView(true,{l:W*0.34,r:W-20,t:20,b:H-20})}
-function renderTitle(){const last=latestSave();
+function renderTitle(){const last=latestSave(),fresh=!last&&!tutSeen();
+ const tut=`<button class="${fresh?'pri':''}" data-a="tutnew">Tutorial${fresh?'<small>New here? Start with this</small>':''}</button>`;
  $('#title').innerHTML=`<div class="side"><h1 class="logo">Galactic Crisis</h1><p class="tagline">Four powers. One empty throne.</p>
  <nav class="menu" aria-label="Main menu">
+  ${fresh?tut:''}
   ${last?`<button class="pri" data-a="continue">Continue<small>${esc(last.meta.name)} · year ${last.meta.year}</small></button>`:''}
-  <button class="${last?'':'pri'}" data-a="newgame">New game</button>
+  <button class="${last||fresh?'':'pri'}" data-a="single">Singleplayer</button>
   <button data-a="mpmenu">Multiplayer</button>
-  ${hasSaves()?'<button data-a="loadmenu">Load game</button>':''}
-  <button data-a="tutnew">Tutorial</button>
-  <button data-a="settings">Settings</button>
- </nav></div><button class="help" data-a="howto" aria-label="How to play" data-tt="How to play" data-td="Controls and rules on one page">?</button><div class="ver">${VERSION}</div>`;show('title')}
+  ${fresh?'':tut}
+ </nav></div><div class="corner"><button class="help" data-a="howto" aria-label="How to play" data-tt="How to play" data-td="Controls and rules on one page">?</button><button class="help" data-a="settings" aria-label="Settings" data-tt="Settings" data-td="Sound, speed, language and more"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><div class="ver">${VERSION}</div>`;show('title')}
 /* ---------- setup ---------- */
 function sizeInfo(k){const c=cfgFor(k);let n=0;for(const r in REG0)n+=Math.round(REG0[r].n*c.K);let nc=15;if(c.K!==1){const keep=[REG,CDEF,CSIZE,PLAN,CFG];buildCfg(k);nc=CDEF.length;[REG,CDEF,CSIZE,PLAN,CFG]=keep}return{n,nc,c}}
 function tierText(k,c,n){const q=x=>Math.round(x*c.Q),gold=Math.ceil(0.9*n);return{sol:['Hold Sagittarius A* or Sol when the game ends','Imperial Domain '+Math.round(36*c.K)+'+ and hold Sagittarius A*','Imperial Domain '+gold+'+ and hold Sagittarius A*'],kor:['Size '+q(12)+'+ and economy rank 3 or better','Size '+q(24)+'+ and economy rank 2 or better','Size '+q(36)+'+ and economy rank 1'],dex:['Survive the Rising: capital and '+q(10)+' systems at 5:00','Hold Sagittarius A* with 75% Recognition','Dexar Control of '+gold+'+ systems'],rav:['Military rank 2+ and every clan unified','Military rank 1, clans unified, economy rank 2+','Horde Control of '+gold+'+ systems']}[k]}
@@ -68,6 +68,7 @@ function drawModal(){const[k,arg]=mstack[mstack.length-1];const m=$('#modal');co
   <p class="hfoot">Hover anything for details.</p></div></div>`}
  if(k==='saves'){const save=arg==='save';const slots=[['auto','Autosave'],['quick','Quick save'],['1','Slot 1'],['2','Slot 2'],['3','Slot 3']].filter(([id])=>!(save&&(id==='auto')));
   h=`<div class="mbox glass" style="width:min(680px,92vw)"><div class="ph cap">${save?'Save game':'Load game'}</div><div class="mbody scroll"><h2>${save?'Save game':'Load game'}</h2>${slots.map(([id,l],i)=>{const d=readSave(id);return`<div class="slot"><div><b>${l}</b><div class="sub">${d?`${esc(d.meta.name)} · year ${d.meta.year} · ${esc(d.meta.size)} galaxy · ${new Date(d.meta.date).toLocaleString()}`:'Empty'}</div></div><div class="b2">${save?`<button class="btn sm pri" data-a="dosave" data-k="${id}">${d?'Overwrite':'Save'}</button>`:`<button class="btn sm pri" data-a="doload" data-k="${id}" ${d?'':'disabled'}>Load</button>`}${d&&id!=='auto'?`<button class="btn sm warn" data-a="delsave" data-k="${id}">Delete</button>`:''}</div></div>`}).join('')}<div class="mrow">${back}</div></div></div>`}
+ if(k==='single'){h=`<div class="mbox glass" style="width:min(420px,92vw)"><div class="ph cap">Singleplayer</div><div class="mbody"><h2>Singleplayer</h2><div class="mrow"><button class="btn" data-a="mclose">Close</button><button class="btn" data-a="loadmenu">Load game</button><button class="btn pri" data-a="newgame">New game</button></div></div></div>`}
  if(k==='confirm'){h=`<div class="mbox glass"><div class="ph cap">Confirm</div><div class="mbody"><h2>${esc(arg.title)}</h2><p style="color:var(--ink2)">${esc(arg.text)}</p><div class="mrow"><button class="btn" data-a="mback">Cancel</button><button class="btn ${arg.warn?'warn':'pri'}" data-a="mok">${esc(arg.ok)}</button></div></div></div>`}
  m.innerHTML=h;m.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('input',()=>{SET[r.dataset.set]=r.value/100;r.style.setProperty('--p',r.value+'%');r.nextElementSibling.textContent=r.value+'%';applySettings();saveSettings()}))}
 const HOWTO=[
@@ -149,7 +150,7 @@ const TSTEPS=[
   b:()=>`<p class="big"><b>Right-click</b> <b>${esc(G.sys[TUT.d.to].name)}</b>, the system in the ring.</p><p class="tsm">Grey systems belong to nobody. Your army flies there and founds an outpost.</p>`,
   hint:()=>!selFleet()?'Select your army first (click its badge), then right-click the system.':null,
   wait:()=>!!G.sys[TUT.d.to].outpost||G.sys[TUT.d.to].owner===H_()||G.fleets.some(f=>f.own===H_()&&(f.claim===TUT.d.to||(f.mv&&f.mv.to===TUT.d.to)||f.path.includes(TUT.d.to))),
-  watch:{until:()=>G.sys[TUT.d.to].owner===H_(),msg:()=>{const s=G.sys[TUT.d.to];return s.outpost?`Founding the outpost… ${tsec(s.outpost.end)}`:'Flying there…'},at:()=>sysRing(TUT.d.to)},
+  watch:{until:()=>G.sys[TUT.d.to].owner===H_(),msg:()=>{const s=G.sys[TUT.d.to];return s.outpost?`Founding the outpost… ${tsec(s.outpost.end)}`:'Flying there…'},rem:()=>{const s=G.sys[TUT.d.to];return s.outpost?s.outpost.end-G.t:tflight()+27},at:()=>sysRing(TUT.d.to)},
   done:()=>`<p><b>${esc(G.sys[TUT.d.to].name)} is yours.</b> Your systems count went up by one.</p>`,doneAt:()=>elRing('#res .rs:has(.sy)')},
  // Only when no empty system is in reach (Korva starts ringed by others): the same right-click, to one of your own systems.
  {at:()=>sysRing(TUT.d.mt),t:()=>'Move your army',skip:()=>TUT.d.to>=0||TUT.d.mt<0,
@@ -157,20 +158,20 @@ const TSTEPS=[
   b:()=>`<p class="big"><b>Right-click</b> <b>${esc(G.sys[TUT.d.mt].name)}</b>, the system in the ring.</p><p class="tsm">Right-click sends the selected army. On a grey, empty system it also claims it.</p>`,
   hint:()=>!selFleet()?'Select your army first (click its badge), then right-click the system.':null,
   wait:()=>G.fleets.some(f=>f.own===H_()&&((f.mv&&f.mv.to===TUT.d.mt)||f.path.includes(TUT.d.mt)||(f.at===TUT.d.mt&&!f.mv))),
-  watch:{until:()=>G.fleets.some(f=>f.own===H_()&&f.at===TUT.d.mt&&!f.mv&&!f.path.length),msg:()=>'Flying there…',at:()=>sysRing(TUT.d.mt)},
+  watch:{until:()=>G.fleets.some(f=>f.own===H_()&&f.at===TUT.d.mt&&!f.mv&&!f.path.length),msg:()=>'Flying there…',rem:tflight,at:()=>sysRing(TUT.d.mt)},
   done:()=>'<p>Your army arrived. Grey, empty systems are claimed the same way: right-click them.</p>'},
  {at:()=>elRing('#res .rs:first-child'),t:()=>'Credits',b:()=>{const f=G.fac[H_()];return`<p>Your systems pay ${Math.round(f.inc)} credits a year. Your army costs ${Math.round(f.upk+(f._paid||0))} a year to keep. What is left, ${tnet()} a year, shows next to your credits.</p><p class="tsm">Spend credits on upgrades and ships.</p>`}},
  {at:()=>onSys(TUT.d.up)?(elRing('#actbar [data-x=dev]')||sysRing(TUT.d.up)):sysRing(TUT.d.up),t:()=>'Upgrade a system',skip:()=>TUT.d.up<0,
   go:()=>{const L=tmine().filter(s=>s.dev<(s.pasture?2:5)&&!s.job&&!(s.occ>G.t));const f=tutArmy();const ref=TUT.d.to>=0?G.sys[TUT.d.to]:f?G.sys[f.at]:null;L.sort((a,b)=>a.dev-b.dev||(ref?Math.hypot(a.x-ref.x,a.y-ref.y)-Math.hypot(b.x-ref.x,b.y-ref.y):0));TUT.d.up=L.length?L[0].id:-1;TUT.d.out0=TUT.d.up>=0?Math.round(sysOut(G.sys[TUT.d.up],H_())):0;TUT.d.dev0=TUT.d.up>=0?G.sys[TUT.d.up].dev:0},
   b:()=>onSys(TUT.d.up)?'<p class="big">Now click <b>Upgrade colony</b> at the bottom.</p><p class="tsm">A bigger colony pays more every year.</p>':`<p class="big">Click <b>${esc(G.sys[TUT.d.up].name)}</b> on the map.</p><p class="tsm">Left-click selects a system.</p>`,
   hint:()=>{const j=G.sys[TUT.d.up].job;if(j&&j.k!=='dev'){const old=G.sys[TUT.d.up].name;TSTEPS[TUT.i].go();sel=null;TUT.d.busy=TUT.d.up>=0?`${esc(old)} is busy building something else. Upgrade <b>${esc(G.sys[TUT.d.up].name)}</b> instead.`:null}return TUT.d.busy&&!onSys(TUT.d.up)?TUT.d.busy:wrongSys(TUT.d.up)},wait:()=>!!(G.sys[TUT.d.up].job&&G.sys[TUT.d.up].job.k==='dev')||G.sys[TUT.d.up].dev>TUT.d.dev0,
-  watch:{until:()=>G.sys[TUT.d.up].dev>TUT.d.dev0,msg:()=>{const j=G.sys[TUT.d.up].job;return'Upgrading… '+(j?tsec(j.end):'')},at:()=>sysRing(TUT.d.up)},
+  watch:{until:()=>G.sys[TUT.d.up].dev>TUT.d.dev0,msg:()=>{const j=G.sys[TUT.d.up].job;return'Upgrading… '+(j?tsec(j.end):'')},rem:()=>{const j=G.sys[TUT.d.up].job;return j?j.end-G.t:1},at:()=>sysRing(TUT.d.up)},
   done:()=>`<p><b>${esc(G.sys[TUT.d.up].name)} is now level ${G.sys[TUT.d.up].dev}.</b> It now pays ${Math.round(sysOut(G.sys[TUT.d.up],H_()))} credits a year instead of ${TUT.d.out0}.</p>`,doneAt:()=>elRing('#res .rs:first-child')},
  {at:()=>onSys(TUT.d.yd)?(elRing('#actbar [data-a=build][data-x=L]')||sysRing(TUT.d.yd)):sysRing(TUT.d.yd),t:()=>'Build a ship',skip:()=>TUT.d.yd<0,
   go:()=>{TUT.d.yd=tutYard();TUT.d.s0=fleetShips();if(TUT.d.yd>=0)focus(TUT.d.yd)},
   b:()=>onSys(TUT.d.yd)?'<p class="big">Click <b>Light</b> at the bottom to build a light ship.</p><p class="tsm"><b>Line</b> ships are the strongest. <b>Siege</b> ships capture other powers’ systems.</p>':`<p class="big">Click <b>${esc(G.sys[TUT.d.yd].name)}</b>, which has a shipyard.</p>`,
   hint:()=>wrongSys(TUT.d.yd),wait:()=>(G.sys[TUT.d.yd].q&&G.sys[TUT.d.yd].q.length>0)||fleetShips()>TUT.d.s0,
-  watch:{until:()=>fleetShips()>TUT.d.s0,msg:()=>{const q=G.sys[TUT.d.yd].q;return'Building… '+(q&&q[0]&&q[0].end?tsec(q[0].end):'')},at:()=>sysRing(TUT.d.yd)},
+  watch:{until:()=>fleetShips()>TUT.d.s0,msg:()=>{const q=G.sys[TUT.d.yd].q;return'Building… '+(q&&q[0]&&q[0].end?tsec(q[0].end):'')},rem:()=>{const q=G.sys[TUT.d.yd].q;return q&&q[0]&&q[0].end?q[0].end-G.t:10},at:()=>sysRing(TUT.d.yd)},
   done:()=>'<p>Your new ship is ready at '+esc(G.sys[TUT.d.yd].name)+'. More ships make a stronger army; your total is at the top.</p>',doneAt:()=>elRing('#res .rs:has(.ar)')},
  {at:()=>elRing('#tnav [data-v=diplo]'),t:()=>'Taking other powers’ systems',b:()=>`${tq('<b>Diplomacy</b> <kbd>E</kbd>','>','Declare war','>','send ships, including <b>Siege</b>')}<p class="tsm">Declaring war costs influence. Systems your army leaves empty can be taken: if anyone attacks, an alarm sounds and they appear in red at the top.</p>`},
  {at:()=>elRing('#next'),t:()=>'Not sure what to do?',b:()=>'<p>This list always shows good next moves. Each button does it for you in one click.</p>'},
@@ -187,11 +188,21 @@ function tutCard(){const S=TSTEPS[TUT.i],i=TUT.i,ph=TUT.ph,last=i===TSTEPS.lengt
 function tutGo(i){if(!TUT)return;if(i>=TSTEPS.length){tutEnd(true);return}TUT.i=i;TUT.ph='do';const S=TSTEPS[i];if(S.wait&&sel&&sel.k==='sys')sel=null;if(S.go)S.go();if(S.skip&&S.skip()){tutGo(i+1);return}
  setSpeed(0);TUT.html='';AU.play('open')}
 // Finishing an action moves do -> watch (game runs at 3x) -> done (Next). "Skip step" and "Next" go to the next step.
-function tutAdvance(){const S=TSTEPS[TUT.i];if(TUT.ph==='do'&&S.wait&&S.wait()){AU.play('confirm');if(S.watch&&!S.watch.until()){TUT.ph='watch';setSpeed(3)}else TUT.ph=S.done?'done':'next'}
+function tutAdvance(){const S=TSTEPS[TUT.i];if(TUT.ph==='do'&&S.wait&&S.wait()){AU.play('confirm');if(S.watch&&!S.watch.until()){TUT.ph='watch';TUT.w0=performance.now();setSpeed(3)}else TUT.ph=S.done?'done':'next'}
  if(TUT.ph==='watch'&&S.watch.until()){setSpeed(0);TUT.ph=S.done?'done':'next';AU.play('confirm')}
  if(TUT.ph==='next'){tutGo(TUT.i+1);return true}return false}
-function tutLoop(){if(!TUT)return;if(tutAdvance()){requestAnimationFrame(tutLoop);return}const S=TSTEPS[TUT.i];
- const card=$('#tut .tcard'),h=tutCard();if(h!==TUT.html){TUT.html=h;card.innerHTML=h}
+// Remaining flight time of the player's moving armies, in game seconds.
+function tflight(){let r=0;for(const f of G.fleets)if(f.own===H_()&&(f.mv||f.path.length))r=Math.max(r,(f.mv?Math.max(0,f.mv.t0+f.mv.dur-G.t):0)+f.path.length*jumpTime(f));return r}
+// Watching never takes more than 3 s (aims for 2.4): the game speeds up to finish in time.
+function tutPace(S){if(TUT.ph!=='watch'||!S.watch.rem||NET.on||!SIMG)return;const left=Math.max(0.3,2.4-(performance.now()-TUT.w0)/1000);SIMG.speed=G.speed=clamp(S.watch.rem()/left,3,400)}
+// Body text types in letter by letter. The card keeps its final size from the start; a click shows it all.
+function tutType(card){const b=card.querySelector('.tbody');if(!b)return;const key=TUT.i+TUT.ph+b.textContent.replace(/[\d.]+/g,'');
+ if(key!==TUT.tk){TUT.tk=key;TUT.t0=performance.now()}if(TUT.t0<0||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const el=(performance.now()-TUT.t0)/1000;let d=0;const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT),L=[];while(w.nextNode())L.push(w.currentNode);
+ for(const n of L){if(n.nodeType===1){const cs=getComputedStyle(n);if(cs.backgroundColor!=='rgba(0, 0, 0, 0)'||cs.borderTopWidth!=='0px'||!n.textContent){n.classList.add('tch');n.style.animationDelay=(d-el).toFixed(3)+'s'}continue}// boxes and icons appear with their first letter
+  const f=document.createDocumentFragment();for(const ch of n.data){const sp=document.createElement('span');sp.className='tch';sp.append(ch);sp.style.animationDelay=(d-el).toFixed(3)+'s';f.append(sp);d+=/[\u3000-\u9fff\uff00-\uffef]/.test(ch)?0.05:/[.!?。！？]/.test(ch)?0.14:0.018}n.replaceWith(f)}}
+function tutLoop(){if(!TUT)return;if(tutAdvance()){requestAnimationFrame(tutLoop);return}const S=TSTEPS[TUT.i];tutPace(S);
+ const card=$('#tut .tcard'),h=tutCard();if(h!==TUT.html){TUT.html=h;card.innerHTML=h;tutType(card)}
  const r=TUT.ph==='done'?(S.doneAt?S.doneAt():null):TUT.ph==='watch'?(S.watch.at?S.watch.at():null):S.at?S.at():null,ring=$('#tut .tring');
  if(r){ring.style.cssText=`display:block;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border-radius:${r.round?'50%':'12px'}`}else ring.style.display='none';
  $('#tut').classList.toggle('dim',!r);

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Galactic Crisis</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b1326'/><path d='M11 44L9 19L22 31L32 11L42 31L55 19L53 44Z' fill='%23ffd56b'/><path d='M32 11L29 26L34.5 33L30 44' fill='none' stroke='%230b1326' stroke-width='3.4' stroke-linejoin='round'/><rect x='11' y='47.5' width='42' height='6' rx='2.5' fill='%23ffd56b'/></svg>">
 <style>
 /* Layout follows grand-strategy convention (Age of History 2): the map fills the screen, a thin resource bar on top,
    the selection card and its action row at the bottom left, the next move at the bottom right, windows only on demand.
@@ -87,6 +88,7 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--lin
 #tut .tring{position:fixed;display:none;animation:tpulse 1.4s ease-in-out infinite;box-shadow:0 0 0 9999px rgba(3,6,14,.55),0 0 0 2px var(--me),0 0 22px 2px color-mix(in srgb,var(--me) 60%,transparent);transition:left .25s,top .25s,width .25s,height .25s,border-radius .25s}
 #tut .tcard{position:fixed;width:390px;max-width:calc(100vw - 24px);pointer-events:auto;background:#101a33;border:1px solid var(--line2);border-radius:16px;padding:16px 20px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55);transition:left .25s,top .25s}
 #tut .tcard.wide{width:480px}
+#tut .tch{opacity:0;animation:tchin .01s linear forwards}@keyframes tchin{to{opacity:1}}
 #tut .tdots{display:flex;gap:5px;margin-bottom:10px}#tut .tdots i{width:16px;height:4px;border-radius:2px;background:#26345a}#tut .tdots i.d{background:color-mix(in srgb,var(--me) 55%,#26345a)}#tut .tdots i.c{background:var(--me)}
 #tut h3{margin:0 0 10px;font-size:20px;line-height:1.2}
 #tut .tbody p.big{font-size:18px;color:var(--ink);line-height:1.45}#tut .tbody .thint{margin-top:10px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--ink);font-size:14px}
@@ -405,7 +407,7 @@ body:has(#win:not(.hidden)) #banner{opacity:0!important;transition:opacity .2s}
 #title .logo{margin:0 0 6px;font-size:clamp(52px,6vw,84px);line-height:.95;font-weight:800;letter-spacing:-.01em;color:#fff}
 #title .tagline{margin:0 0 40px;font-size:18px;color:var(--mute)}
 #title .menu{width:280px;gap:2px}
-#title .help{position:absolute;top:24px;right:24px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:rgba(16,26,51,.7);color:var(--ink2);font-size:20px;font-weight:700;cursor:pointer;display:grid;place-items:center}#title .help:hover{background:#1a2848;color:var(--ink)}#title .help:focus-visible{outline:2px solid var(--me);outline-offset:2px}
+#title .corner{position:absolute;top:24px;right:24px;display:flex;gap:10px}#title .help{width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:rgba(16,26,51,.7);color:var(--ink2);font-size:20px;font-weight:700;cursor:pointer;display:grid;place-items:center}#title .help:hover{background:#1a2848;color:var(--ink)}#title .help:focus-visible{outline:2px solid var(--me);outline-offset:2px}
 #title .menu button{border:0;background:transparent;padding:11px 16px;border-radius:8px;font-size:18px}
 #title .menu button:hover:not(:disabled){background:rgba(255,255,255,.06)}
 #title .menu button.pri{background:#e8edf7;color:#06101a;margin-bottom:8px}
