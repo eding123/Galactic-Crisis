@@ -56,3 +56,4 @@ ZH_RE.push(R_('Go to '+N+' \(Enter\)',x=>'前往 '+trn(x)+'（回车）'),R_('Mo
 ZH_RE.unshift(R_('Go to ([^()]+) [(]Enter[)]',x=>'前往 '+trn(x)+'（回车）'),R_(N+' · claiming '+N,(a,b)=>trn(a)+' · 正在宣称 '+trn(b)));
 Object.assign(ZH,{'a destination':'目的地','Shows the route; tap':'显示航线；点击','or tap it again to send the army':'或再次点击以派出军队'});
 ZH_RE.push(R_('→ '+N,x=>'→ '+trn(x)));
+Object.assign(ZH,{'Full screen':'全屏','Hide the browser bars':'隐藏浏览器栏'});

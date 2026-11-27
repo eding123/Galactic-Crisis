@@ -74,6 +74,8 @@ function confirmMove(){const fl=selFleet();if(!fl||sel.to==null)return;const to=
 document.addEventListener('pointerover',e=>{const b=e.target.closest('.btn,.act,.menu button,.frow,.riv,.fcard,.tabs button,.sizes button,.hownav button,.seg button,#tools button,.spd button');if(b&&!b.disabled&&!b.contains(e.relatedTarget))AU.play('hover')});
 for(const id of['#dock','#next','#win','#goal','#cards','#log','#top','#tools'])$(id).addEventListener('pointerdown',()=>{uiHold=true});document.addEventListener('pointerup',()=>{if(uiHold)setTimeout(()=>{uiHold=false},80)});
 // phones: any menu tap goes full screen and turns sideways where the browser allows it (Android; iPhone Safari cannot)
+function toggleFull(){const d=document.documentElement;if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}if(!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{window.screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}
+try{if(document.documentElement.requestFullscreen)document.body.classList.add('canfs')}catch(_){}
 function phoneFull(){const d=document.documentElement;if(!TOUCH||Math.min(innerWidth,innerHeight)>500||document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{window.screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}
 document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a;if(screen!=='game')phoneFull();if(NEXTOPEN&&a!=='nexttog'&&el.closest('#next'))NEXTOPEN=false;const me=G&&G.human>=0?G.human:-1;let r=null;
  const quiet=['noop','mode'];if(!quiet.includes(a)&&!['fconfirm','command','launch','job','build','buildordu','act','peace','loan','card'].includes(a))AU.play('click');
@@ -140,6 +142,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='fretarget'){if(sel)sel.to=null;renderUI();return}
  if(a==='fconfirm'){confirmMove();return}
  if(a==='home'){homeView();return}
+ if(a==='fullscreen'){toggleFull();return}
  if(a==='mode'){mode=el.dataset.m;syncModes();AU.play('click');return}
  if(a==='zoom'){const z=+el.dataset.z;if(z===0)fitView();else{const v=viewBox();const[cx,cy]=toW((v.l+v.r)/2,(v.t+v.b)/2);focusOn(cx,cy,cam.z*(z>0?1.6:0.625))}return}
  if(a==='selfleet'){sel={k:'fleet',id:+el.dataset.id,to:null};const fl=G.fleets.find(f=>f.id===sel.id);AU.play('select');renderUI();if(fl)focusSys(fl.mv?fl.mv.to:fl.at);return}
