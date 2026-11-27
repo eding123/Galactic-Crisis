@@ -226,7 +226,7 @@ function renderDock(){const me=H_();const fl=selFleet();let info='',acts='';
  if(fl){[info,acts]=dockFleet(fl)}
  else if(sel&&sel.k==='fleet'){const f2=G.fleets.find(x=>x.id===sel.id);if(f2)[info,acts]=dockEnemy(f2);else sel=null}
  if(!info&&sel&&sel.k==='sys'&&G.sys[sel.id])[info,acts]=dockSys(G.sys[sel.id]);
- if(!info)[info,acts]=dockNone();
+ const none=!info;$('#dock').classList.toggle('none',none);if(none)[info,acts]=dockNone();
  setH($('#info'),info);setH($('#actbar'),acts);actMore()}
 // phones: fade the right edge of the action row when more buttons are off to the side
 function actMore(){for(const b of[$('#actbar'),$('#info')])b.classList.toggle('more',b.scrollWidth>b.clientWidth+b.scrollLeft+4||b.scrollHeight>b.clientHeight+b.scrollTop+4)}
