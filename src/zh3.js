@@ -57,3 +57,4 @@ ZH_RE.unshift(R_('Go to ([^()]+) [(]Enter[)]',x=>'前往 '+trn(x)+'（回车）'
 Object.assign(ZH,{'a destination':'目的地','Shows the route; tap':'显示航线；点击','or tap it again to send the army':'或再次点击以派出军队'});
 ZH_RE.push(R_('→ '+N,x=>'→ '+trn(x)));
 Object.assign(ZH,{'Full screen':'全屏','Hide the browser bars':'隐藏浏览器栏'});
+Object.assign(ZH,{'Selected. The panel on the left shows what it is made of.':'已选中。左侧面板显示它的组成。','on the left.':'（在左侧）。','on the left to build a light ship.':'（在左侧）建造一艘轻型舰。'});

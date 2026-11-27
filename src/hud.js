@@ -229,8 +229,8 @@ function renderDock(){const me=H_();const fl=selFleet();let info='',acts='';
  if(!info)[info,acts]=dockNone();
  setH($('#info'),info);setH($('#actbar'),acts);actMore()}
 // phones: fade the right edge of the action row when more buttons are off to the side
-function actMore(){const b=$('#actbar');b.classList.toggle('more',b.scrollWidth>b.clientWidth+b.scrollLeft+4)}
-$('#actbar').addEventListener('scroll',actMore,{passive:true});
+function actMore(){for(const b of[$('#actbar'),$('#info')])b.classList.toggle('more',b.scrollWidth>b.clientWidth+b.scrollLeft+4||b.scrollHeight>b.clientHeight+b.scrollTop+4)}
+$('#actbar').addEventListener('scroll',actMore,{passive:true});$('#info').addEventListener('scroll',actMore,{passive:true});addEventListener('resize',()=>setTimeout(actMore,50));
 function stat(k,v,tip,cls){return`<span class="st ${cls||''}"${tipA(k,tip)}><i>${k}</i><b>${v}</b></span>`}
 function dockNone(){const me=H_(),f=G.fac[me];
  return[`<div class="ih">${emb(f.key,f.color,28)}<h2 style="color:${f.color}">${esc(f.name)}</h2></div><p class="ihint">Select a system or an army.</p>`,'']}

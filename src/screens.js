@@ -180,7 +180,7 @@ const TSTEPS=[
 function tutStart(){if(NET.on)return;TUT={i:-1,d:{}};let e=$('#tut');if(!e){e=document.createElement('div');e.id='tut';e.innerHTML='<div class="tring"></div><div class="tcard" role="dialog" aria-live="polite"></div>';document.body.appendChild(e)}e.classList.remove('hidden');setSpeed(0);tutGo(0);requestAnimationFrame(tutLoop)}
 function tutEnd(done){tutMark();TUT=null;const e=$('#tut');if(e)e.classList.add('hidden');if(done)setSpeed(1);else{setSpeed(0);toast('Tour skipped. Replay it from the menu (Esc).')}}
 // on a touch screen the tour says tap where it says click
-function touchText(h){if(!TOUCH)return h;h=h.replace(/Left-click selects a system\./g,'Tap a system to select it.').replace(/Hover anything for details\./g,'Press and hold anything for details.');return LANG!=='zh'?h.replace(/\bClick\b/g,'Tap').replace(/\bclick\b/g,'tap').replace(/\bclicks\b/g,'taps'):h}
+function touchText(h){if(!TOUCH)return h;if(matchMedia('(max-height:500px) and (orientation:landscape)').matches)h=h.replace(/The bar at the bottom/g,'The panel on the left').replace(/ at the bottom/g,' on the left');h=h.replace(/Left-click selects a system\./g,'Tap a system to select it.').replace(/Hover anything for details\./g,'Press and hold anything for details.');return LANG!=='zh'?h.replace(/\bClick\b/g,'Tap').replace(/\bclick\b/g,'tap').replace(/\bclicks\b/g,'taps'):h}
 function tutCard(){const S=TSTEPS[TUT.i],i=TUT.i,ph=TUT.ph,last=i===TSTEPS.length-1;
  const dots=TSTEPS.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('');
  const hint=ph==='do'&&S.hint?S.hint():null;
@@ -212,5 +212,5 @@ function tutLoop(){if(!TUT)return;if(tutAdvance()){requestAnimationFrame(tutLoop
   const ov=X=>X<r.x+r.w+8&&X+cw>r.x-8&&y<r.y+r.h+8&&y+ch>r.y-8;
   {const v=viewBox(),mx=r.x+r.w/2,my=r.y+r.h/2,key=TUT.i+TUT.ph+'v';if((mx<v.l||mx>v.r||my<v.t||my>v.b)&&TUT.pan!==key&&!drag&&!pinch){TUT.pan=key;const[wx,wy]=toW(mx,my);focusOn(wx,wy)}}// out of sight (under a panel or off screen): bring it into view once
   if(ov(x)){const cx=clamp(r.x+r.w/2-cw/2,16,vw-cw-90);if(r.y-ch-16>=52){x=cx;y=r.y-ch-16}else if(r.y+r.h+16+ch<=vh-12){x=cx;y=r.y+r.h+16}
-   else{x=Math.max(16,vw-cw-90);const key=TUT.i+TUT.ph;if(TUT.pan!==key&&!drag&&!pinch){TUT.pan=key;const v=viewBox(),[wx,wy]=toW(r.x+r.w/2,r.y+r.h/2);focusOn(wx,wy,cam.z,{l:16,r:Math.max(40,x-36),t:v.t,b:v.b})}}}}else{x=clamp(r.x+r.w/2-cw/2,12,vw-cw-12);y=r.y+r.h+16;if(y+ch>vh-12)y=r.y-ch-16;if(y<60&&r.y-ch-8>=44)y=r.y-ch-8;if(y<44){y=clamp(r.y+r.h/2-ch/2,60,vh-ch-12);x=r.x>vw-(r.x+r.w)?r.x-cw-20:r.x+r.w+20;x=clamp(x,12,vw-cw-12)}}
+   else{const v=viewBox();x=Math.max(16,vw-cw-(v.l>40?56:90));const key=TUT.i+TUT.ph;if(TUT.pan!==key&&!drag&&!pinch){TUT.pan=key;const[wx,wy]=toW(r.x+r.w/2,r.y+r.h/2);focusOn(wx,wy,cam.z,{l:v.l,r:Math.max(v.l+40,x-24),t:v.t,b:v.b})}}}}else{x=clamp(r.x+r.w/2-cw/2,12,vw-cw-12);y=r.y+r.h+16;if(y+ch>vh-12)y=r.y-ch-16;if(y<60&&r.y-ch-8>=44)y=r.y-ch-8;if(y<44){y=clamp(r.y+r.h/2-ch/2,60,vh-ch-12);x=r.x>vw-(r.x+r.w)?r.x-cw-20:r.x+r.w+20;x=clamp(x,12,vw-cw-12)}}
  y=Math.max(44,Math.min(y,vh-ch-8));card.style.left=x+'px';card.style.top=y+'px';requestAnimationFrame(tutLoop)}

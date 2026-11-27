@@ -37,7 +37,7 @@ class Client {
 }
 
 try {
-  await until(() => true); await sleep(700);
+  let sout = ''; srv.stdout.on('data', d => sout += d); await until(() => /localhost:/.test(sout), 20000, 'server start');
   // a player without a table first gets the list of tables
   const W = new Client('Wanda'); await W.connect(); await until(() => W.tables, 4000, 'table list');
   assert.equal(W.tables.list.length, 0, 'no tables yet'); W.close();
