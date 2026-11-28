@@ -10,7 +10,8 @@ PLAY
   while you play; close it to quit.
 
   GalacticCrisis.html also works on its own: double-click it to play single
-  player in any browser, or to join someone else's game. Hosting needs the app.
+  player in any browser, or to join an online or someone else's game.
+  Hosting needs the app.
 
 MULTIPLAYER
   Host:  Multiplayer > Host a game. Players on your network see your table
@@ -22,6 +23,10 @@ MULTIPLAYER
          everyone joins the same virtual network (Tailscale, ZeroTier), or
          someone runs a dedicated server.
 
+  Online: play at https://galacticcrisis.com, or in the app choose
+         Multiplayer > Join another server by address > galacticcrisis.com.
+         GalacticCrisis.html shows the online tables by itself.
+
   The first time you host, Windows or macOS may ask whether to allow network
   connections. Allow them, or other players cannot reach you.
 
@@ -31,3 +36,8 @@ SAVES
     Windows  %APPDATA%\GalacticCrisis\saves
     macOS    ~/Library/Application Support/GalacticCrisis/saves
     Linux    ~/.local/share/galactic-crisis/saves
+
+CREDITS
+  Galactic Crisis. All rights reserved.
+  The interface uses a subset of the Roboto font by Google, licensed under
+  the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0

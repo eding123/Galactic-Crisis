@@ -12,7 +12,7 @@ const facDot=(k,sz)=>{const d=PDEF[PK.indexOf(k)];return d?`<span class="pdot" s
 let mpAddrOpen=false;
 function ensureName(){let n=myName();if(!n){n='Commander '+(100+Math.floor(Math.random()*900));LS.set('gc.name',n)}return n}
 function renderMPScreen(fresh){if(fresh!==false&&/^https?:$/.test(location.protocol)){detectApp().then(()=>{if(screen==='mp')renderMPScreen(false)})}
- const app=NET.app,online=!!(app&&app.dedicated),busy=NET.on&&NET.state==='connecting'&&!online;const nm=ensureName();const rc=recent();
+ const app=NET.app,online=!!(app&&app.dedicated)||!!(NET.on&&NET.tables&&!NET.room),busy=NET.on&&NET.state==='connecting'&&!online;const nm=ensureName();const rc=recent();
  if(online&&!NET.on&&!NET.browseFail){netConnect(srvHost());if(NET.invite){NET.table=NET.invite;NET.invite=null}return}
  const reopen=app&&!app.dedicated&&app.open;const full=online&&NET.tables&&(NET.tables.list||[]).length>=NET.tables.max;
  let body;
@@ -46,8 +46,9 @@ function tableRows(){const T=NET.tables;
  return L.map(t=>`<div class="trow"><div><b>${esc(t.name||'Table')}</b><div class="sub">${t.started?`<span style="color:var(--warn)">playing, year ${t.year}</span>`:'<span style="color:var(--good)">in the lobby</span>'} · ${esc((SIZES[t.size]||{label:''}).label)}</div></div>${seatDots(t)}<button class="btn sm ${t.started||t.full?'':'pri'}" data-a="mpsit" data-x="${esc(t.id)}" ${t.full?'disabled':''}>${t.full?'Full':'Join'}</button></div>`).join('')}
 function renderTables(){if(screen!=='mp'){renderMPScreen(false);return}const el=$('#tbllist');if(!el){renderMPScreen(false);return}setH(el,tableRows());
  const T=NET.tables,full=T&&(T.list||[]).length>=T.max,b=$('#mp [data-a=mpnew]');if(b)b.disabled=!T||full}
-function pollTables(){clearInterval(NET.tblT);if(!NET.app||!NET.app.dedicated)return;NET.tblT=setInterval(()=>{if(screen!=='mp'||!NET.on||NET.pid){clearInterval(NET.tblT);return}netSend({t:'tables'})},3000)}
-function inviteURL(R){return(NET.remote?'https://'+NET.remote+'/':location.origin+location.pathname)+'#t='+R.id}
+function pollTables(){clearInterval(NET.tblT);if(!(NET.app&&NET.app.dedicated)&&!NET.tables)return;NET.tblT=setInterval(()=>{if(screen!=='mp'||!NET.on||NET.pid){clearInterval(NET.tblT);return}netSend({t:'tables'})},3000)}
+// The link opens the server you are connected to (galacticcrisis.com from itch.io or the app), else this page.
+function inviteURL(R){let base=location.origin+location.pathname;try{const u=new URL(NET.url);if(u.host!==location.host||!/^https?:$/.test(location.protocol))base=(u.protocol==='wss:'?'https://':'http://')+u.host+'/'}catch(e){}return base+'#t='+R.id}
 function copyInvite(){const R=NET.room;if(!R)return;const u=inviteURL(R);const done=()=>toast('Link copied. Send it to your friends.');
  const old=()=>{const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();ok?done():toast(u)};
  try{navigator.clipboard.writeText(u).then(done,old)}catch(e){old()}}

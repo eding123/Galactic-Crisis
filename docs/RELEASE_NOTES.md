@@ -2,31 +2,38 @@
 
 | You have | Get | Then |
 |---|---|---|
+| Just a browser | nothing | Play at **https://galacticcrisis.com**: single player and online tables. |
 | Windows | `GalacticCrisis-windows-x64.zip` | Unzip and run `GalacticCrisis.exe`. If SmartScreen warns you: *More info → Run anyway*. |
 | Mac (Apple silicon) | `GalacticCrisis-macos-arm64.zip` | Unzip, right-click `GalacticCrisis` → *Open* (first time only). |
 | Linux | `GalacticCrisis-linux-x64.zip` | Unzip and run `./GalacticCrisis`. |
-| Just a browser | `GalacticCrisis.html` | Open it. Single player, works offline. |
+| Offline, no install | `GalacticCrisis.html` | Open it. Single player, and it can join the online tables. |
 
-The apps can host and join multiplayer games. `galactic-crisis-server.cjs` is a dedicated server (`node galactic-crisis-server.cjs --dedicated`).
+The apps can host games on your network and join the online tables (Multiplayer → *Join another server by address* → `galacticcrisis.com`). `galactic-crisis-server.cjs` is a dedicated server (`node galactic-crisis-server.cjs --dedicated`).
 
 ## What's in this release
 
-**Play together.** Up to four players on a local network or online. Games on your network show up automatically; the AI runs every faction nobody takes, and covers for anyone who drops.
+**Play online at galacticcrisis.com.** Several tables at once. Open a table in one click, see every open table and the factions already taken, and send friends a link that takes them straight to your table. Reloading the page puts you back at your table, even mid-game. The host can hand over the host role, and a player the host removes can't come back.
 
-**Fog of war.** You see what your systems and armies can sense. Everything else shows as it was last seen.
+**Play on your phone.** Touch controls, a landscape layout with the panel on the left, and a full screen button.
 
-**Learn as you go.** A hands-on tutorial on your first game: upgrade a system, claim new land, build ships. Replay it from the title screen. The **?** button has the rules on one page.
+**A new first-game tour.** Do each step yourself, then see what it gives you.
 
-**Medals instead of a single win.** Each faction has its own Blue, Purple and Gold goals. Medals are kept the moment you earn them, and the game goes on. **Red**, holding every system, ends it.
+**Simplified Chinese.** Used automatically when your browser's language is Chinese, or pick it in Settings.
 
-**Real fights.**
-- Enemy armies that meet on a lane fight where they meet.
-- Battle width: only part of a huge army fights at once.
-- Force limit: army strength above it costs 3× upkeep. Every faction gets a minimum, so small ones can still defend themselves.
-- Sieges have a minimum time, and the army panel warns when extra siege ships are wasted.
+**A real galaxy.** Real stars placed by their true distance, with Sagittarius A* at the centre.
 
-**Clearer map and controls.**
-- Right-click to send the selected army.
-- Every faction has a distinct colour, with a territory overlay (<kbd>T</kbd>).
-- An alarm and a red *At war* list when anyone declares war on you.
-- Suggestions point straight to the action they mean.
+**New actions.**
+- *Calm unrest*: pay 50 credits per colony level to lower a system's unrest by 25.
+- The Ravagers can unify a clan they made their subject: bring the Ordu to its home and hold the *Clan oath*.
+
+**Smaller things.**
+- A simpler home menu, with settings in the top right corner, and *What's new* beside the version number.
+- The Realm, Diplomacy and Goals windows no longer cover *Do next* or the bottom panel.
+- Easier to read star names, and an early warning before a raid reaches you.
+- Online play holds up better against players trying to break it.
+
+Games from 1.2.0 can't join 1.3.0 tables; everyone needs 1.3.0.
+
+## Credits
+
+Galactic Crisis. All rights reserved. The interface uses a subset of the Roboto font by Google, licensed under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
