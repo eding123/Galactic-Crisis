@@ -534,7 +534,7 @@ const ACT={
  gift(f,t){const T=G.fac[t];if(T.kind!=='clique')return no('Cliques only');if(f.cr<50)return no('Needs 50 ₵');return{ok:true,cost:'50 ₵',run(){f.cr-=50;T.gift[f.id]=Math.min(30,(T.gift[f.id]||0)+5)}}},
  agitate(f,t){const T=G.fac[t];if(G.lock)return no('Locked');const owner=T.overlord>=0?T.overlord:T.union?KOR:T.sworn?RAV:-1;if(owner<0||owner===f.id||!isP(owner))return no('Not bound to a rival');if((T.agT||0)>G.t)return no('Agitated recently');if(f.inf<COST.agitate)return no('Needs 30 ◆');
   return{ok:true,cost:'30 ◆',run(){f.inf-=30;T.agT=G.t+90;if(T.overlord>=0)T.loyal-=20;else if(T.union)T.dep=Math.max(0,T.dep-15);else if(T.sworn&&G.fac[RAV].dread<30)breakOath(T,'agitated by '+f.name);log(f.name+' agitates the '+T.name+'.','pol',T.cap,[f.id,owner])}}},
- stance(f,s){if(f.id!==KOR&&f.id!==RAV)return no('Korva and Ravagers only');if(G.lock)return no('Locked');if(f.inf<10)return no('Needs 10 ◆');if(G.t-f.stanceT<54)return no('Cooldown');return{ok:true,run(){f.inf-=10;f.stance=s;f.stanceT=G.t;if(s==='R'&&!f.recDone){f.recDone=true;G.fac[DEX].leg=clamp(G.fac[DEX].leg+8,0,100)}log(f.name+' now '+({L:'backs the Throne',N:'stays neutral in the Claim',R:'recognises Dexar'})[s]+'.','pol',-1,[f.id])}}},
+ stance(f,s){if(f.id!==KOR&&f.id!==RAV)return no('Korva and Ravagers only');if(s!=='L'&&s!=='N'&&s!=='R')return no('Not possible');if(G.lock)return no('Locked');if(f.inf<10)return no('Needs 10 ◆');if(G.t-f.stanceT<54)return no('Cooldown');return{ok:true,run(){f.inf-=10;f.stance=s;f.stanceT=G.t;if(s==='R'&&!f.recDone){f.recDone=true;G.fac[DEX].leg=clamp(G.fac[DEX].leg+8,0,100)}log(f.name+' now '+({L:'backs the Throne',N:'stays neutral in the Claim',R:'recognises Dexar'})[s]+'.','pol',-1,[f.id])}}},
  // Solaris
  title(f,t){if(f.id!==SOL)return no('');const T=G.fac[t];if(T.kind!=='clique'||!T.alive||T.arch==='nomad')return no('Not eligible');if(T.overlord>=0||T.union)return no('Already bound');if(atWar(SOL,t))return no('At war with you');if(T.stance==='R')return no('Recognises Dexar');if(f.leg<40)return no('Needs Legitimacy 40');if(G.lock)return no('Locked');
   const cost=T.arch==='loyalist'?35:60;const thr=enemiesOf(t).some(e=>G.fac[e].mil>T.mil)||[0,1,2,3].some(p=>p!==SOL&&G.fac[p].infamy>=20&&G._border[key(p,t)]);const am={loyalist:15,zealot:0,merchant:-15,warlord:-35,reformist:-45,free:-10}[T.arch];
@@ -569,7 +569,7 @@ const ACT={
  outpost(f,sid){const s=G.sys[sid];if(s.owner>=0)return no('Already owned');if(s.outpost)return no('Under way');const here=(G._at[sid]||[]).some(fl=>fl.own===f.id&&!fl.mv);if(!here)return no('Needs one of your ships here');if(hostileArmed(sid,f.id))return no('Enemies present');const c=f.id===DEX&&G.phase===1?40:80;if(f.cr<c)return no('Needs '+c+' ₵');
   return{ok:true,cost:c+' ₵',run(){f.cr-=c;s.outpost={by:f.id,end:G.t+(f.id===DEX&&G.phase===1?13.5:27)}}}},
  // Ravagers
- plunder(f,flid){if(f.id!==RAV)return no('');const fl=G.fleets.find(x=>x.id===flid);if(!fl||fl.mv)return no('Fleet must be stationary');const s=G.sys[fl.at];if(s.owner<0||!atWar(RAV,s.owner))return no('Must be at war with the owner');if(hostileArmed(s.id,RAV))return no('Enemy forces present');if(s.plT>G.t)return no('Plundered recently');if(fl.pl)return no('Already plundering');const amt=Math.round(4*DEV_OUT[s.dev]*(s.hub?1.25:1));
+ plunder(f,flid){if(f.id!==RAV)return no('');const fl=G.fleets.find(x=>x.id===flid);if(!fl||fl.own!==f.id||fl.mv)return no('Fleet must be stationary');const s=G.sys[fl.at];if(s.owner<0||!atWar(RAV,s.owner))return no('Must be at war with the owner');if(hostileArmed(s.id,RAV))return no('Enemy forces present');if(s.plT>G.t)return no('Plundered recently');if(fl.pl)return no('Already plundering');const amt=Math.round(4*DEV_OUT[s.dev]*(s.hub?1.25:1));
   return{ok:true,score:amt,cost:'+'+amt+' ₵',run(){fl.pl={sid:s.id,end:G.t+5,amt}}}},
  tribute(f,t){if(f.id!==RAV)return no('');const T=G.fac[t];if(T.kind!=='clique'||!T.alive||T.arch==='nomad')return no('Not eligible');if(atWar(RAV,t))return no('At war: win it instead');if(T.overlord>=0||T.union)return no('Already bound');if(!nearFac(RAV,t,3)&&!G.fleets.some(fl=>fl.own===RAV&&fl.at>=0&&ownList(t).some(x=>within(fl.at,3).has(x))))return no('No Ravager force within 3 jumps');if(f.inf<20)return no('Needs 20 ◆');if(G.lock)return no('Locked');
   const sc=Math.round(f.dread-30+clamp(20*(f.mil/Math.max(50,T.mil)-1),-40,40));return{ok:sc>=0,score:sc,cost:'20 ◆',why:sc<0?'Would refuse (score '+sc+')':'',run(){f.inf-=20;makeSubject(t,RAV,'tribute')}}},
@@ -723,7 +723,7 @@ function resolveCard(c,opt){G.cards=G.cards.filter(k=>k!==c);
  if(c.kind==='succession'){if(opt!=null)heir(c.cands[opt])}}
 
 /* ---------- commands (every player action goes through here: local and network) ---------- */
-function applyCmd(i,c){try{return applyCmd0(i,c)}catch(e){if(typeof console!=='undefined')console.error('command failed',c,e);return no('Not possible')}}
+function applyCmd(i,c){try{return applyCmd0(i,c)}catch(e){if(typeof console!=='undefined')console.error('command failed',c&&typeof c.a==='string'?c.a.slice(0,20):'?',e&&e.message);return no('Not possible')}}
 function applyCmd0(i,c){const f=G.fac[i];if(!f||!c)return no('Unknown command');if(G.over)return no('The game is over');if(!f.alive)return no('Your faction has fallen');
  const mine=id=>G.fleets.find(x=>x.id===id&&x.own===i);let r;
  switch(c.a){

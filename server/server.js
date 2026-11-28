@@ -16,7 +16,9 @@ const fs = require('fs'), path = require('path'), dgram = require('dgram'), vm =
 const VERSION = '1.3.0';
 const ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0b1326"/><path d="M11 44L9 19L22 31L32 11L42 31L55 19L53 44Z" fill="#ffd56b"/><path d="M32 11L29 26L34.5 33L30 44" fill="none" stroke="#0b1326" stroke-width="3.4" stroke-linejoin="round"/><rect x="11" y="47.5" width="42" height="6" rx="2.5" fill="#ffd56b"/></svg>';
 const LAN_PORT = 7734, MAX_CLIENTS = 8, AWAY_MS = 20000, TICK = 100, SNAP_MS = 250;
-const MAX_MSG = 1048576;            // largest message a client may send (bytes)
+const MAX_MSG = 65536;              // largest message a client may send (bytes); real ones are under 2 KB
+const MAX_FRAGS = 16;               // pieces one message may be split into
+const MAX_TABLES_PER_IP = 2, START_GAP_MS = 2000, SAVES_PER_IP_DAY = 12, MAX_KEPT_SAVES = 400;
 const MAX_CONNS = 256, MAX_PER_IP = 12;
 const HELLO_MS = 8000, PICK_MS = 180000; // time to say hello / to pick a table
 const RATE = 30, BURST = 90;        // messages per second per connection, and the burst allowed
@@ -74,8 +76,14 @@ function clientIp(req) {
 }
 // A browser page may only claim the local host's rights when it was served by this same server.
 function sameOrigin(req) {
+  if (!hostIsMine(req.headers.host)) return false;
   const o = req.headers.origin; if (!o) return true;
   try { return new URL(o).host === req.headers.host; } catch (e) { return false; }
+}
+function hostIsMine(h) {
+  if (typeof h !== 'string') return false;
+  const name = h.replace(/:\d+$/, '').replace(/^\[|\]$/g, '').toLowerCase();
+  return name === 'localhost' || name === '::1' || name.startsWith('127.') || name === os.hostname().toLowerCase() || lanAddrs().some(a => a.ip === name);
 }
 
 /* ---------- minimal WebSocket (RFC 6455) ---------- */
@@ -93,6 +101,7 @@ function wsAccept(req, sock, onOpen) {
   let buf = Buffer.alloc(0);
   ws.send = data => {
     if (!ws.open) return;
+    if (sock.writableLength > 8e6) { ws.kill('not reading'); return; }
     const isBin = Buffer.isBuffer(data); const p = isBin ? data : Buffer.from(data);
     let h;
     if (p.length < 126) { h = Buffer.alloc(2); h[1] = p.length; }
@@ -123,7 +132,7 @@ function wsAccept(req, sock, onOpen) {
       buf = buf.subarray(off + len);
       if (op === 8) { ws.close(); return; }
       if (op === 9) { if (ws.spend()) ws.ctrl(10, p); continue; }
-      if (op === 10) continue;
+      if (op === 10) { if (!ws.spend()) return; continue; }
       if (op === 1 || op === 2) {
         if (ws.frag) { ws.kill('message inside message'); return; } // a new message may not start inside another
         if (fin) { if (ws.onmsg) ws.onmsg(p.toString()); } else { ws.frag = [p]; ws.fragLen = p.length; }
@@ -131,6 +140,8 @@ function wsAccept(req, sock, onOpen) {
       }
       if (op === 0) {
         if (!ws.frag) { ws.kill('stray continuation'); return; }
+        if (ws.frag.length >= MAX_FRAGS) { ws.kill('message in too many pieces'); return; }
+        if (!ws.spend()) return;
         ws.fragLen += p.length; if (ws.fragLen > MAX_MSG) { ws.kill('message too large'); return; } // the whole message counts, not each piece
         ws.frag.push(p);
         if (fin) { const all = Buffer.concat(ws.frag); ws.frag = null; ws.fragLen = 0; if (ws.onmsg) ws.onmsg(all.toString()); }
@@ -147,8 +158,8 @@ function wsAccept(req, sock, onOpen) {
 const rooms = new Map();
 let nextPid = 1;
 const conns = new Set();
-function makeRoom(name, open) {
-  const r = { id: crypto.randomBytes(4).toString('hex'), name, open, host: null, players: new Map(), size: 'large', fog: true,
+function makeRoom(name, open, ownerIp) {
+  const r = { id: crypto.randomBytes(4).toString('hex'), name, open, ownerIp: ownerIp || '', flipT: 0, host: null, players: new Map(), size: 'large', fog: true,
     started: false, G: null, sim: makeSim(), paused: null, speed: 1, load: null, autoT: 0, lastSnap: 0, dirty: false, saveT: 0, born: Date.now() };
   rooms.set(r.id, r); return r;
 }
@@ -183,6 +194,7 @@ function sendTables(ws) { send(ws, { t: 'tables', name: SERVER_NAME, ver: VERSIO
 // A dedicated server keeps each table's saves apart (file names start with the table id) and lists only those.
 const savePrefix = r => DEDICATED ? r.id + '-' : '';
 let saveCache = null, saveCacheT = 0;
+const saveQuota = new Map(); // address -> times of manual saves in the last day
 function allSaves() {
   const now = Date.now();
   if (saveCache && now - saveCacheT < 10000) return saveCache;
@@ -202,7 +214,9 @@ function pruneSaves(r) {
     const mine = listSaves(r).filter(s => s.file.startsWith(savePrefix(r) + 'table-'));
     for (const s of mine.slice(KEEP_TABLE_SAVES)) fs.unlinkSync(path.join(SAVE_DIR, s.file));
     const all = fs.readdirSync(SAVE_DIR).filter(f => f.endsWith('.json')).map(f => ({ f, t: fs.statSync(path.join(SAVE_DIR, f)).mtimeMs })).sort((a, b) => b.t - a.t);
-    for (const s of all.slice(MAX_SAVES)) fs.unlinkSync(path.join(SAVE_DIR, s.f));
+    const manual = s => /(^|-)table-/.test(s.f);
+    for (const s of all.filter(x => !manual(x)).slice(MAX_SAVES)) fs.unlinkSync(path.join(SAVE_DIR, s.f));
+    for (const s of all.filter(manual).slice(MAX_KEPT_SAVES)) fs.unlinkSync(path.join(SAVE_DIR, s.f));
   } catch (e) {}
   saveCache = null;
 }
@@ -252,7 +266,7 @@ function snapAll(r, force) {
   const cache = new Map();
   each(r, p => {
     if (!p.seat || !p.ws || !p.ws.open) return;
-    if (!force && p.ws.sock.writableLength > 2e6) return;
+    if (p.ws.sock.writableLength > 2e6) return;
     const k = seatOf(p) + (p.z ? 'z' : 'j');
     let payload = cache.get(k);
     if (!payload) {
@@ -320,7 +334,8 @@ function onHello(ws, m) {
     const want = typeof m.table === 'string' ? m.table : '';
     if (want === 'new') {
       if ([...rooms.values()].length >= MAX_TABLES) { note({ ws }, 'The server is full. Join a table or try again later.', true); sendTables(ws); return null; }
-      r = makeRoom(cleanName(m.tname, cleanName(m.name) + '’s table'), true);
+      if ([...rooms.values()].filter(x => x.ownerIp === ws.cip && connected(x) > 0).length >= MAX_TABLES_PER_IP) { note({ ws }, 'You already have two tables open. Join one of them, or leave one first.', true); sendTables(ws); return null; }
+      r = makeRoom(cleanName(m.tname, cleanName(m.name) + '’s table'), true, ws.cip);
     } else if (want && rooms.has(want)) r = rooms.get(want);
     else { if (want) note({ ws }, 'That table has closed.', true); sendTables(ws); return null; }
   }
@@ -382,6 +397,8 @@ function onMsg(r, p, m) {
     case 'start': {
       if (!host || r.started) return;
       const why = startBlock(r); if (why) return note(p, why, true);
+      if (Date.now() - r.flipT < START_GAP_MS) return note(p, 'Wait a moment before starting again', true);
+      r.flipT = Date.now();
       try { startGame(r); } catch (e) { console.error(e); r.started = false; r.G = null; r.load = null; note(p, 'Could not start this game', true); pushLobby(r); }
       return;
     }
@@ -412,7 +429,8 @@ function onMsg(r, p, m) {
     }
     case 'save': {
       if (!host || !G) return;
-      const now = Date.now(); if (now - r.saveT < SAVE_GAP_MS) return note(p, 'Saved a moment ago', true); r.saveT = now;
+      const now = Date.now(); if (now - r.saveT < SAVE_GAP_MS) return note(p, 'Saved a moment ago', true);
+      const q = (saveQuota.get(p.ws.cip) || []).filter(t => now - t < 86400000); if (DEDICATED && q.length >= SAVES_PER_IP_DAY) return note(p, 'Save limit reached for today', true); q.push(now); saveQuota.set(p.ws.cip, q); r.saveT = now;
       const ok = saveGame(r, 'table-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')); note(p, ok ? 'Game saved on the host' : 'Could not save', !ok); pushLobby(r); return;
     }
     case 'end': if (!host || !G || G.over) return; bindG(r); S.endGame(); r.dirty = true; sysChat(r, p.name + ' ended the game.'); pushLobby(r); return;
@@ -461,6 +479,7 @@ const server = http.createServer((req, res) => {
   if (u === '/favicon.ico' || u === '/icon.svg') { res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' }); res.end(ICON_SVG); return; }
   res.writeHead(404); res.end();
 });
+server.headersTimeout = 10000; server.requestTimeout = 15000;
 server.on('upgrade', (req, sock) => {
   if (req.url.split('?')[0] !== '/ws') { sock.destroy(); return; }
   const cip = clientIp(req);
@@ -477,7 +496,7 @@ server.on('upgrade', (req, sock) => {
         if (!p) { if (m.t === 'hello') ws.player = onHello(ws, m); else if (m.t === 'tables' && DEDICATED && ws.helloed) { ws.born = Date.now(); sendTables(ws); } return; }
         if (p.ws !== ws || !p.room) return;
         onMsg(p.room, p, m);
-      } catch (e) { console.error('message failed', m && m.t, e); }
+      } catch (e) { console.error('message failed', m && typeof m.t === 'string' ? m.t.slice(0, 20) : '?', e && e.message); }
     };
     ws.onclose = () => {
       conns.delete(ws); const p = ws.player; if (!p || p.ws !== ws) return;
