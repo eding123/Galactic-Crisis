@@ -104,3 +104,7 @@ Object.assign(ZH,{'Calm unrest':'平息动乱','No unrest here':'这里没有动
  'At 50 output is halved, at 80 nothing can be built, at 100 the system revolts. It falls over time, faster with your army there.':'达到 50 时产出减半，80 时无法建造，100 时星系叛乱。动乱会随时间下降，有你的军队驻扎时下降更快。',
  'Calm unrest: pay 50 credits per colony level to lower a system’s unrest by 25. The button appears on your systems that have unrest.':'平息动乱：按殖民地等级每级支付 50 信用点，使星系动乱降低 25。有动乱的星系上会出现这个按钮。'});
 ZH_RE.push(R_('Lowers unrest by 25 \\(now '+D+'\\)',n=>'动乱降低 25（当前 '+n+'）'),R_('Unrest falls at '+N,x=>x+' 的动乱下降了'));
+Object.assign(ZH,{'Clan oath':'氏族誓约','The Ordu stays at a clan’s home for 1 year, then the clan joins the Horde':'斡鲁朵在氏族家园停留 1 年，之后该氏族加入大军','Not at the home of an unsworn clan':'不在未宣誓氏族的家园','Your subject: bring the Ordu there for their oath':'你的附庸：把斡鲁朵带过去完成誓约','Your subject':'你的附庸',
+ 'The Ravagers can unify a clan they made their subject: bring the Ordu to its home and hold the Clan oath. The oath button is back on the Ordu’s panel.':'劫掠者可以统一已成为附庸的氏族：把斡鲁朵带到其家园并举行氏族誓约。斡鲁朵面板上的誓约按钮回来了。'});
+ZH_RE.push(R_('Oath under way: '+D+' s left',n=>'誓约进行中：还剩 '+n+' 秒'),R_('Oath ceremony · '+D+' s · do not move the Ordu',n=>'誓约仪式 · '+n+' 秒 · 不要移动斡鲁朵'));
+Object.assign(ZH,{'The oath ceremony begins. Keep the Ordu there for 1 year.':'誓约仪式开始。让斡鲁朵在那里停留 1 年。'});
