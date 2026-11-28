@@ -576,6 +576,55 @@ select.inp option{background:#0b1326}
 .chatbox .pbody{flex:1 1 0;min-height:0;overflow:auto}
 .chatin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:10px 14px 14px}
 .chatin .inp{height:36px;font-size:14px}
+.mpa,.lobx{width:min(1080px,100%);margin:0 auto;display:flex;flex-direction:column;gap:16px;min-height:0}
+.lobx{width:min(1320px,100%)}
+#mp{align-items:stretch}
+.mtop{display:flex;align-items:center;gap:14px;min-height:44px}
+.mtop h2{margin:0;font-size:30px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:none;max-width:40%}
+.mtop .sp{flex:1}
+.mtop .btn{margin-left:0;flex:none}
+.mtop .nm{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;font-weight:600}
+.mtop .nm .inp{width:180px;height:38px}
+.mcard{align-self:center;width:min(760px,100%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.mcard .go{width:100%;min-height:54px;font-size:18px;justify-content:center;margin:0}
+.mcard .mhint{margin:8px 0 14px;text-align:center;font-size:14px}
+.mcard .mhint code{font:600 13.5px var(--font);color:var(--ink);padding:2px 8px;border-radius:6px;border:1px solid var(--line2);background:var(--panel3);user-select:all}
+.mcard h3{margin:6px 0 4px;font-size:17px;display:flex;align-items:center;gap:10px}
+.mcard .joinrow{margin:8px 0}
+.tlist{max-height:46vh;overflow:auto}
+.tlist .empty{padding:16px 0;gap:8px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.trow b{font-size:16px}
+.trow .btn{margin-left:0;min-width:64px;justify-content:center}
+.dots{display:flex;gap:5px}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--c);display:block}.dots i.on{background:var(--c)}
+.mfoot{align-self:center;width:min(760px,100%);text-align:center}
+.mfoot .lnk{color:var(--mute);font-size:13.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.maddr{display:flex;flex-direction:column;gap:8px;text-align:left;align-items:flex-start}.maddr .joinrow{width:100%}
+.lbody{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:stretch}
+.lmain{display:flex;flex-direction:column;gap:14px;min-width:0}
+.fcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fcard{position:relative;border-radius:12px;background:#0f182c;border:1px solid var(--line);padding:16px 14px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-height:268px}
+.fcard.open{cursor:pointer}.fcard.open:hover{border-color:var(--c);background:#121d36}
+.fcard.mine{background:#16233f;border-color:var(--c);box-shadow:inset 0 3px 0 var(--c)}
+.fcard.taken{background:#121c33}
+.fcard h4{margin:4px 0 0;font-size:17px;color:var(--c)}
+.fst{color:var(--c);font-size:12px;letter-spacing:1px}.fst i{color:#2b3956;font-style:normal}
+.fcard p{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--ink2);flex:1}
+.fwho{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:62px}
+.fwho b{font-size:15px}.fwho .ai{color:var(--mute);font-size:13.5px}
+.fx{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center}.fx .btn{margin-left:0}
+.lopts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font-size:14px;color:var(--mute);font-weight:600}
+.lopts .seg button{min-height:34px;padding:0 14px}.lopts select{width:200px}.lopts b{color:var(--ink)}
+.lbar{display:flex;align-items:center;gap:16px;min-height:52px}
+.lbar>.sub{flex:1;font-size:14.5px}.lbar .choosing{margin-left:8px}
+.lbar .btn{min-height:52px;padding:0 40px;font-size:17px;margin-left:auto;justify-content:center;min-width:220px}
+.inv{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);font-weight:600;min-width:0}
+.inv code{font:600 14px var(--font);color:var(--ink);background:var(--panel3);border:1px solid var(--line2);border-radius:8px;padding:7px 12px;user-select:all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.inv .btn{margin-left:0;flex:none}
+.lchat{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:0}
+.lchead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 4px;font-weight:700;font-size:15px}
+.lchatx,.lchatbtn{display:none!important}
+#lchat{flex:1 1 0;min-height:120px;overflow:auto;padding:4px 14px}
 .cm{padding:3px 0;font-size:14px;line-height:1.45;color:var(--ink)}.cm b{margin-right:8px;font-weight:700}.cm.sys{color:var(--mute);font-size:13px;font-style:italic}
 /* in game */
 #players{position:absolute;top:62px;left:12px;display:flex;align-items:center;gap:4px;padding:4px 4px 4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px}
@@ -607,6 +656,20 @@ select.inp option{background:#0b1326}
 #rotate{display:none}.touch #tut kbd,.touch .ab kbd,.touch .btn kbd,.touch .pmenu kbd,.touch #paused kbd{display:none}
 #next .nh button{all:unset;display:flex;align-items:center;gap:8px;width:100%;cursor:pointer}#next .nh .nc{display:none}
 @media (max-height:500px) and (orientation:landscape){
+ #mp,#lobby{padding:8px 14px!important}
+ .mpa,.lobx{gap:8px}
+ .mtop{min-height:36px;gap:10px}.mtop h2{font-size:20px}.mtop .nm span{display:none}.mtop .nm .inp{width:140px;height:34px;font-size:13.5px}.mtop .btn{min-height:34px}
+ .mcard{padding:8px 14px}.mcard .go{min-height:40px;font-size:15px}.mcard .mhint{display:none}.mcard h3{font-size:14px;margin:8px 0 0}
+ .trow{padding:6px 0;gap:10px}.trow b{font-size:14px}.trow .sub{font-size:12.5px}.tlist{max-height:none}
+ .lbody{grid-template-columns:minmax(0,1fr)}
+ .lchat{display:none}
+ .lobx.chaton .lchat{display:flex;position:fixed;right:10px;top:50px;bottom:10px;width:300px;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+ .lchatbtn,.lobx.chaton .lchatx{display:inline-flex!important}
+ .inv .il,.inv code{display:none}
+ .fcards{gap:6px}.fcard{min-height:0;padding:6px 6px 8px;gap:2px}.fcard svg{width:26px;height:26px}.fcard h4{font-size:14px;margin:0}.fcard p{display:none}
+ .fwho{min-height:46px;gap:3px}.fwho b{font-size:13px}.fwho .ai{font-size:12px}.fx .tag{font-size:11px;padding:1px 6px}.fx .btn{min-height:24px;font-size:11.5px;padding:0 8px}
+ .lopts{gap:6px 10px;font-size:12.5px}.lopts .seg button{min-height:28px;padding:0 10px;font-size:12px}.lopts select{width:140px}
+ .lbar{min-height:38px}.lbar>.sub{font-size:12.5px}.lbar .btn{min-height:38px;padding:0 20px;font-size:15px;min-width:0}
  #top{height:44px;gap:4px;padding:0 6px}
  .tid{height:36px;padding:0 4px}.tid svg{width:26px;height:26px}.tid div{display:none}
  #res{gap:3px}.rs{height:32px;gap:6px;padding:0 7px}.rs b{font-size:15px}.rs b i{font-size:11px;margin-left:3px}

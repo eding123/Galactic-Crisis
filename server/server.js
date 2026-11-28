@@ -174,7 +174,7 @@ function publicRoom(r) {
 }
 function pushLobby(r) { const pr = publicRoom(r); each(r, p => send(p.ws, { t: 'lobby', room: pr })); }
 function tableList() {
-  return [...rooms.values()].filter(r => r.open && (connected(r) > 0 || !r.started)).map(r => ({ id: r.id, name: r.name, players: connected(r), seats: [...r.players.values()].filter(p => p.seat).length,
+  return [...rooms.values()].filter(r => r.open && (connected(r) > 0 || !r.started)).map(r => ({ id: r.id, name: r.name, players: connected(r), seats: [...r.players.values()].filter(p => p.seat).length, taken: [...r.players.values()].filter(p => p.seat).map(p => p.seat),
     started: r.started, year: r.G ? Math.floor(r.G.t / SIM0.YEAR) : 0, size: r.size, full: r.players.size >= MAX_CLIENTS }));
 }
 function sendTables(ws) { send(ws, { t: 'tables', name: SERVER_NAME, ver: VERSION, max: MAX_TABLES, list: tableList() }); }

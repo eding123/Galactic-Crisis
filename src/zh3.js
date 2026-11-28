@@ -58,3 +58,19 @@ Object.assign(ZH,{'a destination':'目的地','Shows the route; tap':'显示航�
 ZH_RE.push(R_('→ '+N,x=>'→ '+trn(x)));
 Object.assign(ZH,{'Full screen':'全屏','Hide the browser bars':'隐藏浏览器栏'});
 Object.assign(ZH,{'Selected. The panel on the left shows what it is made of.':'已选中。左侧面板显示它的组成。','on the left.':'（在左侧）。','on the left to build a light ship.':'（在左侧）建造一艘轻型舰。'});
+Object.assign(ZH,{'New table':'新牌桌','Open tables':'开放的牌桌','You get a link to send your friends.':'你会得到一个链接，发给朋友即可。','The AI plays every faction nobody takes.':'没人选的势力由 AI 来玩。',
+ 'Join another server by address':'按地址加入其他服务器','Server address':'服务器地址','Join a game':'加入游戏','Enter the address the host gives you.':'输入主持人给你的地址。',
+ 'Playing over the internet':'通过互联网游戏','The host forwards TCP port 7733 on their router and shares their public IP.':'主持人在路由器上转发 TCP 端口 7733，并分享公网 IP。','Or everyone joins one Tailscale or ZeroTier network.':'或者大家加入同一个 Tailscale 或 ZeroTier 网络。','Or someone runs a dedicated server (see the README on GitHub).':'或者有人运行专用服务器（见 GitHub 上的 README）。',
+ 'Opens a table on this computer.':'在这台电脑上开一张牌桌。','Players on your network see it automatically.':'同一网络的玩家会自动看到它。','Your address:':'你的地址：','Return to your table':'回到你的牌桌',
+ 'Looking for tables…':'正在寻找牌桌…','No open tables yet':'还没有开放的牌桌','Start one with New table.':'用“新牌桌”开一张。','Could not reach the server':'无法连接服务器','Try again':'重试',
+ 'Filled: a player commands it.':'实心：由玩家指挥。','Ring: the AI does.':'空心：由 AI 指挥。',
+ 'Invite friends':'邀请朋友','Copy link':'复制链接','Link copied.':'链接已复制。','Send it to your friends.':'发给你的朋友吧。','Players join at':'玩家加入地址','Chat':'聊天',
+ 'AI · click to play':'AI · 点击来玩','AI · tap to play':'AI · 轻点来玩','AI in command':'AI 指挥中','AI in command · click to take over':'AI 指挥中 · 点击接管','AI in command · tap to take over':'AI 指挥中 · 轻点接管',
+ 'Everyone is ready.':'大家都准备好了。','Press Ready when you have picked a faction.':'选好势力后按“准备”。','Table':'牌桌',
+ '· Large':'· 大型','· Classic':'· 经典','· Vast':'· 超大'});
+ZH_RE.push(R_(N+' \\(you\\)',x=>trn(x)+'（你）'));
+ZH_RE.push(R_('Choosing: (.+)',x=>'正在选择：'+x));
+ZH_RE.push(R_('Game in progress · year '+D,y=>'游戏进行中 · 第 '+y+' 年'));
+ZH_RE.push(R_('Game in progress · year '+D+' · paused',y=>'游戏进行中 · 第 '+y+' 年 · 已暂停'));
+ZH_RE.push(R_('Game in progress · year '+D+'\\. Pick a faction the AI commands to join\\.',y=>'游戏进行中 · 第 '+y+' 年。选择一个由 AI 指挥的势力即可加入。'));
+ZH_RE.push(R_('Game in progress · year '+D+' · paused\\. Pick a faction the AI commands to join\\.',y=>'游戏进行中 · 第 '+y+' 年 · 已暂停。选择一个由 AI 指挥的势力即可加入。'));

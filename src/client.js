@@ -30,10 +30,10 @@ function netConnect(addr){NET.wantHost=!!NET.create;let url;try{url=normAddr(add
  netClose(true);NET.leaving=false;NET.url=url;NET.state='connecting';NET.on=true;NET.retry=0;NET.chat=[];NET.room=null;NET.started=false;NET.table=null;NET.tables=null;renderMP();openWS()}
 function openWS(){let ws;try{ws=new WebSocket(NET.url)}catch(e){NET.state='failed';renderMP();return}NET.ws=ws;ws.binaryType='arraybuffer';
  const t0=setTimeout(()=>{if(ws.readyState===0)ws.close()},6000);
- ws.onopen=()=>{clearTimeout(t0);NET.retry=0;NET.state='open';netSend({t:'hello',token:myToken(),name:myName()||'Commander',ver:VERSION,z:typeof DecompressionStream!=='undefined',create:!!NET.wantHost,table:NET.table||undefined})};
+ ws.onopen=()=>{clearTimeout(t0);NET.retry=0;NET.state='open';NET.browseFail=false;netSend({t:'hello',token:myToken(),name:myName()||'Commander',ver:VERSION,z:typeof DecompressionStream!=='undefined',create:!!NET.wantHost,table:NET.table||undefined})};
  ws.onmessage=ev=>{NET.q=NET.q.then(()=>decode(ev.data)).then(m=>{if(m)netMsg(m)}).catch(e=>console.error(e))};
  ws.onclose=()=>{clearTimeout(t0);if(NET.ws!==ws)return;NET.ws=null;if(NET.leaving||!NET.on)return;
-  if(NET.state==='connecting'&&!NET.pid){NET.state='failed';NET.on=false;renderMP();toast('Could not reach a game at that address',true);return}
+  if(NET.state==='connecting'&&!NET.pid){NET.state='failed';NET.on=false;NET.browseFail=true;renderMP();toast('Could not reach a game at that address',true);return}
   NET.state='lost';if(NET.pid||NET.retry>1)showNetLost(true);NET.retry++;setTimeout(()=>{if(NET.on&&!NET.leaving&&NET.state==='lost')openWS()},Math.min(5000,800*NET.retry))}}
 async function decode(d){if(typeof d==='string')return JSON.parse(d);const s=new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(s).text())}
 function netClose(silent){NET.leaving=true;const ws=NET.ws;NET.ws=null;if(ws)try{ws.close()}catch(e){}NET.on=false;NET.state='off';NET.pid=null;NET.host=false;NET.me=-1;NET.room=null;NET.stat=null;NET.paused=null;NET.table=null;NET.tables=null;clearInterval(NET.tblT);NET.pend.clear();showNetLost(false)}
