@@ -42,7 +42,7 @@ function openWS(){let ws;try{ws=new WebSocket(NET.url)}catch(e){NET.state='faile
   if(NET.state==='connecting'&&!NET.pid){NET.state='failed';NET.on=false;NET.browseFail=true;renderMP();toast('Could not reach a game at that address',true);return}
   NET.state='lost';if(NET.pid||NET.retry>1)showNetLost(true);NET.retry++;setTimeout(()=>{if(NET.on&&!NET.leaving&&NET.state==='lost')openWS()},Math.min(5000,800*NET.retry))}}
 async function decode(d){if(typeof d==='string')return JSON.parse(d);const s=new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(s).text())}
-function netClose(silent){NET.leaving=true;const ws=NET.ws;NET.ws=null;if(ws)try{ws.close()}catch(e){}NET.on=false;NET.state='off';NET.pid=null;NET.host=false;NET.me=-1;NET.room=null;NET.stat=null;NET.paused=null;NET.table=null;NET.tables=null;clearInterval(NET.tblT);NET.pend.clear();showNetLost(false)}
+function netClose(silent){NET.leaving=true;const ws=NET.ws;NET.ws=null;if(ws)try{ws.close()}catch(e){}NET.on=false;NET.state='off';NET.pid=null;NET.host=false;NET.me=-1;NET.room=null;NET.stat=null;NET.paused=null;NET.table=null;NET.tables=null;clearInterval(NET.tblT);NET.pend.clear();showNetLost(false);const pe=document.getElementById('players');if(pe)pe.classList.add('hidden')}
 function leaveNet(){dropRejoin();netSend({t:'leave'});netClose();running=false;startDemo();renderTitle()}
 function netMsg(m){
  switch(m.t){

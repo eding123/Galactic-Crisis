@@ -109,3 +109,4 @@ Object.assign(ZH,{'Clan oath':'氏族誓约','The Ordu stays at a clan’s home 
 ZH_RE.push(R_('Oath under way: '+D+' s left',n=>'誓约进行中：还剩 '+n+' 秒'),R_('Oath ceremony · '+D+' s · do not move the Ordu',n=>'誓约仪式 · '+n+' 秒 · 不要移动斡鲁朵'));
 Object.assign(ZH,{'The oath ceremony begins. Keep the Ordu there for 1 year.':'誓约仪式开始。让斡鲁朵在那里停留 1 年。'});
 Object.assign(ZH,{'Online tables work wherever you play: on itch.io and in the downloaded game file too. Reloading before you pick a faction keeps your table.':'在任何地方都能加入在线牌桌：itch.io 和下载的游戏文件也可以。选择势力之前刷新页面也不会丢失牌桌。'});
+Object.assign(ZH,{'After leaving an online game, the players bar no longer stays on screen in a single-player game.':'离开在线游戏后，单人游戏中不再残留玩家栏。'});
