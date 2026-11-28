@@ -70,7 +70,9 @@ Object.assign(ZH,{'New table':'新牌桌','Open tables':'开放的牌桌','You g
  '· Large':'· 大型','· Classic':'· 经典','· Vast':'· 超大'});
 ZH_RE.push(R_(N+' \\(you\\)',x=>trn(x)+'（你）'));
 ZH_RE.push(R_('Choosing: (.+)',x=>'正在选择：'+x));
-ZH_RE.push(R_('Game in progress · year '+D,y=>'游戏进行中 · 第 '+y+' 年'));
-ZH_RE.push(R_('Game in progress · year '+D+' · paused',y=>'游戏进行中 · 第 '+y+' 年 · 已暂停'));
-ZH_RE.push(R_('Game in progress · year '+D+'\\. Pick a faction the AI commands to join\\.',y=>'游戏进行中 · 第 '+y+' 年。选择一个由 AI 指挥的势力即可加入。'));
-ZH_RE.push(R_('Game in progress · year '+D+' · paused\\. Pick a faction the AI commands to join\\.',y=>'游戏进行中 · 第 '+y+' 年 · 已暂停。选择一个由 AI 指挥的势力即可加入。'));
+ZH_RE.unshift(R_('Game in progress · year '+D,y=>'游戏进行中 · 第 '+y+' 年'));
+ZH_RE.unshift(R_('Game in progress · year '+D+' · paused',y=>'游戏进行中 · 第 '+y+' 年 · 已暂停'));
+ZH_RE.unshift(R_('Game in progress · year '+D+'\\. Pick a faction the AI commands to join\\.',y=>'游戏进行中 · 第 '+y+' 年。选择一个由 AI 指挥的势力即可加入。'));
+ZH_RE.unshift(R_('Game in progress · year '+D+' · paused\\. Pick a faction the AI commands to join\\.',y=>'游戏进行中 · 第 '+y+' 年 · 已暂停。选择一个由 AI 指挥的势力即可加入。'));
+Object.assign(ZH,{'Make host':'设为主持人','They choose the galaxy, start the game and can remove players. Only they can hand it back.':'由他们选择星系、开始游戏并移出玩家。只有他们能把主持人交回给你。','They leave the table and cannot come back to it. If a game is running, the AI takes command of their faction.':'他们会离开牌桌，且不能再回到这张牌桌。如果游戏在进行，AI 将接管他们的势力。','The host removed you from that table.':'主持人已把你移出那张牌桌。','The host removed you from this table.':'主持人已把你移出这张牌桌。'});
+ZH_RE.push(R_('Make '+N+' the host\\?',x=>'让 '+x+' 成为主持人？'),R_('Remove '+N+'\\?',x=>'移出 '+x+'？'));

@@ -26,7 +26,11 @@ function normAddr(a){a=(a||'').trim();if(!a)return'';if(/^https?:\/\//.test(a))a
   const same=host===location.host&&/^https?:$/.test(location.protocol);a=(same?(location.protocol==='https:'?'wss://':'ws://'):(hasPort||local?'ws://':'wss://'))+a}
  const u=new URL(a);if(!u.port&&u.protocol==='ws:')u.port='7733';u.pathname='/ws';return u.toString()}
 function netSend(m){if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(m))}
-function netConnect(addr){NET.wantHost=!!NET.create;let url;try{url=normAddr(addr)}catch(e){toast('That address is not valid',true);return}
+// The table you sit at, so a reload or a closed tab goes straight back to it (kept 30 minutes).
+function saveRejoin(){if(NET.addr)LS.set('gc.rejoin',JSON.stringify({a:NET.addr,t:NET.table||'',c:!!NET.wantHost,at:Date.now()}))}
+function dropRejoin(){LS.set('gc.rejoin','')}
+function getRejoin(){try{const r=JSON.parse(LS.get('gc.rejoin','')||'null');return r&&r.a&&Date.now()-r.at<1800000?r:null}catch(e){return null}}
+function netConnect(addr){NET.wantHost=!!NET.create;NET.addr=addr;let url;try{url=normAddr(addr)}catch(e){toast('That address is not valid',true);return}
  netClose(true);NET.leaving=false;NET.url=url;NET.state='connecting';NET.on=true;NET.retry=0;NET.chat=[];NET.room=null;NET.started=false;NET.table=null;NET.tables=null;renderMP();openWS()}
 function openWS(){let ws;try{ws=new WebSocket(NET.url)}catch(e){NET.state='failed';renderMP();return}NET.ws=ws;ws.binaryType='arraybuffer';
  const t0=setTimeout(()=>{if(ws.readyState===0)ws.close()},6000);
@@ -37,13 +41,13 @@ function openWS(){let ws;try{ws=new WebSocket(NET.url)}catch(e){NET.state='faile
   NET.state='lost';if(NET.pid||NET.retry>1)showNetLost(true);NET.retry++;setTimeout(()=>{if(NET.on&&!NET.leaving&&NET.state==='lost')openWS()},Math.min(5000,800*NET.retry))}}
 async function decode(d){if(typeof d==='string')return JSON.parse(d);const s=new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(s).text())}
 function netClose(silent){NET.leaving=true;const ws=NET.ws;NET.ws=null;if(ws)try{ws.close()}catch(e){}NET.on=false;NET.state='off';NET.pid=null;NET.host=false;NET.me=-1;NET.room=null;NET.stat=null;NET.paused=null;NET.table=null;NET.tables=null;clearInterval(NET.tblT);NET.pend.clear();showNetLost(false)}
-function leaveNet(){netSend({t:'leave'});netClose();running=false;startDemo();renderTitle()}
+function leaveNet(){dropRejoin();netSend({t:'leave'});netClose();running=false;startDemo();renderTitle()}
 function netMsg(m){
  switch(m.t){
- case'welcome':NET.pid=m.pid;NET.table=m.table||null;NET.tables=null;clearInterval(NET.tblT);NET.state='open';showNetLost(false);break;
- case'tables':NET.tables=m;NET.room=null;NET.pid=null;NET.state='open';showNetLost(false);if(screen!=='title'&&screen!=='mp'&&screen!=='lobby'){running=false;G=null;startDemo()}renderTables();break;
- case'reject':NET.leaving=true;toast(m.why,true);netClose();if(screen!=='title'&&screen!=='mp'){running=false;startDemo()}renderMPScreen();break;
- case'lobby':{const was=NET.room;NET.room=m.room;NET.host=m.room.host===NET.pid;const mine=m.room.players.find(p=>p.pid===NET.pid);NET.me=mine&&mine.seat?PK.indexOf(mine.seat):-1;
+ case'welcome':NET.pid=m.pid;NET.table=m.table||null;saveRejoin();NET.tables=null;clearInterval(NET.tblT);NET.state='open';showNetLost(false);break;
+ case'tables':dropRejoin();NET.tables=m;NET.room=null;NET.pid=null;NET.state='open';showNetLost(false);if(screen!=='title'&&screen!=='mp'&&screen!=='lobby'){running=false;G=null;startDemo()}renderTables();break;
+ case'reject':dropRejoin();NET.leaving=true;toast(m.why,true);netClose();if(screen!=='title'&&screen!=='mp'){running=false;startDemo()}renderMPScreen();break;
+ case'lobby':{const was=NET.room;NET.room=m.room;saveRejoin();NET.host=m.room.host===NET.pid;const mine=m.room.players.find(p=>p.pid===NET.pid);NET.me=mine&&mine.seat?PK.indexOf(mine.seat):-1;
   if(!m.room.started){NET.started=false;NET.entered=false;if(screen==='game'||screen==='results'||screen==='brief'){running=false;G=null;startDemo()}renderLobby()}
   else if(NET.me<0||screen==='lobby'||screen==='mp'){renderLobby()}
   if(screen==='game')renderPlayers();break}

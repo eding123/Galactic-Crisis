@@ -341,6 +341,10 @@ function onHello(ws, m) {
   }
   const name = cleanName(m.name);
   let p = [...r.players.values()].find(x => x.token === token);
+  if (!p && r.ban && (r.ban.has('t:' + token) || (!isLoop(ws.cip) && r.ban.has('a:' + ws.cip)))) {
+    if (DEDICATED) { note({ ws }, 'The host removed you from that table.', true); sendTables(ws); } else { send(ws, { t: 'reject', why: 'The host removed you from this table.' }); ws.close(); }
+    return null;
+  }
   if (p) { if (p.ws && p.ws !== ws) { const old = p.ws; p.ws = null; old.close(); } }
   else {
     if (r.players.size >= MAX_CLIENTS) { if (DEDICATED) { note({ ws }, 'That table is full.', true); sendTables(ws); } else { send(ws, { t: 'reject', why: 'This table is full.' }); ws.close(); } return null; }
@@ -349,7 +353,7 @@ function onHello(ws, m) {
     if (!r.name) r.name = name + '’s table';
     sysChat(r, name + ' joined.');
   }
-  p.ws = ws; p.name = name; p.z = !!m.z; p.goneAt = 0; p.room = r;
+  p.ws = ws; p.name = name; p.z = !!m.z; p.goneAt = 0; p.room = r; p.cip = ws.cip;
   if (r.host == null || !r.players.has(r.host) || (!DEDICATED && m.create && isLoop(ws.ip) && ws.local)) r.host = p.pid;
   send(ws, { t: 'welcome', pid: p.pid, table: r.id });
   if (r.started && r.G && p.seat) {
@@ -435,7 +439,7 @@ function onMsg(r, p, m) {
     }
     case 'end': if (!host || !G || G.over) return; bindG(r); S.endGame(); r.dirty = true; sysChat(r, p.name + ' ended the game.'); pushLobby(r); return;
     case 'lobby': if (!host || !r.started) return; if (G && !G.over && !m.force) return; r.started = false; r.G = null; r.paused = null; each(r, o => { o.ready = false; if (o.seat && !o.ws) r.players.delete(o.pid); }); pushLobby(r); return;
-    case 'kick': { if (!host) return; const o = r.players.get(+m.pid); if (!o || o === p) return; send(o.ws, { t: 'reject', why: 'The host removed you from the table.' }); dropPlayer(r, o, ' was removed by the host.'); return; }
+    case 'kick': { if (!host) return; const o = r.players.get(+m.pid); if (!o || o === p) return; r.ban = r.ban || new Set(); r.ban.add('t:' + o.token); if (o.cip && !isLoop(o.cip)) r.ban.add('a:' + o.cip); send(o.ws, { t: 'reject', why: 'The host removed you from the table.' }); dropPlayer(r, o, ' was removed by the host.'); return; }
     case 'host': { if (!host) return; const o = r.players.get(+m.pid); if (o && o.ws && o !== p) { r.host = o.pid; sysChat(r, o.name + ' is now the host.'); pushLobby(r); } return; }
     case 'leave': dropPlayer(r, p, ' left.'); return;
   }
@@ -459,7 +463,7 @@ function dropPlayer(r, p, why) {
 }
 function resetRoom(r) {
   if (r.started && r.G && !r.G.over) saveGame(r, 'autosave');
-  r.started = false; r.G = null; r.paused = null; r.load = null; r.host = null; r.size = 'large'; r.fog = true;
+  r.started = false; r.G = null; r.paused = null; r.load = null; r.host = null; r.size = 'large'; r.fog = true; r.ban = null;
   if (DEDICATED) rooms.delete(r.id); else { r.open = false; r.name = SERVER_NAME; }
 }
 

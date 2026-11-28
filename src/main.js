@@ -93,7 +93,8 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='lang'){if(el.dataset.v!==LANG)setLang(el.dataset.v);return}
  if(a==='mprecent'||a==='mplanjoin'){if(a==='mprecent'){$('#mpaddr').value=el.dataset.x;return}mpJoin(el.dataset.x);return}
  if(a==='mpseat'){netSend({t:'seat',k:el.dataset.k||null});return}
- if(a==='mpkick'){const p=NET.room&&NET.room.players.find(x=>x.pid===+el.dataset.x);openModal('confirm',{title:'Remove '+(p?p.name:'this player')+'?',text:'They leave the table. If a game is running, the AI takes command of their faction.',ok:'Remove',warn:true,fn:()=>netSend({t:'kick',pid:+el.dataset.x})});return}
+ if(a==='mpmkhost'){const p=NET.room&&NET.room.players.find(x=>x.pid===+el.dataset.x);openModal('confirm',{title:'Make '+(p?p.name:'this player')+' the host?',text:'They choose the galaxy, start the game and can remove players. Only they can hand it back.',ok:'Make host',fn:()=>netSend({t:'host',pid:+el.dataset.x})});return}
+ if(a==='mpkick'){const p=NET.room&&NET.room.players.find(x=>x.pid===+el.dataset.x);openModal('confirm',{title:'Remove '+(p?p.name:'this player')+'?',text:'They leave the table and cannot come back to it. If a game is running, the AI takes command of their faction.',ok:'Remove',warn:true,fn:()=>netSend({t:'kick',pid:+el.dataset.x})});return}
  if(a==='mpopt'){const k=el.dataset.k,v=el.dataset.v;netSend(k==='fog'?{t:'opt',fog:v==='true'}:{t:'opt',[k]:v});return}
  if(a==='mpstart'){netSend({t:'start'});AU.play('confirm');return}
  if(a==='mpready'){netSend({t:'ready',v:el.dataset.v==='1'});return}
@@ -103,7 +104,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='mpsit'){sitAt(el.dataset.x);return}
  if(a==='mpnew'){sitAt('new');return}
  if(a==='mplobby'){netSend({t:'lobby'});return}
- if(a==='mpleave'){if(NET.on&&NET.room&&NET.room.dedicated){netSend({t:'leave'});NET.room=null;NET.pid=null;lchatOn=false;running=false;if(!G||!G.demo)startDemo();renderMPScreen(false)}else if(NET.on)leaveNet();return}
+ if(a==='mpleave'){dropRejoin();if(NET.on&&NET.room&&NET.room.dedicated){netSend({t:'leave'});NET.room=null;NET.pid=null;lchatOn=false;running=false;if(!G||!G.demo)startDemo();renderMPScreen(false)}else if(NET.on)leaveNet();return}
  if(a==='mpcopy'){copyInvite();return}
  if(a==='mpchatt'){lchatOn=!lchatOn;const l=$('.lobx');if(l)l.classList.toggle('chaton',lchatOn);if(lchatOn){const i=$('#lchatin');if(i&&!TOUCH)i.focus()}return}
  if(a==='mpaddr'){mpAddrOpen=true;renderMPScreen(false);const i=$('#mpaddr');if(i)i.focus();return}
@@ -224,6 +225,10 @@ function frameBody(ts){const dt=Math.min(0.25,last?(ts-last)/1000:0);last=ts;
 addEventListener('resize',()=>{resize();if(screen==='title')fitView(true,{l:W*(H<=500?0.5:0.34),r:W-20,t:20,b:H-20})});
 loadSettings();resize();startDemo();renderTitle();syncModes();requestAnimationFrame(frame);
 {const t=/^#t=([0-9a-f]{6,16})$/i.exec(location.hash);if(t){NET.invite=t[1].toLowerCase();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
-detectApp().then(()=>{if(NET.invite&&NET.app&&NET.app.dedicated&&screen==='title'){renderMPScreen(false);return}NET.invite=null;if(screen==='title')renderTitle();if(screen==='mp')renderMPScreen(false)});
+const RJ=NET.invite?null:getRejoin();
+detectApp().then(()=>{if(NET.invite&&NET.app&&NET.app.dedicated&&screen==='title'){renderMPScreen(false);return}NET.invite=null;
+ if(RJ&&screen==='title'){const here=RJ.a===location.host&&NET.app;if(here&&NET.app.dedicated){NET.invite=RJ.t||null;if(NET.invite){renderMPScreen(false);return}}
+  else if(here&&RJ.c){renderMPScreen(false);mpHost();return}
+  else{renderMPScreen(false);NET.browseFail=false;netConnect(RJ.a);NET.table=RJ.t||null;return}}if(screen==='title')renderTitle();if(screen==='mp')renderMPScreen(false)});
 {const ci=$('#chatin');ci.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();sendChat(ci);closeChat()}else if(e.key==='Escape'){e.preventDefault();closeChat()}});ci.addEventListener('blur',()=>setTimeout(()=>{if(chatOpen&&document.activeElement!==ci)closeChat()},150))}
 if(location.hash==='#autotest')window.__gc={i18nMiss:I18N_MISS,scanAll(){const seen=new Set();const go=v=>{if(typeof v==='string'){if(/[a-z]{2}/.test(v))trHTML(v.includes('<')?v:'<i>'+v+'</i>')}else if(v&&typeof v==='object'&&!seen.has(v)){seen.add(v);for(const k in v)go(v[k])}};go([TSTEPS,DESC,ACT,CRISES,PDEF,REG0,ARCH]);for(const k of PK)for(const z of ['classic','large','vast']){const I=sizeInfo(z);go(tierText(k,I.c,I.n))}},get G(){return G},get S(){return SIMG},step:dt=>{simRun(()=>step(dt));rebuildView()},cmd,NET,renderUI,showResults,act,begin,toS:(x,y)=>toS(x,y),tut:()=>tutStart(),tutState:()=>TUT&&{i:TUT.i,ph:TUT.ph,d:TUT.d,target:tutTarget()},get tutStep(){return TUT?TUT.i:-1},terrBench(){let t0=performance.now();terrMap=null;terrSig='';terrLayer();const base=performance.now()-t0;t0=performance.now();for(let i=0;i<5;i++){terrSig='';terrLayer()}return[base,(performance.now()-t0)/5,terrC.width,terrC.height]},get cam(){return cam},set sizeChoice(k){sizeChoice=k},get screen(){return screen},writeSave,loadSave,endGame,get hits(){return hits},get sel(){return sel},get touch(){return TOUCH}};

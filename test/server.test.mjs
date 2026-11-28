@@ -111,6 +111,19 @@ try {
   D.send({ t: 'seat', k: 'rav' }); await until(() => D.snap && D.snap.human === 3, 6000, 'join in progress');
   console.log('ok   joining a game in progress');
 
+  // the host hands the table over; a removed player cannot come back to it
+  const ET = E.tableId;
+  const J = new Client('Juno', null, ET), K = new Client('Kit', null, ET);
+  await J.connect(); await K.connect(); await until(() => J.pid && K.pid && E.lobby.players.length === 3, 4000, 'two join the second table');
+  E.send({ t: 'host', pid: J.pid }); await until(() => E.lobby.host === J.pid, 3000, 'host handed over');
+  E.send({ t: 'kick', pid: K.pid }); await sleep(300); assert.ok(E.lobby.players.some(p => p.pid === K.pid), 'the old host can no longer remove players');
+  J.send({ t: 'kick', pid: K.pid }); await until(() => K.msgs.some(m => m.t === 'reject'), 3000, 'removed');
+  const K2 = new Client('Kit', K.token, ET); await K2.connect(); await until(() => K2.tables, 3000, 'sent back to the table list');
+  assert.ok(!K2.lobby && K2.msgs.some(m => m.t === 'note' && /removed/.test(m.text)), 'a removed player cannot come back');
+  const K3 = new Client('Kit2', null, ET); await K3.connect(); await until(() => K3.lobby, 3000, 'others from the same address still join');
+  for (const x of [J, K, K2, K3]) x.close();
+  console.log('ok   host hands over; a removed player cannot come back to that table');
+
   // save, end, back to lobby, resume
   A.send({ t: 'save' }); await sleep(500);
   A.send({ t: 'end' }); await until(() => A.snap.over && A.snap.res, 5000, 'results');
