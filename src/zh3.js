@@ -108,3 +108,4 @@ Object.assign(ZH,{'Clan oath':'氏族誓约','The Ordu stays at a clan’s home 
  'The Ravagers can unify a clan they made their subject: bring the Ordu to its home and hold the Clan oath. The oath button is back on the Ordu’s panel.':'劫掠者可以统一已成为附庸的氏族：把斡鲁朵带到其家园并举行氏族誓约。斡鲁朵面板上的誓约按钮回来了。'});
 ZH_RE.push(R_('Oath under way: '+D+' s left',n=>'誓约进行中：还剩 '+n+' 秒'),R_('Oath ceremony · '+D+' s · do not move the Ordu',n=>'誓约仪式 · '+n+' 秒 · 不要移动斡鲁朵'));
 Object.assign(ZH,{'The oath ceremony begins. Keep the Ordu there for 1 year.':'誓约仪式开始。让斡鲁朵在那里停留 1 年。'});
+Object.assign(ZH,{'Online tables work wherever you play: on itch.io and in the downloaded game file too. Reloading before you pick a faction keeps your table.':'在任何地方都能加入在线牌桌：itch.io 和下载的游戏文件也可以。选择势力之前刷新页面也不会丢失牌桌。'});

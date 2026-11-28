@@ -505,7 +505,7 @@ server.on('upgrade', (req, sock) => {
     ws.onclose = () => {
       conns.delete(ws); const p = ws.player; if (!p || p.ws !== ws) return;
       const r = p.room; p.ws = null; p.goneAt = Date.now();
-      if (r && r.players.has(p.pid)) { if (!r.started && !p.seat) { dropPlayer(r, p, ' left.'); return; } sysChat(r, p.name + ' lost connection.'); pushLobby(r); }
+      if (r && r.players.has(p.pid)) { if (!r.started && !p.seat) { /* kept 30 s, so a reload finds the table again */ pushLobby(r); return; } sysChat(r, p.name + ' lost connection.'); pushLobby(r); }
     };
   });
 });

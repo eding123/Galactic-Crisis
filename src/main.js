@@ -89,7 +89,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='mpmenu'){renderMPScreen();return}
  if(a==='mphost'){mpHost();return}
  if(a==='mpjoin'){mpJoin($('#mpaddr').value);return}
- if(a==='mponline'){mpJoin(location.host);return}
+ if(a==='mponline'){mpJoin(srvHost());return}
  if(a==='lang'){if(el.dataset.v!==LANG)setLang(el.dataset.v);return}
  if(a==='mprecent'||a==='mplanjoin'){if(a==='mprecent'){$('#mpaddr').value=el.dataset.x;return}mpJoin(el.dataset.x);return}
  if(a==='mpseat'){netSend({t:'seat',k:el.dataset.k||null});return}
@@ -227,7 +227,7 @@ loadSettings();resize();startDemo();renderTitle();syncModes();requestAnimationFr
 {const t=/^#t=([0-9a-f]{6,16})$/i.exec(location.hash);if(t){NET.invite=t[1].toLowerCase();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
 const RJ=NET.invite?null:getRejoin();
 detectApp().then(()=>{if(NET.invite&&NET.app&&NET.app.dedicated&&screen==='title'){renderMPScreen(false);return}NET.invite=null;
- if(RJ&&screen==='title'){const here=RJ.a===location.host&&NET.app;if(here&&NET.app.dedicated){NET.invite=RJ.t||null;if(NET.invite){renderMPScreen(false);return}}
+ if(RJ&&screen==='title'){const here=RJ.a===srvHost()&&NET.app;if(here&&NET.app.dedicated){NET.invite=RJ.t||null;if(NET.invite){renderMPScreen(false);return}}
   else if(here&&RJ.c){renderMPScreen(false);mpHost();return}
   else{renderMPScreen(false);NET.browseFail=false;netConnect(RJ.a);NET.table=RJ.t||null;return}}if(screen==='title')renderTitle();if(screen==='mp')renderMPScreen(false)});
 {const ci=$('#chatin');ci.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();sendChat(ci);closeChat()}else if(e.key==='Escape'){e.preventDefault();closeChat()}});ci.addEventListener('blur',()=>setTimeout(()=>{if(chatOpen&&document.activeElement!==ci)closeChat()},150))}

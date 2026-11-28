@@ -2,6 +2,7 @@
 // SIMG is the real game when you play alone; G is always what *you* are allowed to see.
 let SIMG=null,VIEW=null,viewT=0;
 const VERSION='1.3.0';
+const HOME='galacticcrisis.com';
 const NET={entered:false,create:false,on:false,ws:null,pid:null,token:null,host:false,me:-1,room:null,pend:new Map(),rid:1,state:'off',url:'',chat:[],stat:null,paused:null,lastSnap:0,snapT:0,q:Promise.resolve(),leaving:false,retry:0,app:null,lan:[],started:false,table:null,tables:null,tblT:null};
 function simRun(fn){const v=G;G=SIMG;try{return fn()}finally{G=v===SIMG?SIMG:v}}
 function useSim(g){SIMG=g;G=g;VIEW=null;rebuildView()}
@@ -25,6 +26,7 @@ function normAddr(a){a=(a||'').trim();if(!a)return'';if(/^https?:\/\//.test(a))a
  if(!/^wss?:\/\//.test(a)){const host=a.split('/')[0];const hasPort=/:\d+$/.test(host);const local=/^(localhost|\d{1,3}(\.\d{1,3}){3}|\[[0-9a-f:]+\])(:\d+)?$/i.test(host)||/\.local(:\d+)?$/i.test(host);
   const same=host===location.host&&/^https?:$/.test(location.protocol);a=(same?(location.protocol==='https:'?'wss://':'ws://'):(hasPort||local?'ws://':'wss://'))+a}
  const u=new URL(a);if(!u.port&&u.protocol==='ws:')u.port='7733';u.pathname='/ws';return u.toString()}
+const srvHost=()=>NET.remote||location.host;
 function netSend(m){if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(m))}
 // The table you sit at, so a reload or a closed tab goes straight back to it (kept 30 minutes).
 function saveRejoin(){if(NET.addr)LS.set('gc.rejoin',JSON.stringify({a:NET.addr,t:NET.table||'',c:!!NET.wantHost,at:Date.now()}))}

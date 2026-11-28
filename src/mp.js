@@ -2,7 +2,9 @@
 let lanTimer=null,chatOpen=false;
 const recent=()=>{try{return JSON.parse(LS.get('gc.recent','[]'))}catch(e){return[]}};
 function addRecent(a){const r=recent().filter(x=>x!==a);r.unshift(a);LS.set('gc.recent',JSON.stringify(r.slice(0,4)))}
-async function detectApp(){if(!/^https?:$/.test(location.protocol))return;try{const r=await fetch('/api/info',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.version)NET.app=j}}catch(e){}}
+// Served by a game server (galacticcrisis.com, or the app on this computer): use it. Anywhere else (itch.io, the plain HTML file): use the online tables at galacticcrisis.com.
+async function detectApp(){if(/^https?:$/.test(location.protocol)){try{const r=await fetch('/api/info',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.version){NET.app=j;NET.remote=null;return}}}catch(e){}}
+ try{const r=await fetch('https://'+HOME+'/api/info',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.version&&j.dedicated){NET.app=j;NET.remote=HOME}}}catch(e){}}
 function pollLan(){clearInterval(lanTimer);if(!NET.app||NET.app.dedicated)return;const go=async()=>{if(screen!=='mp'){clearInterval(lanTimer);return}try{const r=await fetch('/api/lan',{cache:'no-store'});NET.lan=await r.json()}catch(e){NET.lan=[]}const el=$('#lanlist');if(el)setH(el,lanRows())};go();lanTimer=setInterval(go,2000)}
 function renderMP(){if(screen==='mp')renderMPScreen(false);else if(screen==='lobby')renderLobby()}
 const facDot=(k,sz)=>{const d=PDEF[PK.indexOf(k)];return d?`<span class="pdot" style="background:${d.color};color:${d.color};${sz?`width:${sz}px;height:${sz}px`:''}"></span>`:'<span class="pdot none"></span>'};
@@ -11,7 +13,7 @@ let mpAddrOpen=false;
 function ensureName(){let n=myName();if(!n){n='Commander '+(100+Math.floor(Math.random()*900));LS.set('gc.name',n)}return n}
 function renderMPScreen(fresh){if(fresh!==false&&/^https?:$/.test(location.protocol)){detectApp().then(()=>{if(screen==='mp')renderMPScreen(false)})}
  const app=NET.app,online=!!(app&&app.dedicated),busy=NET.on&&NET.state==='connecting'&&!online;const nm=ensureName();const rc=recent();
- if(online&&!NET.on&&!NET.browseFail){netConnect(location.host);if(NET.invite){NET.table=NET.invite;NET.invite=null}return}
+ if(online&&!NET.on&&!NET.browseFail){netConnect(srvHost());if(NET.invite){NET.table=NET.invite;NET.invite=null}return}
  const reopen=app&&!app.dedicated&&app.open;const full=online&&NET.tables&&(NET.tables.list||[]).length>=NET.tables.max;
  let body;
  if(online)body=`<button class="btn pri go" data-a="mpnew" ${full||!NET.tables?'disabled':''}>New table</button>
@@ -26,7 +28,7 @@ function renderMPScreen(fresh){if(fresh!==false&&/^https?:$/.test(location.proto
  <div class="mcard">${body}</div><div class="mfoot">${foot}</div></div>`;show('mp');
  const ni=$('#mpname');ni.addEventListener('input',()=>{if(ni.value.trim())LS.set('gc.name',ni.value.trim())});ni.addEventListener('blur',()=>{if(!ni.value.trim())ni.value=myName()});
  const ai=$('#mpaddr');if(ai)ai.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#mp [data-a=mpjoin]').click()}});pollLan();pollTables()}
-function joinRow(rc){return`<div class="joinrow"><input id="mpaddr" class="inp" placeholder="Server address" value="${esc(rc[0]&&!(NET.app&&NET.app.dedicated&&rc[0]===location.host)?rc[0]:'')}" autocomplete="off" spellcheck="false"><button class="btn pri" data-a="mpjoin">Join</button></div>
+function joinRow(rc){return`<div class="joinrow"><input id="mpaddr" class="inp" placeholder="Server address" value="${esc(rc[0]&&!(NET.app&&NET.app.dedicated&&rc[0]===srvHost())?rc[0]:'')}" autocomplete="off" spellcheck="false"><button class="btn pri" data-a="mpjoin">Join</button></div>
  ${rc.length>1?`<div class="chips">${rc.slice(1).map(a=>`<button class="chip" data-a="mprecent" data-x="${esc(a)}">${esc(a)}</button>`).join('')}</div>`:''}
  <span class="help"${tipA('Playing over the internet','The host forwards TCP port 7733 on their router and shares their public IP. Or everyone joins one Tailscale or ZeroTier network. Or someone runs a dedicated server (see the README on GitHub).')}>Playing over the internet?</span>`}
 function lanRows(){if(!NET.app)return'';
@@ -45,7 +47,7 @@ function tableRows(){const T=NET.tables;
 function renderTables(){if(screen!=='mp'){renderMPScreen(false);return}const el=$('#tbllist');if(!el){renderMPScreen(false);return}setH(el,tableRows());
  const T=NET.tables,full=T&&(T.list||[]).length>=T.max,b=$('#mp [data-a=mpnew]');if(b)b.disabled=!T||full}
 function pollTables(){clearInterval(NET.tblT);if(!NET.app||!NET.app.dedicated)return;NET.tblT=setInterval(()=>{if(screen!=='mp'||!NET.on||NET.pid){clearInterval(NET.tblT);return}netSend({t:'tables'})},3000)}
-function inviteURL(R){return location.origin+location.pathname+'#t='+R.id}
+function inviteURL(R){return(NET.remote?'https://'+NET.remote+'/':location.origin+location.pathname)+'#t='+R.id}
 function copyInvite(){const R=NET.room;if(!R)return;const u=inviteURL(R);const done=()=>toast('Link copied. Send it to your friends.');
  const old=()=>{const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();ok?done():toast(u)};
  try{navigator.clipboard.writeText(u).then(done,old)}catch(e){old()}}
