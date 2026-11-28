@@ -13,7 +13,7 @@ function renderTitle(){const last=latestSave(),fresh=!last&&!tutSeen();
   <button class="${last||fresh?'':'pri'}" data-a="single">Singleplayer</button>
   <button data-a="mpmenu">Multiplayer</button>
   ${fresh?'':tut}
- </nav></div><div class="corner"><button class="help" data-a="howto" aria-label="How to play" data-tt="How to play" data-td="Controls and rules on one page">?</button><button class="help" data-a="settings" aria-label="Settings" data-tt="Settings" data-td="Sound, speed, language and more"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><div class="ver">${VERSION}</div>`;show('title')}
+ </nav></div><div class="corner"><button class="help" data-a="howto" aria-label="How to play" data-tt="How to play" data-td="Controls and rules on one page">?</button><button class="help" data-a="settings" aria-label="Settings" data-tt="Settings" data-td="Sound, speed, language and more"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><div class="ver">${VERSION} · <span class="lnk" data-a="changes" role="button" tabindex="0">What’s new</span></div>`;show('title')}
 /* ---------- setup ---------- */
 function sizeInfo(k){const c=cfgFor(k);let n=0;for(const r in REG0)n+=Math.round(REG0[r].n*c.K);let nc=15;if(c.K!==1){const keep=[REG,CDEF,CSIZE,PLAN,CFG];buildCfg(k);nc=CDEF.length;[REG,CDEF,CSIZE,PLAN,CFG]=keep}return{n,nc,c}}
 function tierText(k,c,n){const q=x=>Math.round(x*c.Q),gold=Math.ceil(0.9*n);return{sol:['Hold Sagittarius A* or Sol when the game ends','Imperial Domain '+Math.round(36*c.K)+'+ and hold Sagittarius A*','Imperial Domain '+gold+'+ and hold Sagittarius A*'],kor:['Size '+q(12)+'+ and economy rank 3 or better','Size '+q(24)+'+ and economy rank 2 or better','Size '+q(36)+'+ and economy rank 1'],dex:['Survive the Rising: capital and '+q(10)+' systems at 5:00','Hold Sagittarius A* with 75% Recognition','Dexar Control of '+gold+'+ systems'],rav:['Military rank 2+ and every clan unified','Military rank 1, clans unified, economy rank 2+','Horde Control of '+gold+'+ systems']}[k]}
@@ -60,6 +60,7 @@ function drawModal(){const[k,arg]=mstack[mstack.length-1];const m=$('#modal');co
   <div class="sect">Display</div><div class="set"><label>Language</label><div class="seg" style="grid-column:2/4"><button data-a="lang" data-v="en" aria-pressed="${LANG==='en'}">English</button><button data-a="lang" data-v="zh" aria-pressed="${LANG==='zh'}">简体中文</button></div></div>${sg('uiScale','Interface size',[[0.9,'90%'],[1,'100%'],[1.15,'115%'],[1.3,'130%']])}
   <div class="sect">Gameplay</div>${sg('edge','Edge scrolling',[[true,'On'],[false,'Off']])}${sg('autosave','Autosave every 3 years',[[true,'On'],[false,'Off']])}
   <div class="mrow">${back}</div></div></div>`}
+ if(k==='changes'){h=`<div class="mbox glass" style="width:min(640px,92vw)"><div class="ph cap">What’s new</div><div class="mbody scroll"><h2>What’s new</h2>${changesHTML()}<div class="mrow">${back}</div></div></div>`}
  if(k==='howto'){h=`<div class="mbox glass howbox"><div class="ph cap">How to play<span class="r">${back}</span></div><div class="mbody how1">
   <div class="hgoal">${badge(1,22)}${badge(2,22)}${badge(3,22)}${badge(4,22)}<span><b>Earn medals: Blue, Purple, Gold.</b> Each is yours the moment you meet it, and play goes on. <b style="color:#ff4d5e">Red</b>, every system, ends the game.</span></div>
   <div class="hloop"><div><b>1</b>Upgrade colonies</div><i>→</i><div><b>2</b>Earn credits</div><i>→</i><div><b>3</b>Build ships</div><i>→</i><div><b>4</b>Claim and conquer systems</div><i class="back">↺</i></div>
@@ -81,6 +82,37 @@ const HOWTO=[
  ['factions','The factions','<h3>The factions</h3><h4 style="color:#ffd56b">Solaris · imperial court</h4><p>The last emperor, weakest in economy and arms, and the hardest faction. Start Edict I at once, keep Legitimacy high, and turn cliques into subjects with titles.</p><h4 style="color:#3ef0a0">Praxium Korva · commonwealth</h4><p>The richest power. Upgrade colonies, then bind cliques with charters and loans until they join your Union. The easiest faction to learn.</p><h4 style="color:#ff3f6f">Dexar · revolution</h4><p>Elite fleets and a race against the clock: hold your capital and enough systems at 5:00 to bank Blue, then incite uprisings and take the throne.</p><h4 style="color:#ff8a2b">Ravagers · horde</h4><p>The strongest fleet and the poorest economy. Win small fights, plunder, and bring every Nomad Clan under your oath with the Ordu.</p>'],
  ['keys','Controls','<h3>Controls</h3><div class="keys"><span><kbd>Click</kbd></span><span>Select a system or an army</span><span><kbd>Right-click</kbd> with an army selected</span><span>Move it there</span><span><kbd>Enter</kbd></span><span>Move to the target</span><span><kbd>Right-click</kbd></span><span>Cancel the target, then deselect</span><span><kbd>Drag</kbd> / <kbd>W A S D</kbd></span><span>Pan the map</span><span><kbd>Wheel</kbd> <kbd>+</kbd> <kbd>−</kbd></span><span>Zoom</span><span><kbd>Space</kbd></span><span>Pause or resume</span><span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></span><span>Game speed</span><span><kbd>Tab</kbd></span><span>Select your next army</span><span><kbd>Q</kbd> <kbd>E</kbd> <kbd>G</kbd> <kbd>L</kbd></span><span>Realm, Diplomacy, Goals and Log windows</span><span><kbd>H</kbd> <kbd>F</kbd></span><span>Centre on your capital, show the whole galaxy</span><span><kbd>M</kbd></span><span>Switch map: political or economy</span><span><kbd>F5</kbd> <kbd>F9</kbd></span><span>Quick save, quick load</span><span><kbd>Enter</kbd></span><span>Chat (multiplayer)</span><span><kbd>Esc</kbd></span><span>Cancel, deselect, or open the menu</span></div>']];
 /* ---------- saves ---------- */
+/* ---------- What's new: player-facing changelog, newest first. Add an entry for every change players can notice. ---------- */
+const CHANGES=[
+ {d:'2026-11-28',v:'1.3.0',items:[
+  'A new multiplayer screen: open a table in one click and see every open table, with the factions already taken.',
+  'Invite friends with a link that takes them straight to your table.',
+  'Pick your faction by clicking its card. Table chat sits beside it.',
+  'Reloading the page or reopening the tab puts you back at your table, even in the middle of a game.',
+  'The host can hand the host role to another player.',
+  'A player the host removes can’t come back to that table.',
+  'Online play holds up better against players trying to break it.']},
+ {d:'2026-11-26',v:'1.3.0',items:[
+  'Play on your phone: touch controls, a landscape layout, a side panel on the left and a full screen button.',
+  'On phones the side panel only appears when you select something.']},
+ {d:'2026-11-25',v:'1.3.0',items:[
+  'A new first-game tour: do each step yourself, then watch what it gives you.',
+  'A simpler home menu, with settings in the top right corner.',
+  'The Realm, Diplomacy and Goals windows no longer cover Do next or the bottom panel.',
+  'Easier to read star names, and an early warning before a raid reaches you.']},
+ {d:'2026-11-24',v:'1.3.0',items:[
+  'Play online at galacticcrisis.com, with several tables at once.',
+  'Simplified Chinese.',
+  'Real stars, placed by their true distance, with Sagittarius A* at the centre of the galaxy.']},
+ {d:'2026-11-24',v:'1.2.0',items:[
+  'Play together: up to four players on your network or online. The AI plays every faction nobody takes.',
+  'Fog of war: you only see what your systems and armies can sense.',
+  'A hands-on tutorial on your first game, and the rules on one page behind the ? button.',
+  'Medals instead of a single win: each faction has Blue, Purple and Gold goals. Red, holding every system, ends the game.',
+  'Armies that meet on a lane fight there. Only part of a huge army fights at once, and very large armies cost triple upkeep.',
+  'Right-click sends the selected army. Territory colours on the map (T), and an alarm when anyone declares war on you.']}];
+function changesHTML(){const fmt=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString(LANG==='zh'?'zh-CN':'en-GB',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
+ return CHANGES.map((c,i)=>`<div class="sect">${fmt(c.d)}<span class="cv">${c.v}</span></div><ul class="chg">${c.items.map(t=>`<li>${t}</li>`).join('')}</ul>`).join('')}
 const SKEY=id=>'gc.save.'+id;
 function readSave(id){try{const s=localStorage.getItem(SKEY(id));return s?JSON.parse(s):null}catch(e){return null}}
 function hasSaves(){return['auto','quick','1','2','3'].some(id=>{try{return!!localStorage.getItem(SKEY(id))}catch(e){return false}})}

@@ -117,7 +117,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='loadmenu'){openModal('saves','load');return}
  if(a==='savemenu'){openModal('saves','save');return}
  if(a==='settings'){openModal('settings');return}
- if(a==='howto'){openModal('howto');return}
+ if(a==='howto'){openModal('howto');return}if(a==='changes'){openModal('changes');return}
  if(a==='howtab'){howTab=el.dataset.k;drawModal();return}
  if(a==='mclose'){closeModal(true);return}
  if(a==='mback'){closeModal();return}

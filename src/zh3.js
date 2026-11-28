@@ -76,3 +76,26 @@ ZH_RE.unshift(R_('Game in progress · year '+D+'\\. Pick a faction the AI comman
 ZH_RE.unshift(R_('Game in progress · year '+D+' · paused\\. Pick a faction the AI commands to join\\.',y=>'游戏进行中 · 第 '+y+' 年 · 已暂停。选择一个由 AI 指挥的势力即可加入。'));
 Object.assign(ZH,{'Make host':'设为主持人','They choose the galaxy, start the game and can remove players. Only they can hand it back.':'由他们选择星系、开始游戏并移出玩家。只有他们能把主持人交回给你。','They leave the table and cannot come back to it. If a game is running, the AI takes command of their faction.':'他们会离开牌桌，且不能再回到这张牌桌。如果游戏在进行，AI 将接管他们的势力。','The host removed you from that table.':'主持人已把你移出那张牌桌。','The host removed you from this table.':'主持人已把你移出这张牌桌。'});
 ZH_RE.push(R_('Make '+N+' the host\\?',x=>'让 '+x+' 成为主持人？'),R_('Remove '+N+'\\?',x=>'移出 '+x+'？'));
+Object.assign(ZH,{'What’s new':'更新内容',
+ 'A new multiplayer screen: open a table in one click and see every open table, with the factions already taken.':'全新的多人游戏界面：一键开桌，并能看到所有开放的牌桌和已被选走的势力。',
+ 'Invite friends with a link that takes them straight to your table.':'用链接邀请朋友，点开即可直接来到你的牌桌。',
+ 'Pick your faction by clicking its card. Table chat sits beside it.':'点击势力卡片即可选择势力。牌桌聊天就在旁边。',
+ 'Reloading the page or reopening the tab puts you back at your table, even in the middle of a game.':'刷新页面或重新打开标签页会让你回到自己的牌桌，游戏进行中也一样。',
+ 'The host can hand the host role to another player.':'主持人可以把主持人身份交给其他玩家。',
+ 'A player the host removes can’t come back to that table.':'被主持人移出的玩家无法再回到那张牌桌。',
+ 'Online play holds up better against players trying to break it.':'在线游戏更能抵御恶意玩家的破坏。',
+ 'Play on your phone: touch controls, a landscape layout, a side panel on the left and a full screen button.':'可在手机上游玩：触控操作、横屏布局、左侧面板和全屏按钮。',
+ 'On phones the side panel only appears when you select something.':'在手机上，只有选中东西时才会出现侧边面板。',
+ 'A new first-game tour: do each step yourself, then watch what it gives you.':'全新的首局引导：每一步都由你亲手操作，再看看它带来了什么。',
+ 'A simpler home menu, with settings in the top right corner.':'更简洁的主菜单，设置移到右上角。',
+ 'The Realm, Diplomacy and Goals windows no longer cover Do next or the bottom panel.':'国土、外交和目标窗口不再遮挡“下一步建议”和底部面板。',
+ 'Easier to read star names, and an early warning before a raid reaches you.':'星系名称更易读，袭击到来前会提前警告。',
+ 'Play online at galacticcrisis.com, with several tables at once.':'可在 galacticcrisis.com 在线游玩，同时开设多张牌桌。',
+ 'Simplified Chinese.':'简体中文。',
+ 'Real stars, placed by their true distance, with Sagittarius A* at the centre of the galaxy.':'真实的恒星，按真实距离排布，银河中心是 Sagittarius A*。',
+ 'Play together: up to four players on your network or online. The AI plays every faction nobody takes.':'一起玩：最多四名玩家，局域网或在线均可。无人选择的势力由 AI 操控。',
+ 'Fog of war: you only see what your systems and armies can sense.':'战争迷雾：你只能看到自己的星系和军队能侦测到的范围。',
+ 'A hands-on tutorial on your first game, and the rules on one page behind the ? button.':'首局游戏有动手教程，? 按钮里有一页看完的规则。',
+ 'Medals instead of a single win: each faction has Blue, Purple and Gold goals. Red, holding every system, ends the game.':'用奖章取代单一胜利：每个势力都有蓝、紫、金三级目标。红章（占领所有星系）结束游戏。',
+ 'Armies that meet on a lane fight there. Only part of a huge army fights at once, and very large armies cost triple upkeep.':'在航道上相遇的军队会就地交战。庞大的军队每次只有一部分参战，超大军队需付三倍维护费。',
+ 'Right-click sends the selected army. Territory colours on the map (T), and an alarm when anyone declares war on you.':'右键派出选中的军队。地图上显示领土颜色（T），有人向你宣战时会响起警报。'});
