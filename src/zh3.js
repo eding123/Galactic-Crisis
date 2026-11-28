@@ -99,3 +99,8 @@ Object.assign(ZH,{'What’s new':'更新内容',
  'Medals instead of a single win: each faction has Blue, Purple and Gold goals. Red, holding every system, ends the game.':'用奖章取代单一胜利：每个势力都有蓝、紫、金三级目标。红章（占领所有星系）结束游戏。',
  'Armies that meet on a lane fight there. Only part of a huge army fights at once, and very large armies cost triple upkeep.':'在航道上相遇的军队会就地交战。庞大的军队每次只有一部分参战，超大军队需付三倍维护费。',
  'Right-click sends the selected army. Territory colours on the map (T), and an alarm when anyone declares war on you.':'右键派出选中的军队。地图上显示领土颜色（T），有人向你宣战时会响起警报。'});
+Object.assign(ZH,{'Calm unrest':'平息动乱','No unrest here':'这里没有动乱','Stays at 20 until Edict I':'颁布第一道法令前保持在 20',
+ 'How accepted your rule is. Higher legitimacy brings more influence and sways minor factions to your side.':'你的统治被接受的程度。正统性越高，影响力收入越多，小势力也更倾向于你。',
+ 'At 50 output is halved, at 80 nothing can be built, at 100 the system revolts. It falls over time, faster with your army there.':'达到 50 时产出减半，80 时无法建造，100 时星系叛乱。动乱会随时间下降，有你的军队驻扎时下降更快。',
+ 'Calm unrest: pay 50 credits per colony level to lower a system’s unrest by 25. The button appears on your systems that have unrest.':'平息动乱：按殖民地等级每级支付 50 信用点，使星系动乱降低 25。有动乱的星系上会出现这个按钮。'});
+ZH_RE.push(R_('Lowers unrest by 25 \\(now '+D+'\\)',n=>'动乱降低 25（当前 '+n+'）'),R_('Unrest falls at '+N,x=>x+' 的动乱下降了'));

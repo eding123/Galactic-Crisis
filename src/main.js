@@ -159,7 +159,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='loan'){cmd({a:'loan',t:+d.x},r=>done(r));return}
  if(a==='build'){cmd({a:'build',id:+d.id,x:d.x},r=>done(r));return}
  if(a==='buildordu'){cmd({a:'build',id:'ordu',x:d.c},r=>done(r));return}
- if(a==='job'){cmd({a:'job',id:+d.id,x:d.x},r=>done(r));return}
+ if(a==='job'){cmd({a:'job',id:+d.id,x:d.x},r=>done(r));return}if(a==='calm'){cmd({a:'calm',id:+d.id},r=>done(r));return}
  if(a==='split'){cmd({a:'split',id:+d.id},r=>{if(r.ok&&r.id){sel={k:'fleet',id:r.id,to:null}}done(r)});return}
  if(a==='merge'){cmd({a:'merge',id:+d.id},r=>done(r));return}
  if(a==='stop'){cmd({a:'stop',id:+d.id},r=>done(r));return}

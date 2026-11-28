@@ -523,6 +523,8 @@ function heir(id){const c=F(id);if(!c.alive)return;if(c.overlord!==SOL)makeSubje
 const COST={war:20,warC:15,title:40,mediate:25,summons:30,charter:25,guar:20,invite:20,integ:40,incite:30,manifesto:40,recog:20,tribute:20,agitate:30,restore:30,stance:10};
 function act(i,name,arg,dry){const f=G.fac[i];const r=ACT[name](f,arg);if(!r.ok||dry)return r;r.run();return r}
 const no=why=>({ok:false,why});
+// Calm unrest: pay 50 credits per colony level to lower a system's unrest by 25 (owner's rule, 2026-11-28).
+function calmUnrest(i,sid){const f=G.fac[i],s=G.sys[sid];if(!s||s.owner!==i)return no('Not yours');const lo=i===SOL&&f.edicts<1?20:0;if(s.unrest<lo+1)return no(lo?'Stays at 20 until Edict I':'No unrest here');const cost=50*s.dev;if(f.cr<cost)return no('Needs '+cost+' ₵');return{ok:true,cost:cost+' ₵',run(){f.cr-=cost;s.unrest=Math.max(lo,s.unrest-25)}}}
 const ACT={
  war(f,t){const T=G.fac[t];if(!T||!T.alive||t===f.id)return no('No target');if(atWar(f.id,t))return no('Already at war');if(G.lock)return no('Diplomacy is locked');if((G.truce[key(f.id,t)]||0)>G.t)return no('Truce for '+Math.ceil((G.truce[key(f.id,t)]-G.t)/YEAR)+' yrs');if(T.overlord===f.id||(f.id===KOR&&T.union))return no('Your own subject');if(T.sworn)return no('Sworn to the Horde');
   const c=isP(t)?COST.war:G._border[key(f.id,t)]?COST.warC:25;if(f.inf<c)return no('Needs '+c+' ◆');return{ok:true,cost:c+' ◆',run(){f.inf-=c;declareWar(f.id,t)}}},
@@ -733,6 +735,7 @@ function applyCmd0(i,c){const f=G.fac[i];if(!f||!c)return no('Unknown command');
  case'loan':{if(!G.fac[+c.t])return no('Not possible');r=act(i,'loan',{t:+c.t,amt:200},true);if(!r.ok)return r;r.run();return{ok:true,msg:'Credit line extended'}}
  case'build':{if(!['L','N','S'].includes(c.x))return no('Unknown ship');if(c.id!=='ordu'&&!G.sys[+c.id])return no('No such system');r=buildShip(i,c.id==='ordu'?'ordu':+c.id,c.x);if(!r.ok)return r;r.run();return{ok:true,msg:SHIP[c.x].name+' ship queued'+(c.id==='ordu'?' at the Ordu':''),snd:'build'}}
  case'job':{if(!['dev','sb','yard','flag'].includes(c.x)||!G.sys[+c.id])return no('Not possible');r=buildJob(i,+c.id,c.x);if(!r.ok)return r;r.run();return{ok:true,msg:'Construction started at '+G.sys[+c.id].name,snd:'build'}}
+ case'calm':{if(!G.sys[+c.id])return no('No such system');r=calmUnrest(i,+c.id);if(!r.ok)return r;r.run();return{ok:true,msg:'Unrest falls at '+G.sys[+c.id].name}}
  case'move':{const fl=mine(+c.id);if(!fl)return no('Not your army');const to=+c.to;if(!G.sys[to])return no('No such system');if(!orderMove(fl,to))return no('No route to that system');fl.claim=null;return{ok:true}}
  case'stop':{const fl=mine(+c.id);if(!fl)return no('Not your army');fl.path=[];fl.claim=null;return{ok:true,msg:'Route cancelled'}}
  case'split':{const fl=mine(+c.id);if(!fl||fl.mv)return no('Army must be stationary');const n=mkFleet(i,fl.at,{},'home');for(const k of['L','N','S']){const m=Math.floor(fl.n[k]/2);n.n[k]=m;fl.n[k]-=m}if(tot(n)<1){for(const k of['L','N','S'])fl.n[k]+=n.n[k];G.fleets=G.fleets.filter(x=>x!==n);return no('Too small to split')}return{ok:true,msg:'Army split',id:n.id}}
