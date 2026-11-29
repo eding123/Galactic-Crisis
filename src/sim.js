@@ -237,6 +237,8 @@ function declareWar(a,b,silent,noAllies){if(a===b||a<0||b<0||atWar(a,b))return f
  }
  return true}
 function makePeace(a,b,silent){if(!atWar(a,b))return;delete G.war[key(a,b)];G.truce[key(a,b)]=G.t+90;if(!silent&&(isP(a)||isP(b)))log(G.fac[a].name+' and '+G.fac[b].name+' make peace.','peace',-1,[a,b])}
+// Paying for peace: 100 credits, +10 per system they hold, +10 per War Score point you are behind.
+function peacePrice(i,t){return 100+10*ownList(t).length+10*Math.max(0,-warScore(i,t))}
 function warScore(p,c){const w=G.war[key(p,c)];if(!w)return 0;let s=60*w.took[p]/Math.max(1,w.n[c])-60*w.took[c]/Math.max(1,w.n[p]);
  if(w.cap[c]>=0&&G.sys[w.cap[c]].owner===p)s+=25;if(w.cap[p]>=0&&G.sys[w.cap[p]].owner===c)s-=25;
  s+=15*clamp((w.kill[p]-w.kill[c])/Math.max(150,Math.min(w.str[p],w.str[c])),-1,1);return clamp(Math.round(s),-100,100)}
@@ -529,6 +531,9 @@ const ACT={
  war(f,t){const T=G.fac[t];if(!T||!T.alive||t===f.id)return no('No target');if(atWar(f.id,t))return no('Already at war');if(G.lock)return no('Diplomacy is locked');if((G.truce[key(f.id,t)]||0)>G.t)return no('Truce for '+Math.ceil((G.truce[key(f.id,t)]-G.t)/YEAR)+' yrs');if(T.overlord===f.id||(f.id===KOR&&T.union))return no('Your own subject');if(T.sworn)return no('Sworn to the Horde');
   const c=isP(t)?COST.war:G._border[key(f.id,t)]?COST.warC:25;if(f.inf<c)return no('Needs '+c+' ◆');return{ok:true,cost:c+' ◆',run(){f.inf-=c;declareWar(f.id,t)}}},
  peace(f,arg){const t=arg.t,dem=arg.dem||'white';if(!atWar(f.id,t))return no('Not at war');if(G.lock)return no('Diplomacy is locked');const T=G.fac[t];const sc=warScore(f.id,t);const age=G.t-G.war[key(f.id,t)].t0;
+  // Owner's rules 2026-11-28: no white peace in a war's first 2 years unless War Score 10+; paying for peace works any time.
+  if(dem==='buy'){const price=peacePrice(f.id,t);if(f.cr<price)return no('Needs '+price+' ₵');return{ok:true,cost:price+' ₵',run(){f.cr-=price;T.cr+=price;makePeace(f.id,t)}}}
+  if(dem==='white'&&age<2*YEAR&&sc<10)return no('Too early: '+Math.ceil(2*YEAR-age)+' s left, or War Score 10+');
   if(isP(t)){const ok=sc>=5||age>=108;if(!ok)return no(T.name+' refuses (score '+sc+')');return{ok:true,score:sc,run(){makePeace(f.id,t)}}}
   const costD={white:0,subject:80,union:50,recog:20,tribute:30}[dem];if(dem==='union'&&f.id!==KOR)return no('Korva only');if(dem==='subject'&&f.id===KOR)return no('Korva takes members, not subjects');if(dem==='recog'&&f.id!==DEX)return no('Dexar only');if(dem==='union'&&T.dep<30)return no('Dependence below 30');
   const acc=dem==='white'?(sc>=0||(sc>=-10&&age>=54)):sc-costD>=0;if(!acc)return no('Refused: War Score '+sc+(costD?' (needs '+costD+')':''));
@@ -574,6 +579,7 @@ const ACT={
  plunder(f,flid){if(f.id!==RAV)return no('');const fl=G.fleets.find(x=>x.id===flid);if(!fl||fl.own!==f.id||fl.mv)return no('Fleet must be stationary');const s=G.sys[fl.at];if(s.owner<0||!atWar(RAV,s.owner))return no('Must be at war with the owner');if(hostileArmed(s.id,RAV))return no('Enemy forces present');if(s.plT>G.t)return no('Plundered recently');if(fl.pl)return no('Already plundering');const amt=Math.round(4*DEV_OUT[s.dev]*(s.hub?1.25:1));
   return{ok:true,score:amt,cost:'+'+amt+' ₵',run(){fl.pl={sid:s.id,end:G.t+5,amt}}}},
  tribute(f,t){if(f.id!==RAV)return no('');const T=G.fac[t];if(T.kind!=='clique'||!T.alive||T.arch==='nomad')return no('Not eligible');if(atWar(RAV,t))return no('At war: win it instead');if(T.overlord>=0||T.union)return no('Already bound');if(!nearFac(RAV,t,3)&&!G.fleets.some(fl=>fl.own===RAV&&fl.at>=0&&ownList(t).some(x=>within(fl.at,3).has(x))))return no('No Ravager force within 3 jumps');if(f.inf<20)return no('Needs 20 ◆');if(G.lock)return no('Locked');
+  const op=opinion(t,RAV);if(op<=-30)return no('Their opinion of you is '+op+': needs above -30');
   const sc=Math.round(f.dread-30+clamp(20*(f.mil/Math.max(50,T.mil)-1),-40,40));return{ok:sc>=0,score:sc,cost:'20 ◆',why:sc<0?'Would refuse (score '+sc+')':'',run(){f.inf-=20;makeSubject(t,RAV,'tribute')}}},
  oath(f,t){if(f.id!==RAV)return no('');const T=G.fac[t];if(T.arch!=='nomad'||!T.alive||T.sworn)return no('Not an unsworn clan');const o=ordu();if(!o)return no('The Ordu is gone');if(f.oath)return no('A ceremony is under way');const home=T.cap;if(o.at!==home||o.mv)return no('The Ordu must be at the clan home');if(hostileArmed(home,RAV)&&!atWar(RAV,t))return no('Enemies present');
   const chal=T.chal>G.t,subj=T.overlord===RAV;const gift=f.dread>=40&&f.cr>=150;if(!chal&&!subj&&!gift)return no(f.dread<40?'Break their warband first, or reach Dread 40':'Needs 150 ₵ for gifts');if(G.lock)return no('Locked');
@@ -730,7 +736,7 @@ function applyCmd0(i,c){const f=G.fac[i];if(!f||!c)return no('Unknown command');
  const mine=id=>G.fleets.find(x=>x.id===id&&x.own===i);let r;
  switch(c.a){
  case'act':{if(typeof c.n!=='string'||!Object.prototype.hasOwnProperty.call(ACT,c.n)||c.n==='peace'||c.n==='loan')return no('Unknown action');if(!(c.x==null||typeof c.x==='number'||(typeof c.x==='string'&&c.x.length<=3)))return no('Not a valid target');r=act(i,c.n,typeof c.x==='string'&&/^\d+$/.test(c.x)?+c.x:c.x,true);if(!r.ok)return r;r.run();return c.n==='oath'?{ok:true,msg:'The oath ceremony begins. Keep the Ordu there for 1 year.'}:{ok:true}}
- case'peace':{const t=+c.t;if(!G.fac[t]||!['white','subject','union','recog','tribute'].includes(c.dem||'white'))return no('Not possible');if(isP(t)&&isH(t)&&t!==i){if(!atWar(i,t))return no('Not at war');if(G.lock)return no('Diplomacy is locked');if(G.cards.some(k=>k.kind==='peace'&&k.from===i&&k.to===t))return no('Proposal already sent');addCard({kind:'peace',from:i,to:t,human:true,dur:30});return{ok:true,msg:'Peace proposal sent to '+G.fac[t].name}}
+ case'peace':{const t=+c.t;if(!G.fac[t]||!['white','subject','union','recog','tribute','buy'].includes(c.dem||'white'))return no('Not possible');if(c.dem==='buy'&&isP(t)&&isH(t))return no('Not possible');if(isP(t)&&isH(t)&&t!==i){if(!atWar(i,t))return no('Not at war');if(G.lock)return no('Diplomacy is locked');if(G.cards.some(k=>k.kind==='peace'&&k.from===i&&k.to===t))return no('Proposal already sent');addCard({kind:'peace',from:i,to:t,human:true,dur:30});return{ok:true,msg:'Peace proposal sent to '+G.fac[t].name}}
   r=act(i,'peace',{t,dem:c.dem||'white'},true);if(!r.ok)return r;r.run();return{ok:true,msg:'Peace signed'}}
  case'loan':{if(!G.fac[+c.t])return no('Not possible');r=act(i,'loan',{t:+c.t,amt:200},true);if(!r.ok)return r;r.run();return{ok:true,msg:'Credit line extended'}}
  case'build':{if(!['L','N','S'].includes(c.x))return no('Unknown ship');if(c.id!=='ordu'&&!G.sys[+c.id])return no('No such system');r=buildShip(i,c.id==='ordu'?'ordu':+c.id,c.x);if(!r.ok)return r;r.run();return{ok:true,msg:SHIP[c.x].name+' ship queued'+(c.id==='ordu'?' at the Ordu':''),snd:'build'}}

@@ -110,3 +110,9 @@ ZH_RE.push(R_('Oath under way: '+D+' s left',n=>'誓约进行中：还剩 '+n+' 
 Object.assign(ZH,{'The oath ceremony begins. Keep the Ordu there for 1 year.':'誓约仪式开始。让斡鲁朵在那里停留 1 年。'});
 Object.assign(ZH,{'Online tables work wherever you play: on itch.io and in the downloaded game file too. Reloading before you pick a faction keeps your table.':'在任何地方都能加入在线牌桌：itch.io 和下载的游戏文件也可以。选择势力之前刷新页面也不会丢失牌桌。'});
 Object.assign(ZH,{'After leaving an online game, the players bar no longer stays on screen in a single-player game.':'离开在线游戏后，单人游戏中不再残留玩家栏。'});
+Object.assign(ZH,{'Pay for peace':'花钱求和','They take your credits and end the war now':'他们收下你的信用点，立即结束战争',
+ 'Both sides keep what they hold. Not in the first 2 years unless your War Score is 10+':'双方保留现有领土。战争前 2 年内不可，除非你的战争分数达到 10+',
+ 'They become your Tributary. Needs their opinion of you above -30':'他们成为你的朝贡国。需要他们对你的好感高于 -30',
+ 'White peace is no longer possible in the first 2 years of a war, unless you are clearly winning (War Score 10+). New: Pay for peace ends a war at once for credits.':'战争前 2 年内不能再提出白色和平，除非你明显占优（战争分数 10+）。新增：花钱求和，用信用点立即结束战争。',
+ 'Ravager tribute demands now need the faction’s opinion of the Ravagers to be above -30.':'劫掠者索取贡品时，对方对劫掠者的好感需高于 -30。'});
+ZH_RE.push(R_('Too early: '+D+' s left, or War Score 10\+',n=>'为时过早：还剩 '+n+' 秒，或战争分数达到 10+'),R_('Their opinion of you is '+D+': needs above -30',n=>'他们对你的好感为 '+n+'：需要高于 -30'));

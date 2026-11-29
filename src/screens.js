@@ -85,6 +85,8 @@ const HOWTO=[
 /* ---------- What's new: player-facing changelog, newest first. Add an entry for every change players can notice. ---------- */
 const CHANGES=[
  {d:'2026-11-28',v:'1.3.0',items:[
+  'White peace is no longer possible in the first 2 years of a war, unless you are clearly winning (War Score 10+). New: Pay for peace ends a war at once for credits.',
+  'Ravager tribute demands now need the faction’s opinion of the Ravagers to be above -30.',
   'After leaving an online game, the players bar no longer stays on screen in a single-player game.',
   'Online tables work wherever you play: on itch.io and in the downloaded game file too. Reloading before you pick a faction keeps your table.',
   'The Ravagers can unify a clan they made their subject: bring the Ordu to its home and hold the Clan oath. The oath button is back on the Ordu’s panel.',
