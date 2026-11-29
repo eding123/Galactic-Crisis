@@ -117,3 +117,4 @@ Object.assign(ZH,{'Pay for peace':'花钱求和','They take your credits and end
  'Ravager tribute demands now need the faction’s opinion of the Ravagers to be above -30.':'劫掠者索取贡品时，对方对劫掠者的好感需高于 -30。'});
 ZH_RE.push(R_('Too early: '+D+' s left, or War Score 10\+',n=>'为时过早：还剩 '+n+' 秒，或战争分数达到 10+'),R_('Their opinion of you is '+D+': needs above -30',n=>'他们对你的好感为 '+n+'：需要高于 -30'));
 Object.assign(ZH,{'On smaller screens the goal box at the top right no longer overlaps its own text.':'在较小的屏幕上，右上角的目标框不再与自身文字重叠。'});
+Object.assign(ZH,{'Discord':'Discord','Report bugs, find players, follow updates':'报告问题、寻找玩家、关注更新','New: a Discord link on the title screen, next to What’s new. Join to report bugs, find players and follow updates.':'新增：标题画面“更新内容”旁有 Discord 链接。加入即可报告问题、寻找玩家并关注更新。'});
