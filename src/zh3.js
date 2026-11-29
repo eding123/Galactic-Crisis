@@ -116,3 +116,4 @@ Object.assign(ZH,{'Pay for peace':'花钱求和','They take your credits and end
  'White peace is no longer possible in the first 2 years of a war, unless you are clearly winning (War Score 10+). New: Pay for peace ends a war at once for credits.':'战争前 2 年内不能再提出白色和平，除非你明显占优（战争分数 10+）。新增：花钱求和，用信用点立即结束战争。',
  'Ravager tribute demands now need the faction’s opinion of the Ravagers to be above -30.':'劫掠者索取贡品时，对方对劫掠者的好感需高于 -30。'});
 ZH_RE.push(R_('Too early: '+D+' s left, or War Score 10\+',n=>'为时过早：还剩 '+n+' 秒，或战争分数达到 10+'),R_('Their opinion of you is '+D+': needs above -30',n=>'他们对你的好感为 '+n+'：需要高于 -30'));
+Object.assign(ZH,{'On smaller screens the goal box at the top right no longer overlaps its own text.':'在较小的屏幕上，右上角的目标框不再与自身文字重叠。'});

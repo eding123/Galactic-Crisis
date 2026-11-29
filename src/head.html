@@ -132,6 +132,8 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--lin
 .gw-to{display:flex;align-items:center;gap:4px;margin-left:6px;color:var(--mute)}.gw-c{color:var(--ink2);overflow:hidden;text-overflow:ellipsis}.gw-v{margin-left:auto;padding-left:10px;font-variant-numeric:tabular-nums}
 .gw small{display:block;color:var(--mute);font-size:12px}
 .gw-now>b{font-size:16px;font-weight:700}
+/* narrow screens: medal name, arrow and number keep their size; only the goal text shortens (with …) */
+.gw-now>:first-child,.gw-now>b,.gw-to,.gw-v{flex-shrink:0}.gw-now>.gw-c{min-width:0;flex:0 1 auto;display:block}
 .gw-next{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .gw-c{display:flex;justify-content:space-between;gap:10px;margin-top:4px;font-size:13.5px}
 .gw-c b{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -650,7 +652,7 @@ ul.chg{margin:0 0 6px;padding-left:20px;color:var(--ink2);line-height:1.5}ul.chg
 .spin{width:32px;height:32px;margin:16px auto 4px;border:3px solid var(--line2);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
 /* ================= smaller screens ================= */
 @media (max-width:1599px){#tnav kbd{display:none}#tnav button{padding:0 10px}.rs{padding:0 9px 0 8px}#win{right:354px;top:118px;width:min(400px,calc(100vw - 986px));max-height:calc(100% - 130px)}#log{display:none}.seat .stats{grid-template-columns:1fr}}
-@media (max-width:1365px){.tid div{display:none}.rs:nth-child(5){display:none}#goal{width:250px}#next{width:300px}#mini{width:180px}.ab{min-width:96px}}
+@media (max-width:1365px){.tid div{display:none}.rs:nth-child(5){display:none}#goal{width:300px}#next{width:300px}#mini{width:180px}.ab{min-width:96px}}
 @media (max-height:820px){#mp,#lobby{padding:20px 28px}.mplan{min-height:200px}.empty{padding:14px 10px}.empty.radar i{width:56px;height:56px}#mini{height:150px}#info{min-height:150px}.ab{min-height:44px;padding:4px 10px}}
 @media (max-height:800px){.fcard p{display:none}.sgrid{margin-top:10px}.launch{min-height:46px;margin-top:10px}}
 /* ---------- phones (landscape): the map gets the screen; panels shrink; Do next folds into a button ---------- */
