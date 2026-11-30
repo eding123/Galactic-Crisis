@@ -472,6 +472,38 @@ function resetRoom(r) {
   if (DEDICATED) rooms.delete(r.id); else { r.open = false; r.name = SERVER_NAME; }
 }
 
+/* ---------- leaderboard: fastest red medals, one list per galaxy size (dedicated server only) ---------- */
+const LB_FILE = () => path.join(SAVE_DIR, 'leaderboard.json'), LB_KEEP = 100, LB_PER_IP_DAY = 10;
+const LB_SIZES = ['classic', 'large', 'vast'], LB_FACS = ['sol', 'kor', 'dex', 'rav'];
+let LB = null; const lbHits = new Map();
+function lbLoad() { if (LB) return LB; try { LB = JSON.parse(fs.readFileSync(LB_FILE(), 'utf8')); } catch (e) { LB = {}; } for (const k of LB_SIZES) if (!Array.isArray(LB[k])) LB[k] = []; return LB; }
+function lbSave() { try { fs.mkdirSync(SAVE_DIR, { recursive: true }); const tmp = LB_FILE() + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(LB)); fs.renameSync(tmp, LB_FILE()); } catch (e) { console.error('leaderboard save failed', e.message); } }
+function leaderboard(req, res, sec) {
+  const hd = Object.assign({ 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type' }, sec);
+  const out = (code, o) => { res.writeHead(code, hd); res.end(JSON.stringify(o)); };
+  if (req.method === 'OPTIONS') { res.writeHead(204, hd); res.end(); return; }
+  const L = lbLoad();
+  if (req.method === 'GET') { const z = new URL(req.url, 'http://x').searchParams.get('size'); const pub = l => l.slice(0, 50).map(({ gid, ...e }) => e); out(200, LB_SIZES.includes(z) ? { size: z, list: pub(L[z]) } : { sizes: Object.fromEntries(LB_SIZES.map(k => [k, pub(L[k])])) }); return; }
+  if (req.method !== 'POST') { out(405, { ok: false }); return; }
+  let body = ''; req.on('data', d => { body += d; if (body.length > 2000) req.destroy(); });
+  req.on('end', () => {
+    let d; try { d = JSON.parse(body); } catch (e) { out(400, { ok: false, why: 'Bad request' }); return; }
+    const ip = clientIp(req), day = new Date().toISOString().slice(0, 10), hk = ip + ':' + day, n = lbHits.get(hk) || 0;
+    if (n >= LB_PER_IP_DAY) { out(429, { ok: false, why: 'Too many results today. Try again tomorrow.' }); return; }
+    const name = String(d.name || '').replace(/[\u0000-\u001f<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+    const years = Math.round(+d.years * 10) / 10;
+    if (!name || !LB_SIZES.includes(d.size) || !LB_FACS.includes(d.fac) || !(years > 0 && years < 10000)) { out(400, { ok: false, why: 'Not a valid result' }); return; }
+    const gid = String(d.gid || '').slice(0, 40);
+    const list = L[d.size];
+    if (gid && list.some(e => e.gid === gid)) { out(200, { ok: false, why: 'This game is already on the leaderboard' }); return; }
+    lbHits.set(hk, n + 1); if (lbHits.size > 5000) lbHits.clear();
+    const e = { name, years, fac: d.fac, mode: d.mode === 'online' ? 'online' : 'solo', date: day, gid };
+    list.push(e); list.sort((a, b) => a.years - b.years || (a.date < b.date ? -1 : 1));
+    const rank = list.indexOf(e) + 1; L[d.size] = list.slice(0, LB_KEEP); lbSave();
+    out(200, { ok: true, rank: rank <= LB_KEEP ? rank : 0 });
+  });
+}
+
 /* ---------- HTTP ---------- */
 const lan = new Map();
 const server = http.createServer((req, res) => {
@@ -484,6 +516,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, Object.assign({ 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }, sec)); res.end(JSON.stringify(info)); return;
   }
   if (u === '/api/lan') { const now = Date.now(); for (const [k, v] of lan) if (now - v.seen > 7000) lan.delete(k); res.writeHead(200, Object.assign({ 'Content-Type': 'application/json' }, sec)); res.end(JSON.stringify([...lan.values()])); return; }
+  if (u === '/api/lb' && DEDICATED) { leaderboard(req, res, sec); return; }
   if (u === '/health') { res.writeHead(200); res.end('ok'); return; }
   if (u === '/favicon.ico' || u === '/icon.svg') { res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' }); res.end(ICON_SVG); return; }
   res.writeHead(404); res.end();

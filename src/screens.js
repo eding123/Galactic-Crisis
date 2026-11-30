@@ -12,6 +12,7 @@ function renderTitle(){const last=latestSave(),fresh=!last&&!tutSeen();
   ${last?`<button class="pri" data-a="continue">Continue<small>${esc(last.meta.name)} · year ${last.meta.year}</small></button>`:''}
   <button class="${last||fresh?'':'pri'}" data-a="single">Singleplayer</button>
   <button data-a="mpmenu">Multiplayer</button>
+  <button data-a="leaders">Leaderboard</button>
   ${fresh?'':tut}
  </nav></div><div class="corner"><button class="help" data-a="howto" aria-label="How to play" data-tt="How to play" data-td="Controls and rules on one page">?</button><button class="help" data-a="settings" aria-label="Settings" data-tt="Settings" data-td="Sound, speed, language and more"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><div class="ver">${VERSION} · <span class="lnk" data-a="changes" role="button" tabindex="0">What’s new</span> · <a class="lnk" href="https://discord.gg/SCwhWvbm3h" target="_blank" rel="noopener" data-tt="Discord" data-td="Report bugs, find players, follow updates">Discord</a></div>`;show('title')}
 /* ---------- setup ---------- */
@@ -60,6 +61,7 @@ function drawModal(){const[k,arg]=mstack[mstack.length-1];const m=$('#modal');co
   <div class="sect">Display</div><div class="set"><label>Language</label><div class="seg" style="grid-column:2/4"${langLocked()?' data-tt="Language" data-td="Switching language reloads the page. Change it from the title screen."':''}><button data-a="lang" data-v="en" aria-pressed="${LANG==='en'}"${langLocked()?' disabled':''}>English</button><button data-a="lang" data-v="zh" aria-pressed="${LANG==='zh'}"${langLocked()?' disabled':''}>简体中文</button></div></div>${sg('uiScale','Interface size',[[0.9,'90%'],[1,'100%'],[1.15,'115%'],[1.3,'130%']])}
   <div class="sect">Gameplay</div>${sg('edge','Edge scrolling',[[true,'On'],[false,'Off']])}${sg('autosave','Autosave every 3 years',[[true,'On'],[false,'Off']])}
   <div class="mrow">${back}</div></div></div>`}
+ if(k==='leaders'){h=`<div class="mbox glass" style="width:min(620px,94vw)"><div class="ph cap">Leaderboard</div><div class="mbody scroll"><h2>Leaderboard</h2>${lbHTML()}<div class="mrow">${back}</div></div></div>`}
  if(k==='changes'){h=`<div class="mbox glass" style="width:min(640px,92vw)"><div class="ph cap">What’s new</div><div class="mbody scroll"><h2>What’s new</h2>${changesHTML()}<div class="mrow">${back}</div></div></div>`}
  if(k==='howto'){h=`<div class="mbox glass howbox"><div class="ph cap">How to play<span class="r">${back}</span></div><div class="mbody how1">
   <div class="hgoal">${badge(1,22)}${badge(2,22)}${badge(3,22)}${badge(4,22)}<span><b>Earn medals: Blue, Purple, Gold.</b> Each is yours the moment you meet it, and play goes on. <b style="color:#ff4d5e">Red</b>, every system, ends the game.</span></div>
@@ -85,6 +87,7 @@ const HOWTO=[
 /* ---------- What's new: player-facing changelog, newest first. Add an entry for every change players can notice. ---------- */
 const CHANGES=[
  {d:'2026-11-30',v:'1.3.0',items:[
+  'New: a leaderboard of the fastest red medals, one list per galaxy size. Win the red medal while online to add your name. Open it from the title screen.',
   'Enemy armies now have a red outline and a red number.',
   'After proposing peace to another player, you must wait 5 years before proposing again.',
   'Tutorial: the ring now circles only your army, not the star next to it.',
@@ -154,6 +157,21 @@ function writeSave(id){const G=SIMG;if(NET.on||!G||G.demo||G.over)return false;t
 function loadSave(id){const d=readSave(id);if(!d)return toast('That save is empty',true);G=d.G;R=rngMake(G.seed);buildCfg(G.size||'classic');R=rngMake(G.seed+Math.floor(G.t));normalizeG();refresh();economySec();fogSec();const sg=G;sel=null;hover=null;panel={k:'realm'};terr.sig='';lastEvN=G.evn||0;lastPhase=G.phase;seenCards=new Set(G.cards.map(c=>c.id));
  if(modalOpen()){mstack=[];$('#modal').classList.add('hidden');$('#modal').innerHTML='';pausedFrom=null}sg.speed=0;useSim(sg);enterGame();if(d.cam)cam={...d.cam};renderUI();toast('Game loaded: year '+Math.floor(G.t/YEAR)+'. Paused.')}
 /* ---------- results ---------- */
+/* ---------- leaderboard: fastest red medals, one list per galaxy size, kept on galacticcrisis.com ---------- */
+const LBAPI=()=>LS.get('gc.lbapi','')||(location.hostname==='galacticcrisis.com'?'':'https://galacticcrisis.com')+'/api/lb';
+const lbYears=()=>Math.round(G.t/YEAR*10)/10;
+let LBDATA=null,LBERR=false,LBSIZE='classic';
+function lbBox(){const me=H_();return`<div class="lbsend" id="lbsend"><p>Send your time to the leaderboard? <b>${lbYears()} years</b> · ${SIZES[G.size].label} galaxy · ${esc(G.fac[me].name)}</p><div class="lbrow"><input id="lbname" class="inp" maxlength="20" placeholder="Your name" value="${esc(myName())}" autocomplete="off" spellcheck="false"><button class="btn pri" data-a="lbsend">Send</button><button class="btn" data-a="lbskip">No thanks</button></div><p class="lbmsg" id="lbmsg"></p></div>`}
+function lbSend(){const el=$('#lbname'),msg=$('#lbmsg');const name=(el&&el.value||'').trim();if(!name){msg.textContent='Type a name first.';el&&el.focus();return}LS.set('gc.name',name);
+ const me=H_(),btn=$('[data-a=lbsend]');btn.disabled=true;msg.textContent='Sending…';
+ fetch(LBAPI(),{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name,years:lbYears(),size:G.size,fac:G.fac[me].key,mode:NET.on?'online':'solo',gid:G.seed+'-'+me+'-'+Math.round(G.t)})}).then(r=>r.json()).then(r=>{
+  if(r.ok){G.lbSent=true;LBDATA=null;setH($('#lbsend'),`<p>${r.rank?'Sent. You are number '+r.rank+' on the '+SIZES[G.size].label+' leaderboard.':'Sent. Not in the top 100 this time.'}</p><div class="lbrow"><button class="btn" data-a="leaders" data-v="${G.size}">Show leaderboard</button></div><p class="lbmsg"></p>`)}
+  else{btn.disabled=false;msg.textContent=r.why||'Could not send.'}}).catch(()=>{btn.disabled=false;msg.textContent='Can’t reach the leaderboard. You need to be online.'})}
+function lbFetch(){LBERR=false;fetch(LBAPI()).then(r=>r.json()).then(r=>{LBDATA=r.sizes||{};if(mstack.length&&mstack[mstack.length-1][0]==='leaders')drawModal()}).catch(()=>{LBERR=true;if(mstack.length&&mstack[mstack.length-1][0]==='leaders')drawModal()})}
+function lbHTML(){const tabs=`<div class="seg">${Object.keys(SIZES).map(k=>`<button data-a="lbsize" data-v="${k}" aria-pressed="${k===LBSIZE}">${SIZES[k].label}</button>`).join('')}</div>`;
+ let body;if(LBERR)body='<p class="sub">Can’t reach the leaderboard. You need to be online.</p>';else if(!LBDATA)body='<p class="sub">Loading…</p>';else{const L=LBDATA[LBSIZE]||[];
+  body=L.length?`<div class="lbt">${L.map((e,i)=>{const P=PDEF[PK.indexOf(e.fac)]||PDEF[0];return`<div class="lbr"><span class="lbn num">${i+1}</span><b class="lbname">${esc(e.name)}</b><span class="lbf" style="color:${P.color}">${emb(P.key,P.color,18)}${esc(P.name)}</span><span class="lby num">${e.years} yrs</span><span class="lbm">${e.mode==='online'?'Online':'Solo'}</span></div>`}).join('')}</div>`:'<p class="sub">No red medals on this size yet. Be the first.</p>'}
+ return`<p class="sub">Fewest years to win the red medal: every system in the galaxy.</p><div class="lbtabs">${tabs}</div>${body}`}
 function showResults(){if(!G.res)G.res=evalTiers(true);const me=H_();const R_=G.res[me];
  const win=G.winner===me,lost=G.winner>=0&&G.winner!==me,fell=me>=0&&!G.fac[me].alive;
  const head=win?'Total victory':lost?esc(G.fac[G.winner].name)+' controls the galaxy':fell?'Your faction falls':R_.tier?'You finish with '+TIERN[R_.tier]:'No medal';
@@ -163,7 +181,7 @@ function showResults(){if(!G.res)G.res=evalTiers(true);const me=H_();const R_=G.
  const rows=order.map((i,k)=>{const f=G.fac[i],t=G.res[i];return`<div class="rrow ${i===me?'you':''}" style="--c:${f.color};animation-delay:${0.15+k*0.12}s">${emb(f.key,f.color,32)}<b>${esc(f.name)}</b><span class="sub"${tipA(f.name,f.alive?'Economy rank '+t.er+', military rank '+t.mr:'Destroyed')}>${f.alive?ownList(i).length+' systems':'Destroyed'}</span><span class="rt" style="color:${TIERC[t.tier]}">${badge(t.tier,24)}${TIERN[t.tier]}</span></div>`}).join('');
  const btns=NET.on?`<button class="btn pri" data-a="mplobby" ${NET.host?'':'disabled'}${tipA('Lobby',NET.host?'Back to the table with everyone':'Waiting for the host to reopen the lobby')}>Back to the lobby</button><button class="btn" data-a="mpleave">Leave</button>`:`<button class="btn pri" data-a="again">Play again</button><button class="btn" data-a="newgame">New game</button><button class="btn" data-a="totitle">Main menu</button>`;
  $('#results').innerHTML=`<div class="res"><div class="rhead"><small>${Math.floor(G.t/YEAR)} years · ${SIZES[G.size].label} galaxy</small><h1 style="color:${win?'var(--gold)':lost||fell?'var(--bad)':'#fff'}">${head}</h1>${line?`<p>${line}</p>`:''}</div>
- <div class="rbody"><div class="rank">${rows}</div><div class="rchart"><div class="rct">Systems held</div><canvas id="hist"></canvas><div class="legend">${[0,1,2,3].map(i=>`<span><i style="background:${G.fac[i].color}"></i>${esc(G.fac[i].name)}</span>`).join('')}</div></div></div>
+ ${win&&!G.demo?lbBox():''}<div class="rbody"><div class="rank">${rows}</div><div class="rchart"><div class="rct">Systems held</div><canvas id="hist"></canvas><div class="legend">${[0,1,2,3].map(i=>`<span><i style="background:${G.fac[i].color}"></i>${esc(G.fac[i].name)}</span>`).join('')}</div></div></div>
  <div class="rbtns">${btns}</div></div>`;
  show('results');$('#hud').classList.add('hidden');if(!NET.on)try{localStorage.removeItem(SKEY('auto'))}catch(e){}
  AU.play(win||(G.winner<0&&R_.tier>0)?'victory':'defeat');requestAnimationFrame(drawHist)}
