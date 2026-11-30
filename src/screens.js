@@ -85,6 +85,7 @@ const HOWTO=[
 /* ---------- What's new: player-facing changelog, newest first. Add an entry for every change players can notice. ---------- */
 const CHANGES=[
  {d:'2026-11-29',v:'1.3.0',items:[
+  'The tour no longer tells you the game runs fast while you watch.',
   'In Chinese, the minor factions now have Chinese names too.',
   'In Chinese, every star now has a Chinese name.',
   'In Chinese, the four powers now have Chinese names, and the title line is new.',
@@ -234,7 +235,7 @@ function touchText(h){if(!TOUCH)return h;if(matchMedia('(max-height:500px) and (
 function tutCard(){const S=TSTEPS[TUT.i],i=TUT.i,ph=TUT.ph,last=i===TSTEPS.length-1;
  const dots=TSTEPS.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('');
  const hint=ph==='do'&&S.hint?S.hint():null;
- const body=ph==='done'?S.done():ph==='watch'?`<p class="big">${S.watch.msg()}</p><p class="tsm">The game runs fast while you watch.</p>`:S.b()+(hint?`<p class="thint">${hint}</p>`:'');
+ const body=ph==='done'?S.done():ph==='watch'?`<p class="big">${S.watch.msg()}</p>`:S.b()+(hint?`<p class="thint">${hint}</p>`:'');
  const foot=ph==='do'&&S.wait?`<span class="tw">Your move</span><button class="tlink" data-a="tutnext">Skip step</button>`:ph==='watch'?`<span class="tw">Watch</span>`:`<button class="btn pri" data-a="tutnext">${last?'Play':'Next'}</button>`;
  return`<div class="tdots">${dots}</div><h3>${ph==='done'?'<span class="tok">✓</span> ':''}${S.t()}</h3><div class="tbody">${body}</div><div class="tb">${last?'':'<button class="tlink" data-a="tutskip">Skip tour</button>'}${foot}</div>`}
 function tutGo(i){if(!TUT)return;if(i>=TSTEPS.length){tutEnd(true);return}TUT.i=i;TUT.ph='do';const S=TSTEPS[i];if(S.wait&&sel&&sel.k==='sys')sel=null;if(S.go)S.go();if(S.skip&&S.skip()){tutGo(i+1);return}
