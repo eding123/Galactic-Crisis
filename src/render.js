@@ -122,13 +122,13 @@ function draw(){if(!bgC||!W)return;const t=performance.now()/1000;
 }
 function rrect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 // An army is a small badge: faction colour, strength, and an arrow while it travels.
-function drawFleet(fl,x,y,ang,isSel,moving){const c=fcol(fl.own);const mine=fl.own===H_();const v=Math.round(strF(fl));
+function drawFleet(fl,x,y,ang,isSel,moving){const c=fcol(fl.own);const mine=fl.own===H_();const foe=!mine&&atWar(fl.own,H_());const v=Math.round(strF(fl));
  ctx.font=`700 ${mine?12:11}px ${FONT}`;const tw=ctx.measureText(String(v)).width;const h=mine?18:16,cw=h-8;const w=cw+tw+13;
  const bx=moving?x-w/2:x,by=y-h/2;
  if(moving){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.beginPath();ctx.moveTo(w/2+10,0);ctx.lineTo(w/2+3,-5.5);ctx.lineTo(w/2+3,5.5);ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.restore()}
- rrect(bx,by,w,h,4);ctx.fillStyle=mine?'rgba(13,20,36,0.96)':'rgba(13,20,36,0.86)';ctx.fill();ctx.lineWidth=isSel?2:1;ctx.strokeStyle=isSel?'#ffffff':mine?c:rgba(c,0.6);ctx.stroke();
+ rrect(bx,by,w,h,4);ctx.fillStyle=mine?'rgba(13,20,36,0.96)':'rgba(13,20,36,0.86)';ctx.fill();ctx.lineWidth=isSel||foe?2:1;ctx.strokeStyle=isSel?'#ffffff':foe?'#ff4d55':mine?c:rgba(c,0.6);ctx.stroke();
  rrect(bx+4,by+4,cw,h-8,2);ctx.fillStyle=c;ctx.fill();if(fl.n.F>0.01){ctx.fillStyle='#050912';ctx.beginPath();ctx.arc(bx+4+cw/2,by+h/2,1.7,0,7);ctx.fill()}
- ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=mine?'#fff':'rgba(220,228,245,0.85)';ctx.fillText(String(v),bx+cw+8,by+h/2+0.5);
+ ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=mine?'#fff':foe?'#ff8a8f':'rgba(220,228,245,0.85)';ctx.fillText(String(v),bx+cw+8,by+h/2+0.5);
  if(fl.pl){ctx.beginPath();ctx.arc(bx+w/2,by+h/2,w/2+4,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-(fl.pl.end-G.t)/5));ctx.strokeStyle='#ffb547';ctx.lineWidth=2;ctx.stroke()}
  hits.push({id:fl.id,x:bx+w/2,y:by+h/2,w:w/2+3,h:h/2+3})}
 function hitTest(x,y,sysFirst){let best=null,bd=1e9;const sysHit=()=>{for(const s of G.sys){const[sx,sy]=toS(s.x,s.y);const d=Math.hypot(sx-x,sy-y);if(d<Math.max(13,sysR(s)+6)+hitPad&&d<bd){bd=d;best={k:'sys',id:s.id}}}};

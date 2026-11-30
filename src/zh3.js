@@ -173,3 +173,5 @@ Object.assign(ZH,{'Factions at war with you now have red stripes over their terr
 ZH_RE.push(R_(N+' offers peace\\. See At war at the top\\.',x=>trn(x)+' 提议议和。见顶部的“交战中”。'));
 Object.assign(ZH,{'infamy':'恶名','Nothing you can do with them right now.':'目前对他们无可执行的行动。'});
 ZH_RE.push(R_('Truce · '+D+' yrs?',n=>'停战 · '+n+' 年'));
+Object.assign(ZH,{'Enemy armies now have a red outline and a red number.':'敌军现在有红色边框和红色数字。','After proposing peace to another player, you must wait 5 years before proposing again.':'向其他玩家提议议和后，需等待 5 年才能再次提议。','Tutorial: the ring now circles only your army, not the star next to it.':'教程：圆圈现在只圈住你的军队，而不是旁边的星系。','Enemy: at war with you':'敌军：正与你交战','That is the star. Your army is the small box with a number, inside the ring.':'那是星系。你的军队是圆圈里带数字的小方块。','Click your army: the small box with a number, inside the ring. Not the star next to it.':'点击你的军队：圆圈里带数字的小方块，不是旁边的星系。'});
+ZH_RE.push(R_('You can propose peace again in '+D+' yrs',n=>n+' 年后才能再次提议议和'));

@@ -85,6 +85,9 @@ const HOWTO=[
 /* ---------- What's new: player-facing changelog, newest first. Add an entry for every change players can notice. ---------- */
 const CHANGES=[
  {d:'2026-11-30',v:'1.3.0',items:[
+  'Enemy armies now have a red outline and a red number.',
+  'After proposing peace to another player, you must wait 5 years before proposing again.',
+  'Tutorial: the ring now circles only your army, not the star next to it.',
   'Factions at war with you now have red stripes over their territory on the map.',
   'Peace offers no longer pop up. A green dot on the faction in the At war list shows the offer; accept it in its diplomacy window.',
   'Chinese: taking an empty system is now called 殖民.',
@@ -200,13 +203,14 @@ const focus=id=>{const c=G.sys[id];if(c){cam.x=c.x;cam.y=c.y;cam.z=Math.max(cam.
 const tsec=end=>Math.max(0,Math.ceil(end-G.t))+' s';// game seconds, the same clock as the bottom panel
 const tnet=()=>{const f=G.fac[H_()];return Math.round(f.inc-(f._paid||0)-f.upk)};
 const fleetShips=()=>G.fleets.filter(f=>f.own===H_()).reduce((a,f)=>a+(f.n.L||0)+(f.n.N||0)+(f.n.S||0),0);
-const armyRing=()=>{const f=tutArmy();if(!f)return null;const at=G.sys[f.mv?f.mv.to:f.at];const p=typeof fleetPos==='function'&&fleetPos(f);const s=p||at;const[x,y]=toS(s.x,s.y);const r=sysR(at);return{x:x-r-14,y:y-r-14,w:2*r+28+78,h:2*r+28,map:true}};
+// rings only the army's badge, not the star next to it (players kept clicking the star)
+const armyRing=()=>{const f=tutArmy();if(!f)return null;const b=typeof hits!=='undefined'&&hits.find(h=>h.id===f.id);if(b)return{x:b.x-b.w-8,y:b.y-b.h-8,w:2*b.w+16,h:2*b.h+16,map:true};const at=G.sys[f.mv?f.mv.to:f.at];const[x,y]=toS(at.x,at.y);const r=sysR(at);return{x:x+r-4,y:y-18,w:70,h:36,map:true}};
 const onSys=id=>sel&&sel.k==='sys'&&sel.id===id;
 const wrongSys=id=>sel&&sel.k==='sys'&&sel.id!==id?`That is ${esc(G.sys[sel.id].name)}. Click <b>${esc(G.sys[id].name)}</b>, inside the bright ring.`:null;
 const TSTEPS=[
  {t:()=>'You rule '+esc(G.fac[H_()].name),b:()=>`<p>The empire has fallen and every power wants the galaxy. Your systems have your colour.</p>${tq('Take systems','>','earn '+TI.cr+'credits','>','build ships','>','take more')}<p class="tsm">This short tour plays your first minute with you.</p>`,go:()=>{const f=tutArmy();if(f)focus(f.at>=0?f.at:f.mv.to)}},
- {at:armyRing,t:()=>'Select your army',b:()=>'<p class="big">Click your army: the badge with a number, inside the ring.</p><p class="tsm">The number is its strength.</p>',
-  hint:()=>sel&&sel.k==='sys'?'That is a system. Click the army badge next to it.':null,wait:()=>!!selFleet(),
+ {at:armyRing,t:()=>'Select your army',b:()=>'<p class="big">Click your army: the small box with a number, inside the ring. Not the star next to it.</p><p class="tsm">The number is its strength.</p>',
+  hint:()=>sel&&sel.k==='sys'?'That is the star. Your army is the small box with a number, inside the ring.':null,wait:()=>!!selFleet(),
   done:()=>'<p>Selected. The bar at the bottom shows what it is made of.</p>',doneAt:()=>elRing('#info')},
  {at:()=>sysRing(TUT.d.to),t:()=>'Claim an empty system',go:()=>{TUT.d.to=tutTarget()},skip:()=>TUT.d.to<0,
   b:()=>`<p class="big"><b>${TOUCH?'Tap':'Right-click'}</b> <b>${esc(G.sys[TUT.d.to].name)}</b>${TOUCH?' twice':''}, the system in the ring.</p><p class="tsm">Grey systems belong to nobody. Your army flies there and founds an outpost.</p>`,
