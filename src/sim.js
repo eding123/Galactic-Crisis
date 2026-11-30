@@ -6,7 +6,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 function rngMake(seed){let s=seed>>>0||1;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
 let G=null,R=Math.random;
 const pick=a=>a[Math.floor(R()*a.length)];
-const SHIP={L:{name:'Light',cost:40,atk:4,hull:25,jump:4,siege:0,build:18},N:{name:'Line',cost:90,atk:8,hull:70,jump:6,siege:0.5,build:36},S:{name:'Siege',cost:70,atk:2,hull:35,jump:7,siege:4,build:36}};
+const SHIP={L:{name:'Cruiser',pl:'Cruisers',cost:40,atk:4,hull:25,jump:4,siege:0,build:18},N:{name:'Battleship',pl:'Battleships',cost:90,atk:8,hull:70,jump:6,siege:0.5,build:36},S:{name:'Siege ship',pl:'Siege ships',cost:70,atk:2,hull:35,jump:7,siege:4,build:36}};
 const FLAG={sol:{name:'Throne Aegis',atk:20,hull:400,jump:7,value:300},kor:{name:'Concord Carrier',atk:12,hull:350,jump:6,value:300},dex:{name:'Vanguard',atk:30,hull:300,jump:6,value:300},rav:{name:'The Ordu',atk:15,hull:600,jump:6,value:400}};
 const SB=[null,{atk:15,hull:250,def:100,up:5,cost:150},{atk:30,hull:500,def:200,up:10,cost:200}];
 const TLM=[0.85,1,1.15,1.3];
@@ -750,7 +750,7 @@ function applyCmd0(i,c){const f=G.fac[i];if(!f||!c)return no('Unknown command');
  case'peace':{const t=+c.t;if(!G.fac[t]||!['white','subject','union','recog','tribute','buy'].includes(c.dem||'white'))return no('Not possible');if(c.dem==='buy'&&isP(t)&&isH(t))return no('Not possible');if(isP(t)&&isH(t)&&t!==i){if(!atWar(i,t))return no('Not at war');if(G.lock)return no('Diplomacy is locked');if(G.cards.some(k=>k.kind==='peace'&&k.from===i&&k.to===t))return no('Proposal already sent');addCard({kind:'peace',from:i,to:t,human:true,dur:30});return{ok:true,msg:'Peace proposal sent to '+G.fac[t].name}}
   r=act(i,'peace',{t,dem:c.dem||'white'},true);if(!r.ok)return r;r.run();return{ok:true,msg:'Peace signed'}}
  case'loan':{if(!G.fac[+c.t])return no('Not possible');r=act(i,'loan',{t:+c.t,amt:200},true);if(!r.ok)return r;r.run();return{ok:true,msg:'Credit line extended'}}
- case'build':{if(!['L','N','S'].includes(c.x))return no('Unknown ship');if(c.id!=='ordu'&&!G.sys[+c.id])return no('No such system');r=buildShip(i,c.id==='ordu'?'ordu':+c.id,c.x);if(!r.ok)return r;r.run();return{ok:true,msg:SHIP[c.x].name+' ship queued'+(c.id==='ordu'?' at the Ordu':''),snd:'build'}}
+ case'build':{if(!['L','N','S'].includes(c.x))return no('Unknown ship');if(c.id!=='ordu'&&!G.sys[+c.id])return no('No such system');r=buildShip(i,c.id==='ordu'?'ordu':+c.id,c.x);if(!r.ok)return r;r.run();return{ok:true,msg:SHIP[c.x].name+' queued'+(c.id==='ordu'?' at the Ordu':''),snd:'build'}}
  case'job':{if(!['dev','sb','yard','flag','adm'].includes(c.x)||!G.sys[+c.id])return no('Not possible');r=buildJob(i,+c.id,c.x);if(!r.ok)return r;r.run();return{ok:true,msg:'Construction started at '+G.sys[+c.id].name,snd:'build'}}
  case'calm':{if(!G.sys[+c.id])return no('No such system');r=calmUnrest(i,+c.id);if(!r.ok)return r;r.run();return{ok:true,msg:'Unrest falls at '+G.sys[+c.id].name}}
  case'move':{const fl=mine(+c.id);if(!fl)return no('Not your army');const to=+c.to;if(!G.sys[to])return no('No such system');if(!orderMove(fl,to))return no('No route to that system');fl.claim=null;return{ok:true}}

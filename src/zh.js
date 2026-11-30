@@ -132,7 +132,7 @@ const R_=(src,f)=>[new RegExp('^'+src+'$'),f];
 ZH_RE=[
  R_(D+' /yr',n=>n+'/年'),R_(D+' systems',n=>n+' 个星系'),R_(D+' systems ·',n=>n+' 个星系 ·'),R_(D+' more',n=>'还有 '+n+' 个'),R_(D+' not available now',n=>n+' 个暂不可用'),
  R_(D+' systems, '+D+' minor factions',(a,b)=>a+' 个星系，'+b+' 个小势力'),R_(D+' systems, about '+D+' minor factions',(a,b)=>a+' 个星系，约 '+b+' 个小势力'),
- R_('(.*?)'+D+' (Light|Line|Siege)(.*)',(p,n,k,rest)=>tr(p)+n+' '+ZH[k]+tr(rest)),
+ R_('(.*?)'+D+' (Cruisers?|Battleships?|Siege ships?)(.*)',(p,n,k,rest)=>tr(p)+n+' '+ZH[k]+tr(rest)),
  R_(D+' jumps · '+D+' s · Right-click to move and claim',(a,b)=>a+' 跳 · '+b+' 秒 · 右键移动并宣称'),R_(D+' jumps · '+D+' s · Right-click to move here',(a,b)=>a+' 跳 · '+b+' 秒 · 右键移动到这里'),
  R_('\\+'+D+' credits a year',n=>'每年 +'+n+' 信用点'),R_('\\+'+D+' credits a year · pays back in '+D+' yrs',(a,b)=>'每年 +'+a+' 信用点 · '+b+' 年回本'),R_('\\+'+D+' credits a year, pays back in '+D+' years',(a,b)=>'每年 +'+a+' 信用点，'+b+' 年回本'),
  R_('\\+'+D+'/yr for '+D+' ₵ · best payback',(a,b)=>'+'+a+'/年，花费 '+b+' ₵ · 回本最快'),R_('\\+'+D+' opinion',n=>'好感 +'+n),R_('\\+'+D+' tech level',n=>'科技 +'+n),R_('\\+'+D+' tech level\\. −'+D+' Legitimacy',(a,b)=>'科技 +'+a+'。正统性 −'+b),

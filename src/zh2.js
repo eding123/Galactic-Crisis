@@ -36,5 +36,5 @@ ZH_RE.push(
  R_('Delete '+N+'\\?',x=>'删除 '+trn(x)+'？'));
 ZH['Galaxy']='银河';ZH['⚔ Fighting on the lane']='⚔ 航道交战中';ZH['Development']='发展';
 ZH_RE.push(
- R_('Queue: (.+)',x=>'队列：'+x.split(', ').map(p=>p.replace(/^(Light|Line|Siege)/,k=>ZH[k]).replace(/ (\d+) s$/,' $1 秒')).join('，')),
+ R_('Queue: (.+)',x=>'队列：'+x.split(', ').map(p=>p.replace(/^(Cruiser|Battleship|Siege ship)/,k=>ZH[k]).replace(/ (\d+) s$/,' $1 秒')).join('，')),
  R_('Uprising · '+D+' s',n=>'起义 · '+n+' 秒'),R_('Outpost by '+N,x=>trn(x)+' 的前哨'),R_('Building '+N+' · '+D+' s',(x,n)=>'建造'+trn(x)+' · '+n+' 秒'));
