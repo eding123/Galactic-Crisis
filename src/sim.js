@@ -419,8 +419,8 @@ function capture(s,by){const prev=s.owner;const P=G.fac[prev],B=G.fac[by];s.owne
  if(prev===SOL||prev===DEX)P.leg=clamp(P.leg-2,0,100);
  if(s.id===G.solW&&prev===SOL)P.leg=clamp(P.leg-50,0,100);
  // The fall of the Throneworld is the biggest moment of the game: every screen shows it (G.thrN / G.thrFall, read by the client).
- if(s.throne){G.thrN=(G.thrN||0)+1;G.thrFall={by,prev};if(by===RAV)B.dread=100;if(prev!==SOL&&prev>=0)log('Sagittarius A*, the imperial throne, passes to '+B.name+'.','crit',s.id,[by,prev])}
- if(s.throne&&prev===SOL){P.leg=0;if(by===DEX)B.leg=clamp(B.leg+30,0,100);log('Sagittarius A*, the imperial throne, falls to '+B.name+'!','crit',s.id,[by,SOL])}
+ if(s.throne){G.thrN=(G.thrN||0)+1;G.thrFall={by,prev};if(by===RAV)B.dread=100;if(prev!==SOL&&prev>=0)log('The Throneworld passes to '+B.name+'.','crit',s.id,[by,prev])}
+ if(s.throne&&prev===SOL){P.leg=0;if(by===DEX)B.leg=clamp(B.leg+30,0,100);log('The Throneworld falls to '+B.name+'!','crit',s.id,[by,SOL])}
  if(s.cap&&by===RAV)B.dread=clamp(B.dread+10,0,100);
  if(s.cap&&!isP(prev)&&prev>=4){s.cap=false;const nc=ownList(prev).filter(x=>x!==s.id).sort((a,b)=>G.sys[b].dev-G.sys[a].dev)[0];if(nc!=null){G.sys[nc].cap=true;G.sys[nc].yard=true;P.cap=nc}else P.cap=-1;s.cap=false;if(G.pret===prev&&(by===SOL||by===DEX))B.leg=clamp(B.leg+5,0,100)}
  if(prev===KOR||P.union){}

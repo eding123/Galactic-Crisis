@@ -85,7 +85,8 @@ const HOWTO=[
 /* ---------- What's new: player-facing changelog, newest first. Add an entry for every change players can notice. ---------- */
 const CHANGES=[
  {d:'2026-11-29',v:'1.3.0',items:[
-  'The imperial Throneworld now starts at level 8 (other colonies stop at 5). If it falls, Solaris loses all its Legitimacy, every player sees it happen, and Ravagers who take it fill their Dread. Losing Sol costs Solaris 50 Legitimacy.',
+  'Chinese: the whole game’s Chinese text has been rewritten to read more naturally.',
+  'The imperial Throneworld now starts at level 8 (other colonies stop at 5). Every player sees it fall. If Solaris loses it, Solaris loses all its Legitimacy; Ravagers who take it fill their Dread. Losing Sol costs Solaris 50 Legitimacy.',
   'Fixed: with the game open in two tabs, the connection box no longer flashes on and off. The older tab now says the game is open elsewhere, with a button to play there instead.',
   'Online tables now have a short room code. Friends open Multiplayer, type it and press Join, no link needed.',
   'On iPhone and iPad in the browser, the map is no longer stretched tall when the address bar is showing.',
