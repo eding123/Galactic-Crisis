@@ -85,6 +85,7 @@ const HOWTO=[
 /* ---------- What's new: player-facing changelog, newest first. Add an entry for every change players can notice. ---------- */
 const CHANGES=[
  {d:'2026-11-29',v:'1.3.0',items:[
+  'New sounds for the game start, a new phase, war being declared on you, and defeat.',
   'Ravagers now have a capital: the Small Magellanic Cloud.',
   'The language can only be changed from the title screen, since switching reloads the page.',
   'New building, the Chancery: build it in your capital to raise how many systems you can run without penalty. Three tiers, one per phase: 250, 1000 and 4000 credits for +10, +15 and +20. A fourth tier at 20:00 (16000 credits) removes the limit.',

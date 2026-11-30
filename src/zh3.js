@@ -163,5 +163,5 @@ ZH_RE.push(R_('Admin capacity [+]'+D+'[.] Works only in your capital[.]',n=>'管
  R_('Phase (I|II|III) for Chancery (I|II|III)',(a,b)=>'第'+({I:'一',II:'二',III:'三'})[a]+'阶段解锁行政院 '+b),R_('Chancery (I|II|III) complete at '+N+'[.]',(a,x)=>trn(x)+' 的行政院 '+a+' 建成。'));
 Object.assign(ZH,{'Switching language reloads the page. Change it from the title screen.':'切换语言会重新载入页面，请在标题画面更改。'});
 Object.assign(ZH,{'Chancery IV':'行政院 IV','Build Chancery IV':'建造行政院 IV','Chancery IV unlocks at 20:00':'行政院 IV 于 20:00 解锁','Removes the admin limit. Works only in your capital.':'取消管理上限。只在首都生效。','Removes the admin limit':'取消管理上限','No admin limit (all tiers built)':'无管理上限（已全部建成）','No admin limit':'无管理上限',
- 'Ravagers now have a capital: the Small Magellanic Cloud.':'掠夺者现在有了首都：小麦哲伦云。','The language can only be changed from the title screen, since switching reloads the page.':'语言只能在标题画面更改，因为切换会重新载入页面。'});
+ 'New sounds for the game start, a new phase, war being declared on you, and defeat.':'开局、新阶段、有人向你宣战和战败时的音效都换了新的。','Ravagers now have a capital: the Small Magellanic Cloud.':'掠夺者现在有了首都：小麦哲伦云。','The language can only be changed from the title screen, since switching reloads the page.':'语言只能在标题画面更改，因为切换会重新载入页面。'});
 ZH_RE.push(R_('Chancery IV complete at '+N+'[.]',x=>trn(x)+' 的行政院 IV 建成。'));
