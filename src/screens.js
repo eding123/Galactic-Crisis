@@ -85,6 +85,7 @@ const HOWTO=[
 /* ---------- What's new: player-facing changelog, newest first. Add an entry for every change players can notice. ---------- */
 const CHANGES=[
  {d:'2026-11-29',v:'1.3.0',items:[
+  'In Chinese, the minor factions now have Chinese names too.',
   'In Chinese, every star now has a Chinese name.',
   'In Chinese, the four powers now have Chinese names, and the title line is new.',
   'Chinese: the whole game’s Chinese text has been rewritten to read more naturally.',
