@@ -90,7 +90,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='mphost'){mpHost();return}
  if(a==='mpjoin'){mpJoin($('#mpaddr').value);return}
  if(a==='mponline'){mpJoin(srvHost());return}
- if(a==='lang'){if(el.dataset.v!==LANG)setLang(el.dataset.v);return}
+ if(a==='lang'){if(el.dataset.v!==LANG&&!running)setLang(el.dataset.v);return}
  if(a==='mprecent'||a==='mplanjoin'){if(a==='mprecent'){$('#mpaddr').value=el.dataset.x;return}mpJoin(el.dataset.x);return}
  if(a==='mpseat'){netSend({t:'seat',k:el.dataset.k||null});return}
  if(a==='mpmkhost'){const p=NET.room&&NET.room.players.find(x=>x.pid===+el.dataset.x);openModal('confirm',{title:'Make '+(p?p.name:'this player')+' the host?',text:'They choose the galaxy, start the game and can remove players. Only they can hand it back.',ok:'Make host',fn:()=>netSend({t:'host',pid:+el.dataset.x})});return}

@@ -158,6 +158,10 @@ Object.assign(ZH,{'The tour no longer tells you the game runs fast while you wat
 Object.assign(ZH,{'Chancery':'行政院','Chancery I':'行政院 I','Chancery II':'行政院 II','Chancery III':'行政院 III','Build Chancery I':'建造行政院 I','Build Chancery II':'建造行政院 II','Build Chancery III':'建造行政院 III',
  'Raises how many systems you can run without penalty. Works only in your capital.':'提高不受惩罚可管理的星系数量。只在首都生效。','Works only in its owner’s capital':'只在其主人的首都生效','Admin capacity +45 (all tiers built)':'管理上限 +45（已全部建成）',
  'Capital only':'仅限首都',
- 'New building, the Chancery: build it in your capital to raise how many systems you can run without penalty. Three tiers, one per phase: 250, 1000 and 4000 credits for +10, +15 and +20.':'新建筑“行政院”：建在首都，可提高不受惩罚可管理的星系数量。共三级，每个阶段解锁一级：花费 250、1000、4000 信用点，分别 +10、+15、+20。'});
+ 'New building, the Chancery: build it in your capital to raise how many systems you can run without penalty. Three tiers, one per phase: 250, 1000 and 4000 credits for +10, +15 and +20. A fourth tier at 20:00 (16000 credits) removes the limit.':'新建筑“行政院”：建在首都，可提高不受惩罚可管理的星系数量。共三级，每个阶段解锁一级：花费 250、1000、4000 信用点，分别 +10、+15、+20。20:00 解锁第四级（16000 信用点），取消管理上限。'});
 ZH_RE.push(R_('Admin capacity [+]'+D+'[.] Works only in your capital[.]',n=>'管理上限 +'+n+'。只在首都生效。'),R_('Admin capacity [+]'+D,n=>'管理上限 +'+n),
  R_('Phase (I|II|III) for Chancery (I|II|III)',(a,b)=>'第'+({I:'一',II:'二',III:'三'})[a]+'阶段解锁行政院 '+b),R_('Chancery (I|II|III) complete at '+N+'[.]',(a,x)=>trn(x)+' 的行政院 '+a+' 建成。'));
+Object.assign(ZH,{'Switching language reloads the page. Change it from the title screen.':'切换语言会重新载入页面，请在标题画面更改。'});
+Object.assign(ZH,{'Chancery IV':'行政院 IV','Build Chancery IV':'建造行政院 IV','Chancery IV unlocks at 20:00':'行政院 IV 于 20:00 解锁','Removes the admin limit. Works only in your capital.':'取消管理上限。只在首都生效。','Removes the admin limit':'取消管理上限','No admin limit (all tiers built)':'无管理上限（已全部建成）','No admin limit':'无管理上限',
+ 'Ravagers now have a capital: the Small Magellanic Cloud.':'掠夺者现在有了首都：小麦哲伦云。','The language can only be changed from the title screen, since switching reloads the page.':'语言只能在标题画面更改，因为切换会重新载入页面。'});
+ZH_RE.push(R_('Chancery IV complete at '+N+'[.]',x=>trn(x)+' 的行政院 IV 建成。'));

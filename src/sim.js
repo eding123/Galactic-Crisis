@@ -165,7 +165,9 @@ function newGame(seed,humanKey,sizeKey,opts){
  Gr.sol2.forEach(i=>S(i).dev=1);Object.assign(S(C.sol2),{dev:3,crown:true,sb:1,sbF:1,yard:true,name:'Sol'});
  Gr.kor.forEach(i=>S(i).dev=3);Object.assign(S(C.kor),{dev:4,cap:true,yard:true,sb:1,sbF:1,name:'Praxium'});S(Gr.kor[1]).hub=true;
  Gr.dex.forEach(i=>S(i).dev=2);Object.assign(S(C.dex),{dev:3,cap:true,yard:true,sb:1,sbF:1,name:'Dexar'});
- nameStars([C.sol,C.sol2,C.kor,C.dex]);
+ // Ravagers' capital (owner 2026-11-29): their home system, the Small Magellanic Cloud.
+ Object.assign(S(C.rav),{cap:true,name:'Small Magellanic Cloud'});
+ nameStars([C.sol,C.sol2,C.kor,C.dex,C.rav]);
  Gr.rav.forEach(i=>Object.assign(S(i),{dev:1,pasture:true}));
  for(let j=0;j<NC;j++){const g=Gr['c'+j]||[];const a=ARCH[CDEF[j][1]];g.forEach(i=>{S(i).dev=a.dev[0]+Math.floor(R()*(a.dev[1]-a.dev[0]+1));if(a===ARCH.nomad){S(i).pasture=true;S(i).clan=4+j}});
   if(C['c'+j]!=null){const c=S(C['c'+j]);c.cap=true;c.yard=true;c.dev=a.dev[1];G.fac[4+j].cap=c.id;G.fac[4+j].startCap=c.id}}
@@ -177,7 +179,7 @@ function newGame(seed,humanKey,sizeKey,opts){
  P(SOL,{cr:q(180),inf:30,tl:0,leg:60,cap:C.sol,startCap:C.sol,solSys:C.sol2});
  P(KOR,{cr:q(500),inf:30,tl:1,cap:C.kor,startCap:C.kor});
  P(DEX,{cr:q(300),inf:30,tl:2,leg:15,cap:C.dex,startCap:C.dex});
- P(RAV,{cr:q(250),inf:30,tl:1,dread:30,cap:-1,home:C.rav});
+ P(RAV,{cr:q(250),inf:30,tl:1,dread:30,cap:C.rav,startCap:C.rav,home:C.rav});
  G.throne=C.sol;G.solW=C.sol2;
  mkFleet(SOL,C.sol,qf({F:1,N:3,L:3}),'army');mkFleet(KOR,C.kor,qf({F:1,N:4,L:5,S:1}),'army');mkFleet(DEX,C.dex,qf({F:1,N:3,L:2,S:1}),'army');
  const o=mkFleet(RAV,C.rav,qf({F:1,N:4,L:12,S:2}),'army');G.fac[RAV].ordu=o.id;
@@ -211,7 +213,8 @@ function bfsFind(from,pred,maxD){const d=new Map([[from,0]]),prev=new Map();cons
 function within(from,maxD){const d=new Map([[from,0]]);const q=[from];while(q.length){const a=q.shift();if(d.get(a)>=maxD)continue;for(const b of G.sys[a].adj){if(!d.has(b)){d.set(b,d.get(a)+1);q.push(b)}}}return d}
 function nearFac(i,j,maxD){const mine=ownList(i);for(const s of mine){const d=within(s,maxD);for(const k of d.keys())if(G.sys[k].owner===j)return true}return false}
 // Chancery (owner 2026-11-29): capital-only building, 3 tiers unlocked by phase; only the one in your own capital counts.
-const ADM=[null,{cost:250,add:10},{cost:1000,add:15},{cost:4000,add:20}];
+// Tier IV (unlocks at 20:00 game time) removes the limit altogether.
+const ADM=[null,{cost:250,add:10},{cost:1000,add:15},{cost:4000,add:20},{cost:16000,add:Infinity}];
 const admBonus=(i,lv)=>{let a=0;for(let k=1;k<=lv;k++)a+=ADM[k].add;return a};
 function adminCap(i){const f=G.fac[i];let c=Math.round([10,15,20][G.phase-1]*(G.Q||1));if(f.cap>=0&&G.sys[f.cap]&&G.sys[f.cap].owner===i)c+=admBonus(i,G.sys[f.cap].adm||0);if(f.key==='sol')c+=4;if(f.key==='kor')c+=2;if(f.key==='dex')c+=Math.floor(f.leg/20);if(f.key==='rav')c-=2;return c}
 function adminUse(i){let n=0;for(const s of ownList(i))n+=(i===RAV&&G.sys[s].pasture)?0.5:1;return n}
@@ -446,7 +449,7 @@ function politicsSec(){
    if(to<0){const nf=mkFac(G.fac.length,'free'+G.fac.length,s.name+' Free State','clique','free',ARCH.free.color);G.fac.push(nf);nf.cap=s.id;nf.cr=40;nf.stance='N';to=nf.id;mkFleet(nf.id,s.id,{L:2},'home');s.cap=true;nf.start=80}
    s.owner=to;s.unrest=20;s.occ=0;log(s.name+' revolts against '+G.fac[pv].name+'.',tn(-9,pv),s.id,[pv]);refreshOwn();checkElim(pv)}
   // build jobs
-  if(s.job&&t>=s.job.end){const j=s.job;s.job=null;if(j.k==='dev'){s.dev=Math.min(devMax(s),s.dev+1)}else if(j.k==='sb'){s.sb=j.lv;s.sbF=1}else if(j.k==='yard'){s.yard=true}else if(j.k==='adm'){s.adm=j.lv}if(isH(i))log((j.k==='dev'?'Development '+s.dev:j.k==='sb'?'Starbase '+['','I','II'][j.lv]:j.k==='adm'?'Chancery '+['','I','II','III'][j.lv]:'Shipyard')+' complete at '+s.name+'.','good',s.id,[i],1)}
+  if(s.job&&t>=s.job.end){const j=s.job;s.job=null;if(j.k==='dev'){s.dev=Math.min(devMax(s),s.dev+1)}else if(j.k==='sb'){s.sb=j.lv;s.sbF=1}else if(j.k==='yard'){s.yard=true}else if(j.k==='adm'){s.adm=j.lv}if(isH(i))log((j.k==='dev'?'Development '+s.dev:j.k==='sb'?'Starbase '+['','I','II'][j.lv]:j.k==='adm'?'Chancery '+['','I','II','III','IV'][j.lv]:'Shipyard')+' complete at '+s.name+'.','good',s.id,[i],1)}
   if(s.q.length){const par=s.cap?2:1;for(let k=0;k<par&&k<s.q.length;k++){if(s.q[k].end==null)s.q[k].end=t+SHIP[s.q[k].c].build}
    for(let k=Math.min(par,s.q.length)-1;k>=0;k--){if(t>=s.q[k].end){spawn(i,s.id,s.q[k].c);s.q.splice(k,1)}}}
  }
@@ -600,7 +603,7 @@ function buildJob(i,sid,k){const f=G.fac[i],s=G.sys[sid];if(s.owner!==i)return n
  if(k==='dev'){if(s.dev>=devMax(s))return no('Max Development');if(s.pasture&&s.dev>=2)return no('Pastures max Dev 2');let c=DEV_COST[s.dev+1]*(i===RAV?2:1)*(i===SOL&&f.edicts>=3?0.7:1);c=Math.round(c);if(f.cr<c)return no('Needs '+c+' ₵');return{ok:true,cost:c+' ₵',run(){f.cr-=c;s.job={k:'dev',end:G.t+DEV_TIME[s.dev+1]*YEAR}}}}
  if(k==='sb'){const lv=s.sb+1;if(lv>2)return no('Max starbase');if(lv===2&&G.phase<2)return no('Phase II for Starbase II');const c=SB[lv].cost;if(f.cr<c)return no('Needs '+c+' ₵');return{ok:true,cost:c+' ₵',run(){f.cr-=c;s.job={k:'sb',lv,end:G.t+36}}}}
  if(k==='yard'){if(s.yard)return no('Has a shipyard');if(s.dev<3)return no('Needs Dev 3');if(f.cr<100)return no('Needs 100 ₵');return{ok:true,cost:'100 ₵',run(){f.cr-=100;s.job={k:'yard',end:G.t+36}}}}
- if(k==='adm'){if(f.cap!==sid)return no('Capital only');const lv=(s.adm||0)+1;if(lv>3)return no('Fully upgraded');if(G.phase<lv)return no('Phase '+['','I','II','III'][lv]+' for Chancery '+['','I','II','III'][lv]);const c=ADM[lv].cost;if(f.cr<c)return no('Needs '+c+' ₵');return{ok:true,cost:c+' ₵',run(){f.cr-=c;s.job={k:'adm',lv,end:G.t+36}}}}
+ if(k==='adm'){if(f.cap!==sid)return no('Capital only');const lv=(s.adm||0)+1;if(lv>4)return no('Fully upgraded');if(lv===4&&G.t<1200)return no('Chancery IV unlocks at 20:00');if(lv<4&&G.phase<lv)return no('Phase '+['','I','II','III'][lv]+' for Chancery '+['','I','II','III'][lv]);const c=ADM[lv].cost;if(f.cr<c)return no('Needs '+c+' ₵');return{ok:true,cost:c+' ₵',run(){f.cr-=c;s.job={k:'adm',lv,end:G.t+36}}}}
  if(k==='flag'){if(!f.flagLost||i===RAV)return no('Flagship intact');if(!s.cap)return no('Capital only');if(f.job)return no('Busy');if(f.cr<300)return no('Needs 300 ₵');return{ok:true,cost:'300 ₵',run(){f.cr-=300;f.flagLost=false;f.job={k:'flag',end:G.t+90}}}}
  return no('')}
 

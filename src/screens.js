@@ -57,7 +57,7 @@ function drawModal(){const[k,arg]=mstack[mstack.length-1];const m=$('#modal');co
   const sg=(id,l,opts)=>`<div class="set"><label>${l}</label><div class="seg" style="grid-column:2/4">${opts.map(([v,t])=>`<button data-a="setv" data-k="${id}" data-v="${v}" aria-pressed="${String(SET[id])===String(v)}">${t}</button>`).join('')}</div></div>`;
   h=`<div class="mbox glass" style="width:min(640px,92vw)"><div class="ph cap">Settings</div><div class="mbody scroll"><h2>Settings</h2>
   <div class="sect">Audio</div>${sl('master','Master volume',SET.master)}${sl('music','Ambience',SET.music)}${sl('sfx','Effects',SET.sfx)}
-  <div class="sect">Display</div><div class="set"><label>Language</label><div class="seg" style="grid-column:2/4"><button data-a="lang" data-v="en" aria-pressed="${LANG==='en'}">English</button><button data-a="lang" data-v="zh" aria-pressed="${LANG==='zh'}">简体中文</button></div></div>${sg('uiScale','Interface size',[[0.9,'90%'],[1,'100%'],[1.15,'115%'],[1.3,'130%']])}
+  <div class="sect">Display</div><div class="set"><label>Language</label><div class="seg" style="grid-column:2/4"${running?' data-tt="Language" data-td="Switching language reloads the page. Change it from the title screen."':''}><button data-a="lang" data-v="en" aria-pressed="${LANG==='en'}"${running?' disabled':''}>English</button><button data-a="lang" data-v="zh" aria-pressed="${LANG==='zh'}"${running?' disabled':''}>简体中文</button></div></div>${sg('uiScale','Interface size',[[0.9,'90%'],[1,'100%'],[1.15,'115%'],[1.3,'130%']])}
   <div class="sect">Gameplay</div>${sg('edge','Edge scrolling',[[true,'On'],[false,'Off']])}${sg('autosave','Autosave every 3 years',[[true,'On'],[false,'Off']])}
   <div class="mrow">${back}</div></div></div>`}
  if(k==='changes'){h=`<div class="mbox glass" style="width:min(640px,92vw)"><div class="ph cap">What’s new</div><div class="mbody scroll"><h2>What’s new</h2>${changesHTML()}<div class="mrow">${back}</div></div></div>`}
@@ -85,7 +85,9 @@ const HOWTO=[
 /* ---------- What's new: player-facing changelog, newest first. Add an entry for every change players can notice. ---------- */
 const CHANGES=[
  {d:'2026-11-29',v:'1.3.0',items:[
-  'New building, the Chancery: build it in your capital to raise how many systems you can run without penalty. Three tiers, one per phase: 250, 1000 and 4000 credits for +10, +15 and +20.',
+  'Ravagers now have a capital: the Small Magellanic Cloud.',
+  'The language can only be changed from the title screen, since switching reloads the page.',
+  'New building, the Chancery: build it in your capital to raise how many systems you can run without penalty. Three tiers, one per phase: 250, 1000 and 4000 credits for +10, +15 and +20. A fourth tier at 20:00 (16000 credits) removes the limit.',
   'The tour no longer tells you the game runs fast while you watch.',
   'In Chinese, the minor factions now have Chinese names too.',
   'In Chinese, every star now has a Chinese name.',
