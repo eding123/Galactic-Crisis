@@ -1,5 +1,5 @@
 /* ================= MAIN: input, loop, boot ================= */
-let TOUCH=false,hitPad=0,acc=0,last=0,uiT=0,miniT2=0,lastPhase=1,lastSpd=1,drag=null,mouse={x:-1,y:-1,in:false},keys=new Set(),seenCards=new Set(),histT=0,autoT=0;
+let lastThr=0,TOUCH=false,hitPad=0,acc=0,last=0,uiT=0,miniT2=0,lastPhase=1,lastSpd=1,drag=null,mouse={x:-1,y:-1,in:false},keys=new Set(),seenCards=new Set(),histT=0,autoT=0;
 /* ---------- settings ---------- */
 function loadSettings(){try{const s=JSON.parse(localStorage.getItem('gc.settings')||'{}');Object.assign(SET,s)}catch(e){}applySettings()}
 function saveSettings(){try{localStorage.setItem('gc.settings',JSON.stringify(SET))}catch(e){}}
@@ -195,7 +195,9 @@ function begin(k){const seed=(Date.now()%100000)+1;newGame(seed,k,sizeChoice,{fo
 // Buttons you should press use your colour, except a red one (Dexar): red reads as "can't afford" or danger,
 // so red factions get a light tint of their colour instead.
 function actColor(hex){const n=parseInt(hex.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);if(!d)return hex;let h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;return(h<15||h>320)&&d>0.4?tint(hex,0.62):hex}
-function enterGame(){const f=G.fac[G.human];document.documentElement.style.setProperty('--me',f.color);document.documentElement.style.setProperty('--act',actColor(f.color));$('#meEmb').innerHTML=EMB[f.key].replace(/C/g,f.color);$('#meName').textContent=f.name;$('#meType').textContent=PDEF[G.human].type;running=true;show('game');resize();terrUpdate(true);renderUI();renderPlayers();layoutVars()}
+function throneFall(){const F=G.thrFall||{},B=G.fac[F.by];if(!B)return;const fromSol=F.prev===SOL;
+ AU.play('throne');banner(fromSol?'The Throne has fallen':'The Throne changes hands','Sagittarius A* falls to '+B.name+'.'+(fromSol?' Solaris loses all Legitimacy.':'')+(F.by===RAV?' The Ravagers’ Dread is full.':''),'throne')}
+function enterGame(){lastThr=G.thrN||0;const f=G.fac[G.human];document.documentElement.style.setProperty('--me',f.color);document.documentElement.style.setProperty('--act',actColor(f.color));$('#meEmb').innerHTML=EMB[f.key].replace(/C/g,f.color);$('#meName').textContent=f.name;$('#meType').textContent=PDEF[G.human].type;running=true;show('game');resize();terrUpdate(true);renderUI();renderPlayers();layoutVars()}
 let running=false;
 /* ---------- events to sound ---------- */
 function eventSounds(){const me=H_();let snd=null,msg=null,bad=false;for(const e of G.ev){if(!e.n||e.n<=lastEvN)continue;if(e.k==='phase')continue;const mine=e.who.includes(me);if(!mine&&e.k!=='crit')continue;
@@ -206,13 +208,13 @@ function eventSounds(){const me=H_();let snd=null,msg=null,bad=false;for(const e
 function frame(ts){try{frameBody(ts)}catch(err){console.error(err)}requestAnimationFrame(frame)}
 function frameBody(ts){const dt=Math.min(0.25,last?(ts-last)/1000:0);last=ts;
  if(NET.on&&G&&!G.demo){if(screen==='game'&&!G.over&&!gamePaused()){const lim=NET.snapT?(performance.now()-NET.snapT)/1000*Math.max(1,G.speed)+0.5:0;if(lim<3)G.t+=dt*G.speed}
-  if(running&&G&&screen==='game'){eventSounds();if(G.phase!==lastPhase){lastPhase=G.phase;AU.play('phase');banner(['','','Phase II · The Contest','Phase III · The Reckoning'][G.phase],G.phase===2?'Every faction gains a tech level. Dexar’s Rising is judged.':'Capital defences halve. Reach Gold to win, or end the game while you are ahead.')}}}
+  if(running&&G&&screen==='game'){eventSounds();if((G.thrN||0)!==lastThr){lastThr=G.thrN||0;throneFall()}if(G.phase!==lastPhase){lastPhase=G.phase;AU.play('phase');banner(['','','Phase II · The Contest','Phase III · The Reckoning'][G.phase],G.phase===2?'Every faction gains a tech level. Dexar’s Rising is judged.':'Capital defences halve. Reach Gold to win, or end the game while you are ahead.')}}}
  else if(G&&G.demo&&screen!=='game'){acc+=dt*1.5;let n=0;while(acc>=0.1&&n<40){step(0.1);acc-=0.1;n++}if(G.over||G.t>840)startDemo();cam.x+=Math.sin(ts/9000)*0.15;cam.y+=Math.cos(ts/11000)*0.1}
  else if(running&&SIMG&&!SIMG.over&&screen==='game'&&!modalOpen()&&SIMG.speed>0){acc+=dt*SIMG.speed;let n=0;G=SIMG;while(acc>=0.1&&n<80){step(0.1);acc-=0.1;n++}
   if(VIEW||SIMG.fog){if(!VIEW||performance.now()-viewT>=90||SIMG.over)rebuildView();else G=VIEW}if(G!==SIMG)G.t=SIMG.t+acc;
   autoT+=dt*SIMG.speed;if(SET.autosave&&autoT>=54){autoT=0;writeSave('auto')}
   eventSounds();
-  if(G.phase!==lastPhase){lastPhase=G.phase;AU.play('phase');banner(['','','Phase II · The Contest','Phase III · The Reckoning'][G.phase],G.phase===2?'Every faction gains a tech level. Dexar’s Rising is judged.':'Capital defences halve. Reach Gold to win, or end the game while you are ahead.')}
+  if((G.thrN||0)!==lastThr){lastThr=G.thrN||0;throneFall()}if(G.phase!==lastPhase){lastPhase=G.phase;AU.play('phase');banner(['','','Phase II · The Contest','Phase III · The Reckoning'][G.phase],G.phase===2?'Every faction gains a tech level. Dexar’s Rising is judged.':'Capital defences halve. Reach Gold to win, or end the game while you are ahead.')}
   if(G.over){running=false;setTimeout(showResults,1200)}}
  if(running&&G&&G.over&&screen==='game'&&!G.demo){running=false;setTimeout(showResults,1200)}
  // keyboard and edge panning

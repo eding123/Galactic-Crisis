@@ -10,7 +10,9 @@ const SHIP={L:{name:'Light',cost:40,atk:4,hull:25,jump:4,siege:0,build:18},N:{na
 const FLAG={sol:{name:'Throne Aegis',atk:20,hull:400,jump:7,value:300},kor:{name:'Concord Carrier',atk:12,hull:350,jump:6,value:300},dex:{name:'Vanguard',atk:30,hull:300,jump:6,value:300},rav:{name:'The Ordu',atk:15,hull:600,jump:6,value:400}};
 const SB=[null,{atk:15,hull:250,def:100,up:5,cost:150},{atk:30,hull:500,def:200,up:10,cost:200}];
 const TLM=[0.85,1,1.15,1.3];
-const DEV_OUT=[0,4,9,15,22,30],DEV_COST=[0,0,35,70,120,180],DEV_TIME=[0,0,1,1.5,2,2.5];
+const DEV_OUT=[0,4,9,15,22,30,39,49,60],DEV_COST=[0,0,35,70,120,180,260,350,450],DEV_TIME=[0,0,1,1.5,2,2.5,3,3.5,4]
+// Colonies reach level 5; the imperial Throneworld goes to 8.
+const devMax=s=>s.throne?8:5;;
 const PDEF=[
  {key:'sol',name:'Solaris',type:'Imperial court',color:'#ffd56b',meter:'Legitimacy'},
  {key:'kor',name:'Praxium Korva',type:'Commonwealth',color:'#3ef0a0',meter:'Union'},
@@ -159,7 +161,7 @@ function newGame(seed,humanKey,sizeKey,opts){
  for(const s of G.sys){const tg=s.owner;s.owner=tg===undefined?-1:(tg in own?own[tg]:4+(+tg.slice(1)));s.frontier=s.owner<0;
   Object.assign(s,{dev:1,hub:false,yard:false,sb:0,sbF:0,unrest:0,occ:0,cap:false,crown:false,throne:false,pasture:false,plT:0,q:[],job:null,def:null,siegeT:-99,siegeStart:-99,clan:-1,inc:null,outpost:null,prev:-1})}
  const C=m.caps,Gr=m.groups,S=id=>G.sys[id];
- Gr.sol.forEach(i=>S(i).dev=2);S(C.sol).dev=4;Object.assign(S(C.sol),{cap:true,crown:true,throne:true,yard:true,sb:2,sbF:1,name:'Sagittarius A*'});
+ Gr.sol.forEach(i=>S(i).dev=2);S(C.sol).dev=8;Object.assign(S(C.sol),{cap:true,crown:true,throne:true,yard:true,sb:2,sbF:1,name:'Sagittarius A*'});
  Gr.sol2.forEach(i=>S(i).dev=1);Object.assign(S(C.sol2),{dev:3,crown:true,sb:1,sbF:1,yard:true,name:'Sol'});
  Gr.kor.forEach(i=>S(i).dev=3);Object.assign(S(C.kor),{dev:4,cap:true,yard:true,sb:1,sbF:1,name:'Praxium'});S(Gr.kor[1]).hub=true;
  Gr.dex.forEach(i=>S(i).dev=2);Object.assign(S(C.dex),{dev:3,cap:true,yard:true,sb:1,sbF:1,name:'Dexar'});
@@ -415,8 +417,10 @@ function capture(s,by){const prev=s.owner;const P=G.fac[prev],B=G.fac[by];s.owne
  if(by===SOL&&(prev===DEX||stanceOfFac(prev)==='R'||P.overlord===DEX))B.leg=clamp(B.leg+2,0,100);
  if(by===DEX&&(prev===SOL||P.overlord===SOL||P.stance==='L'))B.leg=clamp(B.leg+2,0,100);
  if(prev===SOL||prev===DEX)P.leg=clamp(P.leg-2,0,100);
- if(s.id===G.solW&&prev===SOL)P.leg=clamp(P.leg-10,0,100);
- if(s.throne&&prev===SOL){P.leg=clamp(P.leg-30,0,100);if(by===DEX)B.leg=clamp(B.leg+30,0,100);if(by===RAV)B.dread=clamp(B.dread+20,0,100);log('Sagittarius A*, the imperial throne, falls to '+B.name+'!','crit',s.id,[by,SOL])}
+ if(s.id===G.solW&&prev===SOL)P.leg=clamp(P.leg-50,0,100);
+ // The fall of the Throneworld is the biggest moment of the game: every screen shows it (G.thrN / G.thrFall, read by the client).
+ if(s.throne){G.thrN=(G.thrN||0)+1;G.thrFall={by,prev};if(by===RAV)B.dread=100;if(prev!==SOL&&prev>=0)log('Sagittarius A*, the imperial throne, passes to '+B.name+'.','crit',s.id,[by,prev])}
+ if(s.throne&&prev===SOL){P.leg=0;if(by===DEX)B.leg=clamp(B.leg+30,0,100);log('Sagittarius A*, the imperial throne, falls to '+B.name+'!','crit',s.id,[by,SOL])}
  if(s.cap&&by===RAV)B.dread=clamp(B.dread+10,0,100);
  if(s.cap&&!isP(prev)&&prev>=4){s.cap=false;const nc=ownList(prev).filter(x=>x!==s.id).sort((a,b)=>G.sys[b].dev-G.sys[a].dev)[0];if(nc!=null){G.sys[nc].cap=true;G.sys[nc].yard=true;P.cap=nc}else P.cap=-1;s.cap=false;if(G.pret===prev&&(by===SOL||by===DEX))B.leg=clamp(B.leg+5,0,100)}
  if(prev===KOR||P.union){}
@@ -439,7 +443,7 @@ function politicsSec(){
    if(to<0){const nf=mkFac(G.fac.length,'free'+G.fac.length,s.name+' Free State','clique','free',ARCH.free.color);G.fac.push(nf);nf.cap=s.id;nf.cr=40;nf.stance='N';to=nf.id;mkFleet(nf.id,s.id,{L:2},'home');s.cap=true;nf.start=80}
    s.owner=to;s.unrest=20;s.occ=0;log(s.name+' revolts against '+G.fac[pv].name+'.',tn(-9,pv),s.id,[pv]);refreshOwn();checkElim(pv)}
   // build jobs
-  if(s.job&&t>=s.job.end){const j=s.job;s.job=null;if(j.k==='dev'){s.dev=Math.min(5,s.dev+1)}else if(j.k==='sb'){s.sb=j.lv;s.sbF=1}else if(j.k==='yard'){s.yard=true}if(isH(i))log((j.k==='dev'?'Development '+s.dev:j.k==='sb'?'Starbase '+['','I','II'][j.lv]:'Shipyard')+' complete at '+s.name+'.','good',s.id,[i],1)}
+  if(s.job&&t>=s.job.end){const j=s.job;s.job=null;if(j.k==='dev'){s.dev=Math.min(devMax(s),s.dev+1)}else if(j.k==='sb'){s.sb=j.lv;s.sbF=1}else if(j.k==='yard'){s.yard=true}if(isH(i))log((j.k==='dev'?'Development '+s.dev:j.k==='sb'?'Starbase '+['','I','II'][j.lv]:'Shipyard')+' complete at '+s.name+'.','good',s.id,[i],1)}
   if(s.q.length){const par=s.cap?2:1;for(let k=0;k<par&&k<s.q.length;k++){if(s.q[k].end==null)s.q[k].end=t+SHIP[s.q[k].c].build}
    for(let k=Math.min(par,s.q.length)-1;k>=0;k--){if(t>=s.q[k].end){spawn(i,s.id,s.q[k].c);s.q.splice(k,1)}}}
  }
@@ -480,7 +484,7 @@ function swearClan(c){c.sworn=true;c.overlord=-1;for(const sid of ownList(c.id))
  log('The '+c.name+' swears its oath to the Horde.',tn(RAV,-9),-1,[RAV]);refreshOwn()}
 function breakOath(c,why){if(!c.sworn)return;c.sworn=false;c.alive=true;let first=-1;for(const s of G.sys){if(s.clan===c.id&&s.owner===RAV){s.owner=c.id;if(first<0){first=s.id;s.cap=true;c.cap=s.id}}}if(first>=0)mkFleet(c.id,first,{L:3},'home');G.truce[key(c.id,RAV)]=G.t+90;log('The '+c.name+' breaks its oath ('+why+').',tn(-9,RAV),first,[RAV]);refreshOwn()}
 function spawn(i,sid,c){let fl=G.fleets.find(f=>f.own===i&&f.at===sid&&!f.mv&&!f.dis&&(isH(i)||f.role==='home'||f.role==='army'));if(!fl)fl=mkFleet(i,sid,{},'home');fl.n[c]+=1}
-function doJob(f,j){if(j.k==='edict'){f.edicts=j.n;f.leg=clamp(f.leg-4,0,100);if(j.n===2)f.tl=Math.min(3,f.tl+1);if(j.n===3){for(const id of[G.throne,G.solW])if(G.sys[id].owner===SOL)G.sys[id].dev=Math.min(5,G.sys[id].dev+1)}log('Edict '+['','I: Administration','II: Fleet Reform','III: Industrial Renewal'][j.n]+' completes.',tn(f.id,-9),-1,[f.id])}
+function doJob(f,j){if(j.k==='edict'){f.edicts=j.n;f.leg=clamp(f.leg-4,0,100);if(j.n===2)f.tl=Math.min(3,f.tl+1);if(j.n===3){for(const id of[G.throne,G.solW])if(G.sys[id].owner===SOL)G.sys[id].dev=Math.min(devMax(G.sys[id]),G.sys[id].dev+1)}log('Edict '+['','I: Administration','II: Fleet Reform','III: Industrial Renewal'][j.n]+' completes.',tn(f.id,-9),-1,[f.id])}
  if(j.k==='flag'){f.flagLost=false;const at=f.cap>=0&&G.sys[f.cap].owner===f.id?f.cap:ownList(f.id)[0];if(at!=null){mkFleet(f.id,at,{F:1},'army');log('The '+FLAG[f.key].name+' is rebuilt.',tn(f.id,-9),at,[f.id])}}}
 
 /* ---------- phases & events ---------- */
@@ -590,7 +594,7 @@ function plunderSec(){for(const fl of G.fleets){if(!fl.pl)continue;const s=G.sys
 function buildShip(i,sid,c){const f=G.fac[i],s=G.sys[sid];const cost=Math.round(SHIP[c].cost*(i===SOL?1.25:1));if(sid==='ordu'){if(i!==RAV||!ordu())return no('No Ordu');if(f.scat>G.t)return no('Scattered');if(f.cr<cost)return no('Needs '+cost+' ₵');if(f.oq.length>=10)return no('Queue full');return{ok:true,run(){f.cr-=cost;f.oq.push({c})}}}
  if(s.owner!==i)return no('Not yours');if(!s.yard)return no('No shipyard');if(s.unrest>=80)return no('Unrest too high');if(s.occ>G.t)return no('Occupied');if(G._con[i]&&!G._con[i].has(sid)&&i!==RAV)return no('Isolated');if(f.cr<cost)return no('Needs '+cost+' ₵');if(s.q.length>=10)return no('Queue full');return{ok:true,cost:cost+' ₵',run(){f.cr-=cost;s.q.push({c})}}}
 function buildJob(i,sid,k){const f=G.fac[i],s=G.sys[sid];if(s.owner!==i)return no('Not yours');if(s.job)return no('Busy: '+s.job.k);if(s.occ>G.t)return no('Occupied');if(s.unrest>=80)return no('Unrest too high');
- if(k==='dev'){if(s.dev>=5)return no('Max Development');if(s.pasture&&s.dev>=2)return no('Pastures max Dev 2');let c=DEV_COST[s.dev+1]*(i===RAV?2:1)*(i===SOL&&f.edicts>=3?0.7:1);c=Math.round(c);if(f.cr<c)return no('Needs '+c+' ₵');return{ok:true,cost:c+' ₵',run(){f.cr-=c;s.job={k:'dev',end:G.t+DEV_TIME[s.dev+1]*YEAR}}}}
+ if(k==='dev'){if(s.dev>=devMax(s))return no('Max Development');if(s.pasture&&s.dev>=2)return no('Pastures max Dev 2');let c=DEV_COST[s.dev+1]*(i===RAV?2:1)*(i===SOL&&f.edicts>=3?0.7:1);c=Math.round(c);if(f.cr<c)return no('Needs '+c+' ₵');return{ok:true,cost:c+' ₵',run(){f.cr-=c;s.job={k:'dev',end:G.t+DEV_TIME[s.dev+1]*YEAR}}}}
  if(k==='sb'){const lv=s.sb+1;if(lv>2)return no('Max starbase');if(lv===2&&G.phase<2)return no('Phase II for Starbase II');const c=SB[lv].cost;if(f.cr<c)return no('Needs '+c+' ₵');return{ok:true,cost:c+' ₵',run(){f.cr-=c;s.job={k:'sb',lv,end:G.t+36}}}}
  if(k==='yard'){if(s.yard)return no('Has a shipyard');if(s.dev<3)return no('Needs Dev 3');if(f.cr<100)return no('Needs 100 ₵');return{ok:true,cost:'100 ₵',run(){f.cr-=100;s.job={k:'yard',end:G.t+36}}}}
  if(k==='flag'){if(!f.flagLost||i===RAV)return no('Flagship intact');if(!s.cap)return no('Capital only');if(f.job)return no('Busy');if(f.cr<300)return no('Needs 300 ₵');return{ok:true,cost:'300 ₵',run(){f.cr-=300;f.flagLost=false;f.job={k:'flag',end:G.t+90}}}}
@@ -640,7 +644,7 @@ function steer(fl,i,enemies,opts){if(!fl||fl.mv||fl.dis||fl.pl||G.battle[fl.at])
  if(r)fl.path=r.path;else if(opts.home!=null&&fl.at!==opts.home){const p=bfs(fl.at,opts.home);if(p)fl.path=p}}
 function aiBuild(f,target,mix){const i=f.id;if(f.mil>=target)return;const yards=ownList(i).filter(s=>G.sys[s].yard&&G.sys[s].q.length<2&&G.sys[s].occ<=G.t&&G.sys[s].unrest<80&&(i===RAV||!G._con[i]||G._con[i].has(s))).sort((a,b)=>(G.sys[b].cap?1:0)-(G.sys[a].cap?1:0));
  for(let k=0;k<3;k++){const c=mix[Math.floor(R()*mix.length)];if(f.cr<SHIP[c].cost+20)break;if(i===RAV&&ordu()&&f.oq.length<3&&!(f.scat>G.t)){f.cr-=SHIP[c].cost;f.oq.push({c});continue}const y=yards[k%Math.max(1,yards.length)];if(y==null)break;f.cr-=SHIP[c].cost;G.sys[y].q.push({c})}}
-function aiDev(f,reserve){const i=f.id;if(f.cr<reserve)return;const c=ownList(i).map(id=>G.sys[id]).filter(s=>!s.job&&s.dev<5&&!(s.pasture&&s.dev>=2)&&s.occ<=G.t&&s.unrest<50).sort((a,b)=>(b.hub+b.cap*2+b.dev*0.1)-(a.hub+a.cap*2+a.dev*0.1));for(const s of c){const r=buildJob(i,s.id,'dev');if(r.ok&&f.cr-parseInt(r.cost)>=reserve*0.5){r.run();return}}}
+function aiDev(f,reserve){const i=f.id;if(f.cr<reserve)return;const c=ownList(i).map(id=>G.sys[id]).filter(s=>!s.job&&s.dev<devMax(s)&&!(s.pasture&&s.dev>=2)&&s.occ<=G.t&&s.unrest<50).sort((a,b)=>(b.hub+b.cap*2+b.dev*0.1)-(a.hub+a.cap*2+a.dev*0.1));for(const s of c){const r=buildJob(i,s.id,'dev');if(r.ok&&f.cr-parseInt(r.cost)>=reserve*0.5){r.run();return}}}
 function aiPlayer(f){const i=f.id;if(!f.alive)return;const t=G.t;mergeAt(i);
  const army=armyOf(i);const target=[1150,1900,2700][G.phase-1]*(G.Q||1)*(i===RAV?1.6:i===DEX?1.1:i===SOL?0.7:1);
  const mix=i===RAV?['L','L','L','N','S']:i===DEX?['N','N','L','S']:['N','N','L','S','L'];

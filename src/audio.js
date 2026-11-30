@@ -35,6 +35,7 @@ const AU={ctx:null,master:null,mus:null,fx:null,amb:null,last:{},
    case'battle':this.noise(0.5,0.12,160,'lowpass');this.tone(70,0.45,'sine',0.14,40);this.noise(0.25,0.04,2400,'bandpass',0.05,1.5);break;
    case'capture':[523,659,784,1047].forEach((f,i)=>this.tone(f,0.22,'triangle',0.055,null,i*0.07));break;
    case'phase':[196,247,294,392].forEach((f,i)=>this.tone(f,1.6,'sawtooth',0.03,null,i*0.12));this.noise(1.4,0.03,1200,'bandpass',0,1);break;
+   case'throne':this.noise(1.2,0.16,120,'lowpass');this.tone(55,1.6,'sine',0.18,32);[392,330,262,196].forEach((f,i)=>this.tone(f,1.4,'sawtooth',0.035,f*0.94,0.25+i*0.22));break;
    case'victory':[392,494,587,784,988].forEach((f,i)=>this.tone(f,1.2,'triangle',0.06,null,i*0.12));break;
    case'defeat':[392,349,294,196].forEach((f,i)=>this.tone(f,0.9,'sawtooth',0.04,null,i*0.22));break;
    case'start':this.tone(110,1.4,'sawtooth',0.06,220);this.tone(220,1.2,'triangle',0.05,440,0.2);this.noise(1.2,0.04,600,'bandpass',0,2);break}}};
