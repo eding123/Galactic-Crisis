@@ -154,3 +154,10 @@ Object.assign(ZH,{'Sagittarius A*':'人马座A*','Sol':'太阳','Praxium':'普�
 Object.assign(ZH,{'In Chinese, every star now has a Chinese name.':'中文版中，每颗星都有了中文名。'});
 Object.assign(ZH,{'In Chinese, the minor factions now have Chinese names too.':'中文版中，小势力也有了中文名。'});
 Object.assign(ZH,{'The tour no longer tells you the game runs fast while you watch.':'教程中不再提示“观看时游戏会加速”。'});
+// Chancery (2026-11-29)
+Object.assign(ZH,{'Chancery':'行政院','Chancery I':'行政院 I','Chancery II':'行政院 II','Chancery III':'行政院 III','Build Chancery I':'建造行政院 I','Build Chancery II':'建造行政院 II','Build Chancery III':'建造行政院 III',
+ 'Raises how many systems you can run without penalty. Works only in your capital.':'提高不受惩罚可管理的星系数量。只在首都生效。','Works only in its owner’s capital':'只在其主人的首都生效','Admin capacity +45 (all tiers built)':'管理上限 +45（已全部建成）',
+ 'Capital only':'仅限首都',
+ 'New building, the Chancery: build it in your capital to raise how many systems you can run without penalty. Three tiers, one per phase: 250, 1000 and 4000 credits for +10, +15 and +20.':'新建筑“行政院”：建在首都，可提高不受惩罚可管理的星系数量。共三级，每个阶段解锁一级：花费 250、1000、4000 信用点，分别 +10、+15、+20。'});
+ZH_RE.push(R_('Admin capacity [+]'+D+'[.] Works only in your capital[.]',n=>'管理上限 +'+n+'。只在首都生效。'),R_('Admin capacity [+]'+D,n=>'管理上限 +'+n),
+ R_('Phase (I|II|III) for Chancery (I|II|III)',(a,b)=>'第'+({I:'一',II:'二',III:'三'})[a]+'阶段解锁行政院 '+b),R_('Chancery (I|II|III) complete at '+N+'[.]',(a,x)=>trn(x)+' 的行政院 '+a+' 建成。'));

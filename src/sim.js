@@ -210,7 +210,10 @@ function bfs(from,to,maxD){if(from===to)return[];const prev=new Map([[from,-1]])
 function bfsFind(from,pred,maxD){const d=new Map([[from,0]]),prev=new Map();const q=[from];while(q.length){const a=q.shift();if(a!==from&&pred(a)){const p=[];let c=a;while(c!==from){p.unshift(c);c=prev.get(c)}return{id:a,path:p,d:d.get(a)}}if(d.get(a)>=(maxD||99))continue;for(const b of G.sys[a].adj){if(d.has(b))continue;if(G.closed[key(a,b)]>G.t)continue;d.set(b,d.get(a)+1);prev.set(b,a);q.push(b)}}return null}
 function within(from,maxD){const d=new Map([[from,0]]);const q=[from];while(q.length){const a=q.shift();if(d.get(a)>=maxD)continue;for(const b of G.sys[a].adj){if(!d.has(b)){d.set(b,d.get(a)+1);q.push(b)}}}return d}
 function nearFac(i,j,maxD){const mine=ownList(i);for(const s of mine){const d=within(s,maxD);for(const k of d.keys())if(G.sys[k].owner===j)return true}return false}
-function adminCap(i){const f=G.fac[i];let c=Math.round([10,15,20][G.phase-1]*(G.Q||1));if(f.key==='sol')c+=4;if(f.key==='kor')c+=2;if(f.key==='dex')c+=Math.floor(f.leg/20);if(f.key==='rav')c-=2;return c}
+// Chancery (owner 2026-11-29): capital-only building, 3 tiers unlocked by phase; only the one in your own capital counts.
+const ADM=[null,{cost:250,add:10},{cost:1000,add:15},{cost:4000,add:20}];
+const admBonus=(i,lv)=>{let a=0;for(let k=1;k<=lv;k++)a+=ADM[k].add;return a};
+function adminCap(i){const f=G.fac[i];let c=Math.round([10,15,20][G.phase-1]*(G.Q||1));if(f.cap>=0&&G.sys[f.cap]&&G.sys[f.cap].owner===i)c+=admBonus(i,G.sys[f.cap].adm||0);if(f.key==='sol')c+=4;if(f.key==='kor')c+=2;if(f.key==='dex')c+=Math.floor(f.leg/20);if(f.key==='rav')c-=2;return c}
 function adminUse(i){let n=0;for(const s of ownList(i))n+=(i===RAV&&G.sys[s].pasture)?0.5:1;return n}
 function legOf(i){const f=G.fac[i];return f.alive?f.leg:0}
 function opinion(ci,p){const c=G.fac[ci],P=G.fac[p];let o=0;
@@ -443,7 +446,7 @@ function politicsSec(){
    if(to<0){const nf=mkFac(G.fac.length,'free'+G.fac.length,s.name+' Free State','clique','free',ARCH.free.color);G.fac.push(nf);nf.cap=s.id;nf.cr=40;nf.stance='N';to=nf.id;mkFleet(nf.id,s.id,{L:2},'home');s.cap=true;nf.start=80}
    s.owner=to;s.unrest=20;s.occ=0;log(s.name+' revolts against '+G.fac[pv].name+'.',tn(-9,pv),s.id,[pv]);refreshOwn();checkElim(pv)}
   // build jobs
-  if(s.job&&t>=s.job.end){const j=s.job;s.job=null;if(j.k==='dev'){s.dev=Math.min(devMax(s),s.dev+1)}else if(j.k==='sb'){s.sb=j.lv;s.sbF=1}else if(j.k==='yard'){s.yard=true}if(isH(i))log((j.k==='dev'?'Development '+s.dev:j.k==='sb'?'Starbase '+['','I','II'][j.lv]:'Shipyard')+' complete at '+s.name+'.','good',s.id,[i],1)}
+  if(s.job&&t>=s.job.end){const j=s.job;s.job=null;if(j.k==='dev'){s.dev=Math.min(devMax(s),s.dev+1)}else if(j.k==='sb'){s.sb=j.lv;s.sbF=1}else if(j.k==='yard'){s.yard=true}else if(j.k==='adm'){s.adm=j.lv}if(isH(i))log((j.k==='dev'?'Development '+s.dev:j.k==='sb'?'Starbase '+['','I','II'][j.lv]:j.k==='adm'?'Chancery '+['','I','II','III'][j.lv]:'Shipyard')+' complete at '+s.name+'.','good',s.id,[i],1)}
   if(s.q.length){const par=s.cap?2:1;for(let k=0;k<par&&k<s.q.length;k++){if(s.q[k].end==null)s.q[k].end=t+SHIP[s.q[k].c].build}
    for(let k=Math.min(par,s.q.length)-1;k>=0;k--){if(t>=s.q[k].end){spawn(i,s.id,s.q[k].c);s.q.splice(k,1)}}}
  }
@@ -597,6 +600,7 @@ function buildJob(i,sid,k){const f=G.fac[i],s=G.sys[sid];if(s.owner!==i)return n
  if(k==='dev'){if(s.dev>=devMax(s))return no('Max Development');if(s.pasture&&s.dev>=2)return no('Pastures max Dev 2');let c=DEV_COST[s.dev+1]*(i===RAV?2:1)*(i===SOL&&f.edicts>=3?0.7:1);c=Math.round(c);if(f.cr<c)return no('Needs '+c+' ₵');return{ok:true,cost:c+' ₵',run(){f.cr-=c;s.job={k:'dev',end:G.t+DEV_TIME[s.dev+1]*YEAR}}}}
  if(k==='sb'){const lv=s.sb+1;if(lv>2)return no('Max starbase');if(lv===2&&G.phase<2)return no('Phase II for Starbase II');const c=SB[lv].cost;if(f.cr<c)return no('Needs '+c+' ₵');return{ok:true,cost:c+' ₵',run(){f.cr-=c;s.job={k:'sb',lv,end:G.t+36}}}}
  if(k==='yard'){if(s.yard)return no('Has a shipyard');if(s.dev<3)return no('Needs Dev 3');if(f.cr<100)return no('Needs 100 ₵');return{ok:true,cost:'100 ₵',run(){f.cr-=100;s.job={k:'yard',end:G.t+36}}}}
+ if(k==='adm'){if(f.cap!==sid)return no('Capital only');const lv=(s.adm||0)+1;if(lv>3)return no('Fully upgraded');if(G.phase<lv)return no('Phase '+['','I','II','III'][lv]+' for Chancery '+['','I','II','III'][lv]);const c=ADM[lv].cost;if(f.cr<c)return no('Needs '+c+' ₵');return{ok:true,cost:c+' ₵',run(){f.cr-=c;s.job={k:'adm',lv,end:G.t+36}}}}
  if(k==='flag'){if(!f.flagLost||i===RAV)return no('Flagship intact');if(!s.cap)return no('Capital only');if(f.job)return no('Busy');if(f.cr<300)return no('Needs 300 ₵');return{ok:true,cost:'300 ₵',run(){f.cr-=300;f.flagLost=false;f.job={k:'flag',end:G.t+90}}}}
  return no('')}
 
@@ -644,7 +648,7 @@ function steer(fl,i,enemies,opts){if(!fl||fl.mv||fl.dis||fl.pl||G.battle[fl.at])
  if(r)fl.path=r.path;else if(opts.home!=null&&fl.at!==opts.home){const p=bfs(fl.at,opts.home);if(p)fl.path=p}}
 function aiBuild(f,target,mix){const i=f.id;if(f.mil>=target)return;const yards=ownList(i).filter(s=>G.sys[s].yard&&G.sys[s].q.length<2&&G.sys[s].occ<=G.t&&G.sys[s].unrest<80&&(i===RAV||!G._con[i]||G._con[i].has(s))).sort((a,b)=>(G.sys[b].cap?1:0)-(G.sys[a].cap?1:0));
  for(let k=0;k<3;k++){const c=mix[Math.floor(R()*mix.length)];if(f.cr<SHIP[c].cost+20)break;if(i===RAV&&ordu()&&f.oq.length<3&&!(f.scat>G.t)){f.cr-=SHIP[c].cost;f.oq.push({c});continue}const y=yards[k%Math.max(1,yards.length)];if(y==null)break;f.cr-=SHIP[c].cost;G.sys[y].q.push({c})}}
-function aiDev(f,reserve){const i=f.id;if(f.cr<reserve)return;const c=ownList(i).map(id=>G.sys[id]).filter(s=>!s.job&&s.dev<devMax(s)&&!(s.pasture&&s.dev>=2)&&s.occ<=G.t&&s.unrest<50).sort((a,b)=>(b.hub+b.cap*2+b.dev*0.1)-(a.hub+a.cap*2+a.dev*0.1));for(const s of c){const r=buildJob(i,s.id,'dev');if(r.ok&&f.cr-parseInt(r.cost)>=reserve*0.5){r.run();return}}}
+function aiDev(f,reserve){const i=f.id;if(f.cr<reserve)return;if(isP(i)&&f.cap>=0&&adminUse(i)>=adminCap(i)-1){const r=buildJob(i,f.cap,'adm');if(r.ok&&f.cr-parseInt(r.cost)>=reserve*0.5){r.run();return}}const c=ownList(i).map(id=>G.sys[id]).filter(s=>!s.job&&s.dev<devMax(s)&&!(s.pasture&&s.dev>=2)&&s.occ<=G.t&&s.unrest<50).sort((a,b)=>(b.hub+b.cap*2+b.dev*0.1)-(a.hub+a.cap*2+a.dev*0.1));for(const s of c){const r=buildJob(i,s.id,'dev');if(r.ok&&f.cr-parseInt(r.cost)>=reserve*0.5){r.run();return}}}
 function aiPlayer(f){const i=f.id;if(!f.alive)return;const t=G.t;mergeAt(i);
  const army=armyOf(i);const target=[1150,1900,2700][G.phase-1]*(G.Q||1)*(i===RAV?1.6:i===DEX?1.1:i===SOL?0.7:1);
  const mix=i===RAV?['L','L','L','N','S']:i===DEX?['N','N','L','S']:['N','N','L','S','L'];
@@ -744,7 +748,7 @@ function applyCmd0(i,c){const f=G.fac[i];if(!f||!c)return no('Unknown command');
   r=act(i,'peace',{t,dem:c.dem||'white'},true);if(!r.ok)return r;r.run();return{ok:true,msg:'Peace signed'}}
  case'loan':{if(!G.fac[+c.t])return no('Not possible');r=act(i,'loan',{t:+c.t,amt:200},true);if(!r.ok)return r;r.run();return{ok:true,msg:'Credit line extended'}}
  case'build':{if(!['L','N','S'].includes(c.x))return no('Unknown ship');if(c.id!=='ordu'&&!G.sys[+c.id])return no('No such system');r=buildShip(i,c.id==='ordu'?'ordu':+c.id,c.x);if(!r.ok)return r;r.run();return{ok:true,msg:SHIP[c.x].name+' ship queued'+(c.id==='ordu'?' at the Ordu':''),snd:'build'}}
- case'job':{if(!['dev','sb','yard','flag'].includes(c.x)||!G.sys[+c.id])return no('Not possible');r=buildJob(i,+c.id,c.x);if(!r.ok)return r;r.run();return{ok:true,msg:'Construction started at '+G.sys[+c.id].name,snd:'build'}}
+ case'job':{if(!['dev','sb','yard','flag','adm'].includes(c.x)||!G.sys[+c.id])return no('Not possible');r=buildJob(i,+c.id,c.x);if(!r.ok)return r;r.run();return{ok:true,msg:'Construction started at '+G.sys[+c.id].name,snd:'build'}}
  case'calm':{if(!G.sys[+c.id])return no('No such system');r=calmUnrest(i,+c.id);if(!r.ok)return r;r.run();return{ok:true,msg:'Unrest falls at '+G.sys[+c.id].name}}
  case'move':{const fl=mine(+c.id);if(!fl)return no('Not your army');const to=+c.to;if(!G.sys[to])return no('No such system');if(!orderMove(fl,to))return no('No route to that system');fl.claim=null;return{ok:true}}
  case'stop':{const fl=mine(+c.id);if(!fl)return no('Not your army');fl.path=[];fl.claim=null;return{ok:true,msg:'Route cancelled'}}
