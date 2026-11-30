@@ -101,7 +101,9 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='mpchat'){sendChat($('#lchatin'));return}
  if(a==='mpenter'){if(G&&!G.demo&&NET.entered){show('game');renderUI();renderPlayers();renderChat()}return}
  if(a==='mptable'){renderLobby();return}
+ if(a==='nethere'){showNetLost(false);if(NET.on&&!NET.ws){NET.state='lost';NET.retry=0;openWS()}return}
  if(a==='mpsit'){sitAt(el.dataset.x);return}
+ if(a==='mpcode'){const v=(($('#mpcode')||{}).value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!v){toast('Enter the room code',true);return}mpCodeV='';sitAt(v);return}
  if(a==='mpnew'){sitAt('new');return}
  if(a==='mplobby'){netSend({t:'lobby'});return}
  if(a==='mpleave'){dropRejoin();if(NET.on&&NET.room&&NET.room.dedicated){netSend({t:'leave'});NET.room=null;NET.pid=null;lchatOn=false;running=false;if(!G||!G.demo)startDemo();renderMPScreen(false)}else if(NET.on)leaveNet();return}
@@ -224,7 +226,7 @@ function frameBody(ts){const dt=Math.min(0.25,last?(ts-last)/1000:0);last=ts;
 /* ---------- boot ---------- */
 addEventListener('resize',()=>{resize();if(screen==='title')fitView(true,{l:W*(H<=500?0.5:0.34),r:W-20,t:20,b:H-20})});
 loadSettings();resize();startDemo();renderTitle();syncModes();requestAnimationFrame(frame);
-{const t=/^#t=([0-9a-f]{6,16})$/i.exec(location.hash);if(t){NET.invite=t[1].toLowerCase();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
+{const t=/^#t=([0-9a-z]{4,16})$/i.exec(location.hash);if(t){NET.invite=t[1];try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
 const RJ=NET.invite?null:getRejoin();
 detectApp().then(()=>{if(NET.invite&&NET.app&&NET.app.dedicated&&screen==='title'){renderMPScreen(false);return}NET.invite=null;
  if(RJ&&screen==='title'){const here=RJ.a===srvHost()&&NET.app;if(here&&NET.app.dedicated){NET.invite=RJ.t||null;if(NET.invite){renderMPScreen(false);return}}

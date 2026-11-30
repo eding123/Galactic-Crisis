@@ -85,6 +85,8 @@ const HOWTO=[
 /* ---------- What's new: player-facing changelog, newest first. Add an entry for every change players can notice. ---------- */
 const CHANGES=[
  {d:'2026-11-29',v:'1.3.0',items:[
+  'Fixed: with the game open in two tabs, the connection box no longer flashes on and off. The older tab now says the game is open elsewhere, with a button to play there instead.',
+  'Online tables now have a short room code. Friends open Multiplayer, type it and press Join, no link needed.',
   'On iPhone and iPad in the browser, the map is no longer stretched tall when the address bar is showing.',
   'New: a Discord link on the title screen, next to What’s new. Join to report bugs, find players and follow updates.',
  ]},

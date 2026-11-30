@@ -119,3 +119,7 @@ ZH_RE.push(R_('Too early: '+D+' s left, or War Score 10\+',n=>'为时过早：�
 Object.assign(ZH,{'On smaller screens the goal box at the top right no longer overlaps its own text.':'在较小的屏幕上，右上角的目标框不再与自身文字重叠。'});
 Object.assign(ZH,{'Discord':'Discord','Report bugs, find players, follow updates':'报告问题、寻找玩家、关注更新','New: a Discord link on the title screen, next to What’s new. Join to report bugs, find players and follow updates.':'新增：标题画面“更新内容”旁有 Discord 链接。加入即可报告问题、寻找玩家并关注更新。'});
 Object.assign(ZH,{'On iPhone and iPad in the browser, the map is no longer stretched tall when the address bar is showing.':'在 iPhone 和 iPad 的浏览器中，地址栏显示时地图不再被纵向拉伸。'});
+Object.assign(ZH,{'Room code':'房间代码','You get a room code to give your friends.':'你会得到一个房间代码，告诉朋友即可。','Friends open Multiplayer, type this code and press Join. Or send them the link.':'朋友打开多人游戏，输入此代码并点击加入。也可以把链接发给他们。','Enter the room code':'请输入房间代码','No table with that code. It may have closed.':'没有使用该代码的牌桌，它可能已关闭。',
+ 'Online tables now have a short room code. Friends open Multiplayer, type it and press Join, no link needed.':'在线牌桌现在有简短的房间代码。朋友打开多人游戏，输入代码并点击加入即可，不再需要链接。'});
+Object.assign(ZH,{'Open in another tab':'已在另一个标签页中打开','This game is now open in another tab or window.':'这局游戏已在另一个标签页或窗口中打开。','Play here':'在这里玩',
+ 'Fixed: with the game open in two tabs, the connection box no longer flashes on and off. The older tab now says the game is open elsewhere, with a button to play there instead.':'已修复：在两个标签页中打开游戏时，连接提示框不再反复闪烁。较早的标签页会提示游戏已在别处打开，并提供在此处继续的按钮。'});

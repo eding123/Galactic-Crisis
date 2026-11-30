@@ -9,7 +9,7 @@ function pollLan(){clearInterval(lanTimer);if(!NET.app||NET.app.dedicated)return
 function renderMP(){if(screen==='mp')renderMPScreen(false);else if(screen==='lobby')renderLobby()}
 const facDot=(k,sz)=>{const d=PDEF[PK.indexOf(k)];return d?`<span class="pdot" style="background:${d.color};color:${d.color};${sz?`width:${sz}px;height:${sz}px`:''}"></span>`:'<span class="pdot none"></span>'};
 /* ---------- hub: one screen (online: new table + open tables; desktop: host + your network) ---------- */
-let mpAddrOpen=false;
+let mpAddrOpen=false,mpCodeV='';
 function ensureName(){let n=myName();if(!n){n='Commander '+(100+Math.floor(Math.random()*900));LS.set('gc.name',n)}return n}
 function renderMPScreen(fresh){if(fresh!==false&&/^https?:$/.test(location.protocol)){detectApp().then(()=>{if(screen==='mp')renderMPScreen(false)})}
  const app=NET.app,online=!!(app&&app.dedicated)||!!(NET.on&&NET.tables&&!NET.room),busy=NET.on&&NET.state==='connecting'&&!online;const nm=ensureName();const rc=recent();
@@ -17,7 +17,8 @@ function renderMPScreen(fresh){if(fresh!==false&&/^https?:$/.test(location.proto
  const reopen=app&&!app.dedicated&&app.open;const full=online&&NET.tables&&(NET.tables.list||[]).length>=NET.tables.max;
  let body;
  if(online)body=`<button class="btn pri go" data-a="mpnew" ${full||!NET.tables?'disabled':''}>New table</button>
-  <div class="sub mhint">${full?'Every table on this server is in use. Join one, or try again soon.':'You get a link to send your friends. The AI plays every faction nobody takes.'}</div>
+  <div class="sub mhint">${full?'Every table on this server is in use. Join one, or try again soon.':'You get a room code to give your friends. The AI plays every faction nobody takes.'}</div>
+  <div class="joinrow codejoin"><input id="mpcode" class="inp" placeholder="Room code" maxlength="8" value="${esc(mpCodeV)}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" data-a="mpcode" ${NET.tables?'':'disabled'}>Join</button></div>
   <h3>Open tables</h3><div id="tbllist" class="tlist">${tableRows()}</div>`;
  else if(app)body=`<button class="btn pri go" data-a="mphost" ${busy?'disabled':''}${tipA('Host a game','Opens a table on this computer. Players on your network see it automatically.')}>${reopen?'Return to your table':'Host a game'}</button>
   <div class="sub mhint">${app.addr&&app.addr.length?`Players on your network see it automatically. Your address: ${app.addr.slice(0,2).map(a=>`<code>${esc(a)}</code>`).join(' ')}`:'Players on your network see it automatically.'}</div>
@@ -27,6 +28,7 @@ function renderMPScreen(fresh){if(fresh!==false&&/^https?:$/.test(location.proto
  $('#mp').innerHTML=`<div class="mpa"><div class="mtop"><h2>Multiplayer</h2><span class="sp"></span><label class="nm"><span>Your name</span><input id="mpname" class="inp" maxlength="20" value="${esc(nm)}" autocomplete="off" spellcheck="false"></label><button class="btn" data-a="totitle">‹ Back</button></div>
  <div class="mcard">${body}</div><div class="mfoot">${foot}</div></div>`;show('mp');
  const ni=$('#mpname');ni.addEventListener('input',()=>{if(ni.value.trim())LS.set('gc.name',ni.value.trim())});ni.addEventListener('blur',()=>{if(!ni.value.trim())ni.value=myName()});
+ const ci=$('#mpcode');if(ci){ci.addEventListener('input',()=>{mpCodeV=ci.value});ci.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#mp [data-a=mpcode]').click()}})}
  const ai=$('#mpaddr');if(ai)ai.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#mp [data-a=mpjoin]').click()}});pollLan();pollTables()}
 function joinRow(rc){return`<div class="joinrow"><input id="mpaddr" class="inp" placeholder="Server address" value="${esc(rc[0]&&!(NET.app&&NET.app.dedicated&&rc[0]===srvHost())?rc[0]:'')}" autocomplete="off" spellcheck="false"><button class="btn pri" data-a="mpjoin">Join</button></div>
  ${rc.length>1?`<div class="chips">${rc.slice(1).map(a=>`<button class="chip" data-a="mprecent" data-x="${esc(a)}">${esc(a)}</button>`).join('')}</div>`:''}
@@ -45,7 +47,7 @@ function tableRows(){const T=NET.tables;
  const L=T.list||[];if(!L.length)return`<div class="empty"><b>No open tables yet</b><span>Start one with New table.</span></div>`;
  return L.map(t=>`<div class="trow"><div><b>${esc(t.name||'Table')}</b><div class="sub">${t.started?`<span style="color:var(--warn)">playing, year ${t.year}</span>`:'<span style="color:var(--good)">in the lobby</span>'} · ${esc((SIZES[t.size]||{label:''}).label)}</div></div>${seatDots(t)}<button class="btn sm ${t.started||t.full?'':'pri'}" data-a="mpsit" data-x="${esc(t.id)}" ${t.full?'disabled':''}>${t.full?'Full':'Join'}</button></div>`).join('')}
 function renderTables(){if(screen!=='mp'){renderMPScreen(false);return}const el=$('#tbllist');if(!el){renderMPScreen(false);return}setH(el,tableRows());
- const T=NET.tables,full=T&&(T.list||[]).length>=T.max,b=$('#mp [data-a=mpnew]');if(b)b.disabled=!T||full}
+ const T=NET.tables,full=T&&(T.list||[]).length>=T.max,b=$('#mp [data-a=mpnew]');if(b)b.disabled=!T||full;const cb=$('#mp [data-a=mpcode]');if(cb)cb.disabled=!T}
 function pollTables(){clearInterval(NET.tblT);if(!(NET.app&&NET.app.dedicated)&&!NET.tables)return;NET.tblT=setInterval(()=>{if(screen!=='mp'||!NET.on||NET.pid){clearInterval(NET.tblT);return}netSend({t:'tables'})},3000)}
 // The link opens the server you are connected to (galacticcrisis.com from itch.io or the app), else this page.
 function inviteURL(R){let base=location.origin+location.pathname;try{const u=new URL(NET.url);if(u.host!==location.host||!/^https?:$/.test(location.protocol))base=(u.protocol==='wss:'?'https://':'http://')+u.host+'/'}catch(e){}return base+'#t='+R.id}
@@ -71,7 +73,7 @@ function renderLobby(){const R=NET.room;if(!R){return}const me=R.players.find(p=
   :host?(why||'Everyone is ready.'):me&&me.seat?(me.ready?'Waiting for the host to start.':'Press Ready when you have picked a faction.'):'Pick a faction to play.';
  const btn=started?(me&&me.seat?`<button class="btn pri" data-a="mpenter">Return to the game</button>`:'')
   :host?`<button class="btn pri" data-a="mpstart" ${why?'disabled':''}>Start the game</button>`:me&&me.seat?`<button class="btn ${me.ready?'':'pri'}" data-a="mpready" data-v="${me.ready?0:1}">${me.ready?'Not ready':'Ready'}</button>`:'';
- const inv=R.dedicated?`<span class="inv"><span class="il">Invite friends</span><code>${esc(inviteURL(R).replace(/^https?:\/\//,''))}</code><button class="btn sm" data-a="mpcopy">Copy link</button></span>`
+ const inv=R.dedicated?`<span class="inv"><span class="il">Room code</span><code class="rc"${tipA('Room code','Friends open Multiplayer, type this code and press Join. Or send them the link.')}>${esc(R.id)}</code><button class="btn sm" data-a="mpcopy">Copy link</button></span>`
   :R.addr&&R.addr.length?`<span class="inv"><span class="il">Players join at</span>${R.addr.slice(0,2).map(a=>`<code>${esc(a)}</code>`).join('')}</span>`:'';
  $('#lobby').innerHTML=`<div class="lobx${lchatOn?' chaton':''}"><div class="mtop"><h2>${esc(R.name||'Table')}</h2>${inv}<span class="sp"></span><button class="btn lchatbtn" data-a="mpchatt">Chat</button><button class="btn" data-a="mpleave">Leave table</button></div>
  <div class="lbody"><div class="lmain"><div class="fcards">${cards}</div>

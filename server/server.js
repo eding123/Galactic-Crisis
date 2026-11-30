@@ -158,8 +158,12 @@ function wsAccept(req, sock, onOpen) {
 const rooms = new Map();
 let nextPid = 1;
 const conns = new Set();
+// Room codes: 4 characters, no look-alikes (0/O, 1/I), easy to read out or type.
+const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function roomCode() { for (;;) { const b = crypto.randomBytes(4); let c = ''; for (const x of b) c += CODE_CH[x % 32]; if (!rooms.has(c)) return c; } }
+const findRoom = code => { const k = String(code).toUpperCase().replace(/[^A-Z0-9]/g, ''); return k ? [...rooms.values()].find(x => x.id.toUpperCase() === k) : null; };
 function makeRoom(name, open, ownerIp) {
-  const r = { id: crypto.randomBytes(4).toString('hex'), name, open, ownerIp: ownerIp || '', flipT: 0, host: null, players: new Map(), size: 'large', fog: true,
+  const r = { id: roomCode(), name, open, ownerIp: ownerIp || '', flipT: 0, host: null, players: new Map(), size: 'large', fog: true,
     started: false, G: null, sim: makeSim(), paused: null, speed: 1, load: null, autoT: 0, lastSnap: 0, dirty: false, saveT: 0, born: Date.now() };
   rooms.set(r.id, r); return r;
 }
@@ -336,8 +340,8 @@ function onHello(ws, m) {
       if ([...rooms.values()].length >= MAX_TABLES) { note({ ws }, 'The server is full. Join a table or try again later.', true); sendTables(ws); return null; }
       if ([...rooms.values()].filter(x => x.ownerIp === ws.cip && connected(x) > 0).length >= MAX_TABLES_PER_IP) { note({ ws }, 'You already have two tables open. Join one of them, or leave one first.', true); sendTables(ws); return null; }
       r = makeRoom(cleanName(m.tname, cleanName(m.name) + '’s table'), true, ws.cip);
-    } else if (want && rooms.has(want)) r = rooms.get(want);
-    else { if (want) note({ ws }, 'That table has closed.', true); sendTables(ws); return null; }
+    } else if (want && findRoom(want)) r = findRoom(want);
+    else { if (want) note({ ws }, 'No table with that code. It may have closed.', true); sendTables(ws); return null; }
   }
   const name = cleanName(m.name);
   let p = [...r.players.values()].find(x => x.token === token);
@@ -345,7 +349,8 @@ function onHello(ws, m) {
     if (DEDICATED) { note({ ws }, 'The host removed you from that table.', true); sendTables(ws); } else { send(ws, { t: 'reject', why: 'The host removed you from this table.' }); ws.close(); }
     return null;
   }
-  if (p) { if (p.ws && p.ws !== ws) { const old = p.ws; p.ws = null; old.close(); } }
+  // The same player opened the game again (another tab or window): the older copy steps aside and says why, instead of both reconnecting forever.
+  if (p) { if (p.ws && p.ws !== ws) { const old = p.ws; p.ws = null; send(old, { t: 'replaced' }); old.close(); } }
   else {
     if (r.players.size >= MAX_CLIENTS) { if (DEDICATED) { note({ ws }, 'That table is full.', true); sendTables(ws); } else { send(ws, { t: 'reject', why: 'This table is full.' }); ws.close(); } return null; }
     p = { pid: nextPid++, token, name, seat: null, ready: false, ws: null, chatT: [], pauseT: 0 };

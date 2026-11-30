@@ -38,7 +38,7 @@ function openWS(){let ws;try{ws=new WebSocket(NET.url)}catch(e){NET.state='faile
  const t0=setTimeout(()=>{if(ws.readyState===0)ws.close()},6000);
  ws.onopen=()=>{clearTimeout(t0);NET.retry=0;NET.state='open';NET.browseFail=false;netSend({t:'hello',token:myToken(),name:myName()||'Commander',ver:VERSION,z:typeof DecompressionStream!=='undefined',create:!!NET.wantHost,table:NET.table||undefined})};
  ws.onmessage=ev=>{NET.q=NET.q.then(()=>decode(ev.data)).then(m=>{if(m)netMsg(m)}).catch(e=>console.error(e))};
- ws.onclose=()=>{clearTimeout(t0);if(NET.ws!==ws)return;NET.ws=null;if(NET.leaving||!NET.on)return;
+ ws.onclose=()=>{clearTimeout(t0);if(NET.ws!==ws)return;NET.ws=null;if(NET.leaving||!NET.on||NET.state==='replaced')return;
   if(NET.state==='connecting'&&!NET.pid){NET.state='failed';NET.on=false;NET.browseFail=true;renderMP();toast('Could not reach a game at that address',true);return}
   NET.state='lost';if(NET.pid||NET.retry>1)showNetLost(true);NET.retry++;setTimeout(()=>{if(NET.on&&!NET.leaving&&NET.state==='lost')openWS()},Math.min(5000,800*NET.retry))}}
 async function decode(d){if(typeof d==='string')return JSON.parse(d);const s=new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(s).text())}
@@ -46,6 +46,7 @@ function netClose(silent){NET.leaving=true;const ws=NET.ws;NET.ws=null;if(ws)try
 function leaveNet(){dropRejoin();netSend({t:'leave'});netClose();running=false;startDemo();renderTitle()}
 function netMsg(m){
  switch(m.t){
+ case'replaced':NET.state='replaced';showReplaced();break;
  case'welcome':NET.pid=m.pid;NET.table=m.table||null;saveRejoin();NET.tables=null;clearInterval(NET.tblT);NET.state='open';showNetLost(false);break;
  case'tables':dropRejoin();NET.tables=m;NET.room=null;NET.pid=null;NET.state='open';showNetLost(false);if(screen!=='title'&&screen!=='mp'&&screen!=='lobby'){running=false;G=null;startDemo()}renderTables();break;
  case'reject':dropRejoin();NET.leaving=true;toast(m.why,true);netClose();if(screen!=='title'&&screen!=='mp'){running=false;startDemo()}renderMPScreen();break;
@@ -62,4 +63,5 @@ function netMsg(m){
  case'note':toast(m.text,!!m.bad);break;
  }}
 function netEnter(){sel=null;hover=null;panel={k:'none'};acc=0;lastPhase=G.phase;lastEvN=G.evn||0;seenCards=new Set();mode='pol';syncModes();terr.sig='';enterGame();homeView(true);AU.play('start');const f=G.fac[H_()];if(f)banner(f.name,(NET.room&&NET.room.players.filter(p=>p.seat).length>1?'Multiplayer · ':'')+DESC[f.key].lead)}
+function showReplaced(){const el=$('#netlost');if(!el)return;el.classList.remove('hidden');el.innerHTML=`<div class="mbox glass"><div class="ph cap">Connection</div><div class="mbody"><h2>Open in another tab</h2><p style="color:var(--ink2)">This game is now open in another tab or window.</p><div class="mrow"><button class="btn pri" data-a="nethere">Play here</button><button class="btn warn" data-a="mpleave">Leave the game</button></div></div></div>`}
 function showNetLost(on){const el=$('#netlost');if(!el)return;el.classList.toggle('hidden',!on);if(on)el.innerHTML=`<div class="mbox glass"><div class="ph cap">Connection</div><div class="mbody"><h2>Connection lost</h2><p style="color:var(--ink2)">Trying to reach the host again. Your seat is kept for you; the AI takes command if you are away for more than 20 seconds.</p><div class="spin"></div><div class="mrow"><button class="btn warn" data-a="mpleave">Leave the game</button></div></div></div>`}
