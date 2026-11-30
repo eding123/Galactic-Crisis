@@ -123,10 +123,17 @@ Object.assign(ZH,{'Room code':'房间代码','You get a room code to give your f
  'Online tables now have a short room code. Friends open Multiplayer, type it and press Join, no link needed.':'在线牌桌现在有简短的房间代码。朋友打开多人游戏，输入代码并点击加入即可，不再需要链接。'});
 Object.assign(ZH,{'Open in another tab':'已在另一个标签页中打开','This game is now open in another tab or window.':'这局游戏已在另一个标签页或窗口中打开。','Play here':'在这里玩',
  'Fixed: with the game open in two tabs, the connection box no longer flashes on and off. The older tab now says the game is open elsewhere, with a button to play there instead.':'已修复：在两个标签页中打开游戏时，连接提示框不再反复闪烁。较早的标签页会提示游戏已在别处打开，并提供在此处继续的按钮。'});
-Object.assign(ZH,{'The Throne has fallen':'皇座已陷落','The Throne changes hands':'皇座易主',
+Object.assign(ZH,{'The Throne has fallen':'皇座陷落','The Throne changes hands':'皇座易主',
  'The imperial Throneworld now starts at level 8 (other colonies stop at 5). If it falls, Solaris loses all its Legitimacy, every player sees it happen, and Ravagers who take it fill their Dread. Losing Sol costs Solaris 50 Legitimacy.':'帝国皇座星现在从 8 级开始（其他殖民地最高 5 级）。皇座陷落时，Solaris 失去全部正统性，所有玩家都会看到这一刻，夺下它的劫掠者恐惧值直接满。失去 Sol 会让 Solaris 损失 50 点正统性。'});
-ZH_RE.push(R_('Sagittarius A[*] falls to '+N+'[.] Solaris loses all Legitimacy[.] The Ravagers’ Dread is full[.]',x=>'Sagittarius A* 落入 '+trn(x)+' 之手。Solaris 失去全部正统性。劫掠者的恐惧值已满。'),
- R_('Sagittarius A[*] falls to '+N+'[.] Solaris loses all Legitimacy[.]',x=>'Sagittarius A* 落入 '+trn(x)+' 之手。Solaris 失去全部正统性。'),
- R_('Sagittarius A[*] falls to '+N+'[.] The Ravagers’ Dread is full[.]',x=>'Sagittarius A* 落入 '+trn(x)+' 之手。劫掠者的恐惧值已满。'),
- R_('Sagittarius A[*] falls to '+N+'[.]',x=>'Sagittarius A* 落入 '+trn(x)+' 之手。'),
+ZH_RE.push(R_('Sagittarius A[*] falls to '+N+'[.] Solaris loses all Legitimacy[.] The Ravagers’ Dread is full[.]',x=>'Sagittarius A* 已被 '+trn(x)+' 攻占。Solaris 正统性归零，Ravagers 恐惧值拉满。'),
+ R_('Sagittarius A[*] falls to '+N+'[.] Solaris loses all Legitimacy[.]',x=>'Sagittarius A* 已被 '+trn(x)+' 攻占。Solaris 正统性归零。'),
+ R_('Sagittarius A[*] falls to '+N+'[.] The Ravagers’ Dread is full[.]',x=>'Sagittarius A* 已被 '+trn(x)+' 攻占。Ravagers 恐惧值拉满。'),
+ R_('Sagittarius A[*] falls to '+N+'[.]',x=>'Sagittarius A* 已被 '+trn(x)+' 攻占。'),
  R_('Sagittarius A[*], the imperial throne, passes to '+N+'[.]',x=>'帝国皇座 Sagittarius A* 转入 '+trn(x)+' 之手。'));
+// Wording pass (owner: the Chinese read awkwardly)
+Object.assign(ZH,{'Room code':'房间码','You get a room code to give your friends.':'创建后会得到房间码，告诉朋友即可。','Friends open Multiplayer, type this code and press Join. Or send them the link.':'朋友打开“多人游戏”，输入房间码并点击“加入”。也可以直接发链接。','Enter the room code':'请输入房间码','No table with that code. It may have closed.':'找不到这个房间码，牌桌可能已关闭。',
+ 'Online tables now have a short room code. Friends open Multiplayer, type it and press Join, no link needed.':'在线牌桌现在有简短的房间码：朋友打开“多人游戏”，输入房间码并点击“加入”即可，不必再发链接。',
+ 'Open in another tab':'已在其他标签页打开','Play here':'在此继续',
+ 'Fixed: with the game open in two tabs, the connection box no longer flashes on and off. The older tab now says the game is open elsewhere, with a button to play there instead.':'修复：同时在两个标签页打开游戏时，连接提示不再反复闪烁。较早打开的标签页会提示游戏已在别处打开，并可一键切回。',
+ 'The imperial Throneworld now starts at level 8 (other colonies stop at 5). If it falls, Solaris loses all its Legitimacy, every player sees it happen, and Ravagers who take it fill their Dread. Losing Sol costs Solaris 50 Legitimacy.':'帝国皇座 Sagittarius A* 现在开局即为 8 级（其他殖民地最高 5 级）。皇座陷落时，所有玩家都会看到这一幕，Solaris 正统性归零；若由 Ravagers 攻占，其恐惧值直接拉满。失去 Sol 会让 Solaris 损失 50 正统性。',
+ 'On iPhone and iPad in the browser, the map is no longer stretched tall when the address bar is showing.':'在 iPhone 和 iPad 浏览器中，地址栏显示时地图不再被纵向拉伸。'});
