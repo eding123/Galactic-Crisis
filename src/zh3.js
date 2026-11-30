@@ -16,14 +16,14 @@ ZH_RE.push(
  R_('Taxpayers at '+N+' riot against the decayed court\\.',x=>trn(x)+' 的纳税人起来反抗腐败的朝廷。'),
  R_('The '+N+' begs gold for its war\\.',x=>trn(x)+' 为战事向你乞求军费。'),
  R_('The '+N+' offers fealty in exchange for autonomy\\.',x=>trn(x)+' 愿意效忠，条件是保留自治。'),
- R_('No route · (.*)',x=>'无航线 · '+tr(x)),R_('Right-click to move and claim',()=>'右键移动并宣称'),R_('Right-click to move here',()=>'右键移动到这里'));
+ R_('No route · (.*)',x=>'无航线 · '+tr(x)),R_('Right-click to move and claim',()=>'右键移动并殖民'),R_('Right-click to move here',()=>'右键移动到这里'));
 /* the first-game tour (screens.js TSTEPS) */
 Object.assign(ZH,{
  'The empire has fallen and every power wants the galaxy.':'帝国崩塌，群雄争夺银河。','Your systems have your colour.':'你的星系显示为你的颜色。',
  'Take systems':'夺取星系','earn':'赚取','credits':'信用点','build ships':'建造舰船','This short tour plays your first minute with you.':'这段简短引导会带你走完第一分钟。',
  'Skip tour':'跳过引导','Select your army':'选择你的军队','Click your army: the badge with a number, inside the ring.':'点击你的军队：圆圈里带数字的徽标。','The number is its strength.':'数字就是它的战力。',
  'That is a system. Click the army badge next to it.':'这是一个星系。点击它旁边的军队徽标。','Selected. The bar at the bottom shows what it is made of.':'已选中。底部栏显示它的舰船构成。',
- 'Claim an empty system':'宣称空星系',', the system in the ring.':'（圆圈中的星系）。','Grey systems belong to nobody. Your army flies there and founds an outpost.':'灰色星系无主。你的军队会飞过去建立前哨。',
+ 'Claim an empty system':'殖民空星系',', the system in the ring.':'（圆圈中的星系）。','Grey systems belong to nobody. Your army flies there and founds an outpost.':'灰色星系无主。你的军队会飞过去建立前哨。',
  'Select your army first (click its badge), then right-click the system.':'请先选中军队（点击它的徽标），再右键点击该星系。','Flying there…':'正在飞往目的地…','The game runs fast while you watch.':'观察期间游戏会加速运行。',
  'send ships, including':'派出舰船，包括','Your systems count went up by one.':'你的星系多了一个。','Spend credits on upgrades and ships.':'信用点可用于升级和造舰。','Upgrade a system':'升级星系',
  'Left-click selects a system.':'左键点击选中星系。','Now click':'现在点击','at the bottom.':'（在底部）。','A bigger colony pays more every year.':'殖民地等级越高，每年产出越多。',
@@ -34,7 +34,7 @@ Object.assign(ZH,{
  'Not sure what to do?':'不知道做什么？','This list always shows good next moves.':'这个列表会一直给出合适的下一步。','Each button does it for you in one click.':'点一下按钮就能帮你完成。',
  'Your score: medals':'你的得分：勋章','Reach this goal to earn your next medal.':'达成这个目标，即可获得下一枚勋章。','Click it to see every goal.':'点击查看全部目标。','Red means you hold the whole galaxy.':'红色代表你掌控整个银河。',
  'Your turn':'轮到你了','Press Play and the game runs.':'点“开始”，游戏就会运行。','pauses.':'暂停。','Faster:':'加速：','on the map.':'（在地图上）。','opens the menu, where you can replay this tour.':'打开菜单，可在其中重玩这段引导。',
- 'Tour skipped. Replay it from the menu (Esc).':'已跳过引导，可在菜单（Esc）中重玩。','Watch':'观看','Move your army':'移动军队','Right-click sends the selected army. On a grey, empty system it also claims it.':'右键派出选中的军队。右键点击灰色空星系还会同时宣称它。','Your army arrived. Grey, empty systems are claimed the same way: right-click them.':'军队已抵达。灰色空星系都可以这样宣称：右键点击即可。',
+ 'Tour skipped. Replay it from the menu (Esc).':'已跳过引导，可在菜单（Esc）中重玩。','Watch':'观看','Move your army':'移动军队','Right-click sends the selected army. On a grey, empty system it also claims it.':'右键派出选中的军队。右键点击灰色空星系还会同时殖民它。','Your army arrived. Grey, empty systems are claimed the same way: right-click them.':'军队已抵达。灰色空星系都可以这样殖民：右键点击即可。',
 });
 for(const[k,v]of Object.entries({'Founding the outpost… # s':'建立前哨中… # 秒','Upgrading… # s':'升级中… # 秒','Building… # s':'建造中… # 秒','Your systems pay # credits a year.':'你的星系每年贡献 # 信用点。','Your army costs # a year to keep.':'军队每年维护费 #。','What is left, # a year, shows next to your credits.':'剩余的每年 #，显示在信用点旁边。','It now pays # credits a year instead of #.':'它现在每年贡献 # 信用点，原来是 #。'})){
  const re=new RegExp('^'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/#/g,'(-?\\d+(?:\\.\\d+)?)')+'$');ZH_RE.push([re,(...a)=>{let i=0;return v.replace(/#/g,()=>a[i++])}])}
@@ -45,15 +45,15 @@ Object.assign(ZH,{'Singleplayer':'单人游戏','New here? Start with this':'新
 // touch screens
 Object.assign(ZH,{'Tap':'点击','Tap a destination':'点击目的地','a system twice to move there.':'一个星系两次即可移动到那里。','twice, the system in the ring.':'两次（圆圈中的星系）。',
  'Select your army first (tap its badge), then tap the system twice.':'先选择你的军队（点击它的徽标），再点击该星系两次。',
- 'The first tap shows the route, the second sends the army. On a grey, empty system it also claims it.':'第一次点击显示航线，第二次派出军队。点击灰色空星系还会宣称它。',
- 'Your army arrived. Grey, empty systems are claimed the same way: tap them twice.':'你的军队已抵达。灰色空星系也用同样方式宣称：点击两次。',
+ 'The first tap shows the route, the second sends the army. On a grey, empty system it also claims it.':'第一次点击显示航线，第二次派出军队。点击灰色空星系还会殖民它。',
+ 'Your army arrived. Grey, empty systems are claimed the same way: tap them twice.':'你的军队已抵达。灰色空星系也用同样方式殖民：点击两次。',
  'Turn your phone sideways':'请横屏使用手机','Galactic Crisis plays in landscape.':'Galactic Crisis 需横屏游玩。'});
 Object.assign(ZH,{'Tap twice':'点击两次','Pan the map':'拖动地图','Pinch':'双指捏合','Zoom':'缩放','Hold':'长按','Details of a button or number':'查看按钮或数字的详情','Press and hold anything for details.':'长按任意内容查看详情。','Tap a system to select it.':'点击星系即可选中。'});
 Object.assign(ZH,{'The buttons at the top right pause it and speed it up.':'右上角按钮可暂停或加速。','The menu at the top right can replay this tour.':'右上角的菜单可重玩这段引导。'});
-Object.assign(ZH,{'Move and claim':'移动并宣称','Founds an outpost on arrival':'抵达后建立前哨','Pick another target (Esc or right-click)':'选择其他目标（Esc 或右键）','Light ship queued':'轻型舰已加入队列','Building…':'建造中…'});
-ZH_RE.push(R_('Go to '+N+' \(Enter\)',x=>'前往 '+trn(x)+'（回车）'),R_('Moving to claim '+N+' · arrives in '+D+' s',(x,n)=>'正在前往宣称 '+trn(x)+' · '+n+' 秒后抵达'),
- R_('→ '+N+' · claiming '+N,(a,b)=>'→ '+trn(a)+' · 正在宣称 '+trn(b)),R_('Construction started at '+N,x=>trn(x)+' 开始建造'),R_('Colony level '+D,n=>'殖民地等级 '+n));
-ZH_RE.unshift(R_('Go to ([^()]+) [(]Enter[)]',x=>'前往 '+trn(x)+'（回车）'),R_(N+' · claiming '+N,(a,b)=>trn(a)+' · 正在宣称 '+trn(b)));
+Object.assign(ZH,{'Move and claim':'移动并殖民','Founds an outpost on arrival':'抵达后建立前哨','Pick another target (Esc or right-click)':'选择其他目标（Esc 或右键）','Light ship queued':'轻型舰已加入队列','Building…':'建造中…'});
+ZH_RE.push(R_('Go to '+N+' \(Enter\)',x=>'前往 '+trn(x)+'（回车）'),R_('Moving to claim '+N+' · arrives in '+D+' s',(x,n)=>'正在前往殖民 '+trn(x)+' · '+n+' 秒后抵达'),
+ R_('→ '+N+' · claiming '+N,(a,b)=>'→ '+trn(a)+' · 正在殖民 '+trn(b)),R_('Construction started at '+N,x=>trn(x)+' 开始建造'),R_('Colony level '+D,n=>'殖民地等级 '+n));
+ZH_RE.unshift(R_('Go to ([^()]+) [(]Enter[)]',x=>'前往 '+trn(x)+'（回车）'),R_(N+' · claiming '+N,(a,b)=>trn(a)+' · 正在殖民 '+trn(b)));
 Object.assign(ZH,{'a destination':'目的地','Shows the route; tap':'显示航线；点击','or tap it again to send the army':'或再次点击以派出军队'});
 ZH_RE.push(R_('→ '+N,x=>'→ '+trn(x)));
 Object.assign(ZH,{'Full screen':'全屏','Hide the browser bars':'隐藏浏览器栏'});
@@ -167,3 +167,5 @@ Object.assign(ZH,{'Chancery IV':'行政院 IV','Build Chancery IV':'建造行政
 ZH_RE.push(R_('Chancery IV complete at '+N+'[.]',x=>trn(x)+' 的行政院 IV 建成。'));
 Object.assign(ZH,{'Cruiser':'巡洋舰','Cruisers':'巡洋舰','Battleship':'战列舰','Battleships':'战列舰','Siege ship':'攻城舰','Siege ships':'攻城舰','Beats siege ships.':'克制攻城舰。','Beat siege ships.':'克制攻城舰。','Beats cruisers.':'克制巡洋舰。','Beat cruisers.':'克制巡洋舰。','beats siege ships':'克制攻城舰','beats cruisers':'克制巡洋舰','Cruiser queued':'巡洋舰已加入队列','Battleship queued':'战列舰已加入队列','Siege ship queued':'攻城舰已加入队列','Cruiser queued at the Ordu':'巡洋舰已在斡鲁朵加入队列','Battleship queued at the Ordu':'战列舰已在斡鲁朵加入队列','Siege ship queued at the Ordu':'攻城舰已在斡鲁朵加入队列','Ordu: build Cruiser':'斡鲁朵：建造巡洋舰','Ordu: build Battleship':'斡鲁朵：建造战列舰','Ordu: build Siege ship':'斡鲁朵：建造攻城舰','at the bottom to build a cruiser.':'（在底部）建造一艘巡洋舰。','on the left to build a cruiser.':'（在左侧）建造一艘巡洋舰。','are the strongest.':'最强。','capture other powers’ systems.':'能攻占其他势力的星系。','This colony is at its highest level.':'这个殖民地已达到最高等级。'});
 Object.assign(ZH,{'Ships are now called cruisers, battleships and siege ships.':'舰船改名为巡洋舰、战列舰和攻城舰。','A fully upgraded colony no longer shows "+0 credits a year".':'已满级的殖民地不再显示“每年 +0 信用点”。'});
+Object.assign(ZH,{'Chinese: taking an empty system is now called 殖民.':'中文：占领空星系现在叫“殖民”。'});
+Object.assign(ZH,{'The language can be changed on the title screen again after leaving a game.':'离开对局后，又可以在标题画面切换语言了。'});

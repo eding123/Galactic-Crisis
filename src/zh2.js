@@ -10,7 +10,7 @@ Object.assign(ZH,{
  'Fully upgraded':'已升至最高级','Game saved':'已存档','Garrisoned':'有驻军','Has a shipyard':'有船坞','In a coalition against you':'在反你的同盟中','Isolated':'孤立无援','Korva and Ravagers only':'仅限 Korva 和 Ravagers','Korva only':'仅限 Korva',
  'Korva takes members, not subjects':'Korva 只收成员，不收附庸','Leave this multiplayer game?':'退出这局多人游戏？','Loading is done from the lobby in multiplayer':'多人游戏请在大厅中读档','Loan outstanding':'贷款未还清','Locked':'已锁定',
  'Loyal to the throne':'效忠皇座','Loyalists cannot be incited':'保皇派无法煽动','Loyalty below 70':'忠诚度低于 70','Max Development':'已达最高等级','Max starbase':'星港已达最高级','Member for 3 yrs first':'需先任成员满 3 年',
- 'Merchant Panic: Merchant output falls for 5 years.':'商人恐慌：商人派产出下降 5 年。','More than 3 jumps from Dexar':'距 Dexar 超过 3 跳','Moving to claim':'正前往宣称','Must be at war with the owner':'须与所有者处于战争',
+ 'Merchant Panic: Merchant output falls for 5 years.':'商人恐慌：商人派产出下降 5 年。','More than 3 jumps from Dexar':'距 Dexar 超过 3 跳','Moving to claim':'正前往殖民','Must be at war with the owner':'须与所有者处于战争',
  'Needs Dev 3':'需要 3 级','Needs Legitimacy 30':'需要正统性 30','Needs Legitimacy 40':'需要正统性 40','Needs one of your ships here':'需要你有一艘舰船在此','No Ordu':'没有斡鲁朵','No Ravager force within 3 jumps':'3 跳内没有 Ravagers 部队',
  'No open trade route':'没有可用的贸易路线','No other army here':'此处没有其他军队','No quick save yet':'还没有快速存档','No route':'无航线','No route to cancel':'没有可取消的航线','No route to that system':'无法抵达该星系','No shipyard':'没有船坞',
  'No such system':'没有这个星系','No target':'没有目标','Not a member':'不是成员','Not a valid target':'无效目标','Not an unsworn clan':'不是未宣誓的氏族','Not at an unsworn clan capital':'不在未宣誓氏族的首都','Not at war':'未处于战争',

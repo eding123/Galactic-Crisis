@@ -90,7 +90,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='mphost'){mpHost();return}
  if(a==='mpjoin'){mpJoin($('#mpaddr').value);return}
  if(a==='mponline'){mpJoin(srvHost());return}
- if(a==='lang'){if(el.dataset.v!==LANG&&!running)setLang(el.dataset.v);return}
+ if(a==='lang'){if(el.dataset.v!==LANG&&!langLocked())setLang(el.dataset.v);return}
  if(a==='mprecent'||a==='mplanjoin'){if(a==='mprecent'){$('#mpaddr').value=el.dataset.x;return}mpJoin(el.dataset.x);return}
  if(a==='mpseat'){netSend({t:'seat',k:el.dataset.k||null});return}
  if(a==='mpmkhost'){const p=NET.room&&NET.room.players.find(x=>x.pid===+el.dataset.x);openModal('confirm',{title:'Make '+(p?p.name:'this player')+' the host?',text:'They choose the galaxy, start the game and can remove players. Only they can hand it back.',ok:'Make host',fn:()=>netSend({t:'host',pid:+el.dataset.x})});return}
@@ -199,6 +199,8 @@ function throneFall(){const F=G.thrFall||{},B=G.fac[F.by];if(!B)return;const fro
  AU.play('throne');banner(fromSol?'The Throne has fallen':'The Throne changes hands','The Throneworld falls to '+B.name+'.'+(fromSol?' Solaris loses all Legitimacy.':'')+(F.by===RAV?' The Ravagers’ Dread is full.':''),'throne')}
 function enterGame(){lastThr=G.thrN||0;const f=G.fac[G.human];document.documentElement.style.setProperty('--me',f.color);document.documentElement.style.setProperty('--act',actColor(f.color));$('#meEmb').innerHTML=EMB[f.key].replace(/C/g,f.color);$('#meName').textContent=f.name;$('#meType').textContent=PDEF[G.human].type;running=true;show('game');resize();terrUpdate(true);renderUI();renderPlayers();layoutVars()}
 let running=false;
+// language switching reloads the page, so it is locked only while a real game is open (not the title-screen demo)
+function langLocked(){return running&&G&&!G.demo}
 /* ---------- events to sound ---------- */
 function eventSounds(){const me=H_();let snd=null,msg=null,bad=false;for(const e of G.ev){if(!e.n||e.n<=lastEvN)continue;if(e.k==='phase')continue;const mine=e.who.includes(me);if(!mine&&e.k!=='crit')continue;
   if(e.k==='good'){snd=/captures|joins|swears|Union|outpost|founded/i.test(e.txt)?'capture':(snd||'good');msg=e.txt}else if(e.k==='bad'||e.k==='crit'){snd='bad';msg=e.txt;bad=true}else if(e.k==='war'&&!snd)snd='battle'}
