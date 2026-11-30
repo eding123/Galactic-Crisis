@@ -150,7 +150,7 @@ function nameStars(fixed){const keep=new Set(fixed),used=new Set(fixed.map(i=>G.
   pk.forEach((e,i)=>slot.set(m>1?Math.round(i*(n-1)/(m-1)):0,e[0]));
   ids.forEach((s,i)=>{let nm=slot.get(i);if(nm)used.add(nm);else nm=inventName(used);s.name=nm})}}
 /* ---------- setup ---------- */
-function mkFac(id,key,name,kind,arch,color){return{id,key,name,kind,arch,color,cr:0,inf:0,tl:1,leg:0,dread:0,infamy:0,stance:'N',alive:true,cap:-1,overlord:-1,loyal:60,subT:0,union:false,unionT:0,dep:0,secT:0,charter:false,loan:null,guar:false,gift:{},med:{},grudge:{},subdued:-1,banked:false,edicts:0,job:null,sworn:false,scat:0,coal:[],inc:0,eco:0,upk:0,mil:0,unpaid:false,oathT:0,sanct:{},recLock:0,cool:{},startCap:-1,chal:0,plog:[],flagLost:false,oq:[],ai:{t:0,tgt:-1},sysN:0,lent:0,stanceT:-99,chalBy:-1}}
+function mkFac(id,key,name,kind,arch,color){return{id,key,name,kind,arch,color,cr:0,inf:0,tl:1,leg:0,dread:0,infamy:0,stance:'N',alive:true,cap:-1,overlord:-1,loyal:60,lord:false,stip:0,subT:0,union:false,unionT:0,dep:0,secT:0,charter:false,loan:null,guar:false,gift:{},med:{},grudge:{},subdued:-1,banked:false,edicts:0,job:null,sworn:false,scat:0,coal:[],inc:0,eco:0,upk:0,mil:0,unpaid:false,oathT:0,sanct:{},recLock:0,cool:{},startCap:-1,chal:0,plog:[],flagLost:false,oq:[],ai:{t:0,tgt:-1},sysN:0,lent:0,stanceT:-99,chalBy:-1}}
 function newGame(seed,humanKey,sizeKey,opts){
  opts=opts||{};R=rngMake(seed);const hk=humanKey==null?[]:Array.isArray(humanKey)?humanKey:[humanKey];buildCfg(sizeKey||'classic');
  const m=genMap();const NC=CDEF.length,Q=CFG.Q,q=v=>Math.max(1,Math.round(v*Q)),qf=o=>{const r={};for(const k in o)r[k]=k==='F'?o[k]:q(o[k]);return r};
@@ -230,7 +230,7 @@ function stanceOfFac(i){const f=G.fac[i];if(i===SOL||i===DEX)return null;if(isP(
 function ranks(metric){const v=[0,1,2,3].map(i=>G.fac[i].alive?metric(i):0);return v.map(x=>1+v.filter(y=>y>x+1e-9).length)}
 
 /* ---------- war & peace ---------- */
-function declareWar(a,b,silent,noAllies){if(a===b||a<0||b<0||atWar(a,b))return false;const A=G.fac[a],B=G.fac[b];if(!A.alive||!B.alive)return false;if((G.truce[key(a,b)]||0)>G.t)return false;
+function declareWar(a,b,silent,noAllies){if(a===b||a<0||b<0||atWar(a,b))return false;const A=G.fac[a],B=G.fac[b];if(!A.alive||!B.alive)return false;if(b===SOL&&A.lord)return false;if(a===SOL&&B.lord)endTitle(B,'loses its title: Solaris attacked it');if((G.truce[key(a,b)]||0)>G.t)return false;
  G.war[key(a,b)]={t0:G.t,a,b,took:{[a]:0,[b]:0},kill:{[a]:0,[b]:0},n:{[a]:ownList(a).length,[b]:ownList(b).length},cap:{[a]:A.cap,[b]:B.cap},str:{[a]:A.mil||1,[b]:B.mil||1}};
  if(isP(a)&&A.oathT<=G.t){}
  if(!silent&&(isP(a)||isP(b)))log(A.name+' declares war on '+B.name+'.','war',B.cap>=0?B.cap:-1,[a,b]);
@@ -254,6 +254,24 @@ function enemiesOf(i){const out=[];for(const k in G.war){const w=G.war[k];if(w.a
 function makeSubject(c,o,how){const C=G.fac[c];if(!C.alive)return;for(const e of enemiesOf(c))if(e!==o&&!atWar(e,o))makePeace(c,e,true);makePeace(c,o,true);C.overlord=o;C.loyal=60;C.subT=G.t;C.union=false;C.stance=stanceCalc(C);
  if(isP(o))log(C.name+' becomes '+(o===RAV?'a tributary':o===DEX?'a client republic':'a subject')+' of '+G.fac[o].name+(how?' ('+how+')':'')+'.','pol',C.cap,[o])}
 function freeSubject(C,why){const o=C.overlord;C.overlord=-1;if(o>=0)G.truce[key(C.id,o)]=G.t+90;C.stance=stanceCalc(C,true);if(isP(o))log(C.name+' breaks free of '+G.fac[o].name+(why?' ('+why+')':'')+'.','pol',C.cap,[o])}
+/* ---------- Solaris lords (owner's design, 2026-11-30): a province with a title never attacks Solaris.
+   Paid in money (a quarter of its colonies' output, fixed at the grant, every year) or in land (Solaris stars touching it, once). ---------- */
+const isProv=c=>!!c&&c.alive&&c.kind==='clique'&&c.arch!=='nomad';
+function provOut(t){let v=0;for(const id of ownList(t)){const s=G.sys[id];v+=DEV_OUT[s.dev]*(s.hub?1.25:1)}return v}
+function stipendOf(t){return Math.max(1,Math.round(provOut(t)/4))}
+function titleLand(t){const out=new Set();for(const id of ownList(t))for(const b of G.sys[id].adj){const s=G.sys[b];if(s.owner===SOL&&b!==G.throne&&b!==G.solW&&b!==G.fac[SOL].cap)out.add(b)}return[...out].sort((a,b)=>a-b)}
+function loyBand(c){return c.loyal>=60?'Loyal':c.loyal>=30?'Wavering':'Restless'}
+function stipends(){let n=0;for(const g of G.fac)if(g.alive&&g.lord)n+=g.stip||0;return n}
+function endTitle(C,why){C.lord=false;C.stip=0;log(C.name+' '+why+'.','pol',C.cap,[SOL])}
+function grantTitle(C,stip,land){const f=G.fac[SOL];if(atWar(SOL,C.id))makePeace(SOL,C.id,true);C.lord=true;C.loyal=70;C.stip=stip;
+ for(const id of land){const s=G.sys[id];s.prev=SOL;s.owner=C.id;s.job=null;s.unrest=0;s.cap=false}if(land.length)refreshOwn();
+ f.leg=clamp(f.leg+5,0,100);log(C.name+' becomes a lord of the Empire'+(land.length?' and receives '+land.map(id=>G.sys[id].name).join(', '):' for '+stip+' credits a year')+'.','pol',C.cap,[SOL])}
+function callToArms(t,e){const T=G.fac[t];if(!T||!T.alive||!T.lord)return no('Not your lord');if(!atWar(SOL,e))return no('You are not at war with them');if(t===e||atWar(t,e))return no('Already at war with them');if((G.truce[key(t,e)]||0)>G.t)return no('They have a truce with them');if(G.lock)return no('Locked');
+ const b=loyBand(T);return{ok:true,band:b,cost:b==='Loyal'?'Joins':b==='Wavering'?'50% joins':'Breaks away',run(){if(b==='Loyal'||(b==='Wavering'&&R()<0.5)){declareWar(t,e,true,true);T.loyal=Math.max(0,T.loyal-20);log(T.name+' answers the call to arms against '+G.fac[e].name+'.','pol',T.cap,[SOL]);return true}endTitle(T,'refuses the call to arms and breaks away from the Empire');return false}}}
+// each province next to Solaris has a 10% chance a year to declare war on it; lords lose 5 loyalty a year
+function provSec(){const S=G.fac[SOL];if(!S.alive)return;
+ if(!G.lock)for(const c of G.fac){if(!isProv(c)||c.lord||c.overlord>=0||c.union||atWar(c.id,SOL)||!G._border[key(SOL,c.id)])continue;if(R()<0.1/YEAR)declareWar(c.id,SOL)}
+ for(const c of G.fac)if(c.alive&&c.lord)c.loyal=Math.max(0,c.loyal-5/YEAR)}
 function plea(claimant,attacker,victim){const f=G.fac[claimant];if(!f.alive)return;if(isH(claimant)){addCard({kind:'plea',to:claimant,victim,attacker,dur:20})}else{if(f.cr>=50){f.cr-=50;f.leg=clamp(f.leg+3,0,100);G.fac[victim].gift[claimant]=Math.min(30,(G.fac[victim].gift[claimant]||0)+20)}else f.leg=clamp(f.leg-2,0,100)}}
 function addCard(c){if(G.lock&&c.kind!=='info')return;c.id=G.nc++;c.end=G.t+(c.dur||25);G.cards.push(c)}
 
@@ -290,8 +308,10 @@ function economySec(){
   if(f.charter&&G.fac[KOR].alive){}
   if(f.overlord>=0){paid+=out[i].v*0.15}
   if(isP(i)&&f.subdued>=0)paid+=out[i].v*0.2;
+  if(i===SOL)paid+=stipends();
   f._paid=paid;f._inc=inc}
  for(const f of G.fac){if(!f.alive)continue;const i=f.id;let tin=0;
+  if(f.lord&&f.stip&&G.fac[SOL].alive)tin+=f.stip;
   for(const g of G.fac){if(!g.alive)continue;if(g.overlord===i)tin+=out[g.id].v*0.15;if(isP(g.id)&&g.subdued===i)tin+=out[g.id].v*0.2}
   if(i===KOR){for(const g of G.fac){if(!g.alive||g.kind!=='clique')continue;const routeOk=g.cap>=0&&G._con[KOR]&&routeTo(g);if(g.union&&routeOk)tin+=0.1*(out[g.id].v+out[g.id].hubV);else if(g.charter&&routeOk)tin+=0.05*(out[g.id].v+out[g.id].hubV)}
    for(const g of G.fac)if(g.loan&&g.loan.until>G.t&&g.alive)tin+=g.loan.pay}
@@ -304,7 +324,7 @@ function economySec(){
   const net=(f.inc-f._paid-up)/YEAR;f.cr+=net;
   if(f.loan&&f.loan.until>G.t&&f.kind==='clique'){f.cr-=f.loan.pay/YEAR}
   if(f.cr<0){f.cr=0;f.unpaid=true}else if(f.cr>1)f.unpaid=false;
-  if(isP(i)){let ii=5;if(i===SOL)ii+=f.leg/20+0.5*G.fac.filter(g=>g.alive&&g.overlord===SOL).length;if(i===KOR)ii+=G.fac.filter(g=>g.alive&&g.union).length+0.5*G.fac.filter(g=>g.alive&&g.charter).length;
+  if(isP(i)){let ii=5;if(i===SOL)ii+=f.leg/20+0.5*G.fac.filter(g=>g.alive&&(g.overlord===SOL||g.lord)).length;if(i===KOR)ii+=G.fac.filter(g=>g.alive&&g.union).length+0.5*G.fac.filter(g=>g.alive&&g.charter).length;
    if(i===DEX){ii+=0.5*Math.floor(f.leg/10);if(G.phase===1)ii+=2}if(i===RAV){ii=3+(ordu()?2:0)+f.dread/25}
    if(f.subdued>=0)ii+=3;if(f.intrigue>G.t)ii*=0.5;if(f.oathT>G.t)ii*=0.5;if(f.cap>=0&&G.sys[f.cap].owner!==i&&i!==RAV&&f.subdued<0)ii-=2;f.infInc=ii;f.inf=Math.min(150,f.inf+ii/YEAR)}}
 }
@@ -490,7 +510,7 @@ function swearClan(c){c.sworn=true;c.overlord=-1;for(const sid of ownList(c.id))
  log('The '+c.name+' swears its oath to the Horde.',tn(RAV,-9),-1,[RAV]);refreshOwn()}
 function breakOath(c,why){if(!c.sworn)return;c.sworn=false;c.alive=true;let first=-1;for(const s of G.sys){if(s.clan===c.id&&s.owner===RAV){s.owner=c.id;if(first<0){first=s.id;s.cap=true;c.cap=s.id}}}if(first>=0)mkFleet(c.id,first,{L:3},'home');G.truce[key(c.id,RAV)]=G.t+90;log('The '+c.name+' breaks its oath ('+why+').',tn(-9,RAV),first,[RAV]);refreshOwn()}
 function spawn(i,sid,c){let fl=G.fleets.find(f=>f.own===i&&f.at===sid&&!f.mv&&!f.dis&&(isH(i)||f.role==='home'||f.role==='army'));if(!fl)fl=mkFleet(i,sid,{},'home');fl.n[c]+=1}
-function doJob(f,j){if(j.k==='edict'){f.edicts=j.n;f.leg=clamp(f.leg-4,0,100);if(j.n===2)f.tl=Math.min(3,f.tl+1);if(j.n===3){for(const id of[G.throne,G.solW])if(G.sys[id].owner===SOL)G.sys[id].dev=Math.min(devMax(G.sys[id]),G.sys[id].dev+1)}log('Edict '+['','I: Administration','II: Fleet Reform','III: Industrial Renewal'][j.n]+' completes.',tn(f.id,-9),-1,[f.id])}
+function doJob(f,j){if(j.k==='edict'){f.edicts=j.n;if(j.n===2)f.tl=Math.min(3,f.tl+1);if(j.n===3){for(const id of[G.throne,G.solW])if(G.sys[id].owner===SOL)G.sys[id].dev=Math.min(devMax(G.sys[id]),G.sys[id].dev+1)}log('Edict '+['','I: Administration','II: Fleet Reform','III: Industrial Renewal'][j.n]+' completes.',tn(f.id,-9),-1,[f.id])}
  if(j.k==='flag'){f.flagLost=false;const at=f.cap>=0&&G.sys[f.cap].owner===f.id?f.cap:ownList(f.id)[0];if(at!=null){mkFleet(f.id,at,{F:1},'army');log('The '+FLAG[f.key].name+' is rebuilt.',tn(f.id,-9),at,[f.id])}}}
 
 /* ---------- phases & events ---------- */
@@ -526,17 +546,18 @@ function resolveCrisis(o,tg){const f=G.fac[SOL];const L=v=>f.leg=clamp(f.leg+v,0
   case'pay80':if(f.cr>=80)f.cr-=80;else f.oathT=Math.max(f.oathT,0);break;case'purge':L(-3);break;case'intrigue':f.intrigue=G.t+54;break;
   case'jubilee':if(f.cr>=100){f.cr-=100;L(6);for(const c of G.fac)if(c.stance==='L')c.gift[SOL]=Math.min(30,(c.gift[SOL]||0)+10)}break;
   case'counter':if(f.inf>=25){f.inf-=25;G.fac[DEX].leg=clamp(G.fac[DEX].leg-4,0,100)}break;case'pamph':L(-3);G.fac[DEX].leg=clamp(G.fac[DEX].leg+3,0,100);break;
-  case'fealty':if(F(tg).alive&&F(tg).overlord<0){makeSubject(tg,SOL,'fealty');L(2)}break;case'repay':if(f.cr>=120){f.cr-=120;for(const c of G.fac)if(c.arch==='merchant')c.gift[SOL]=Math.min(30,(c.gift[SOL]||0)+15)}break;case'default':L(-2);for(const c of G.fac)if(c.arch==='merchant')c.grudge[SOL]=(c.grudge[SOL]||0)-25;break}}
-function lastCrisis(){const f=G.fac[SOL];if(!f.alive)return;const cands=G.fac.filter(c=>c.alive&&c.kind==='clique'&&(c.overlord===SOL||c.stance==='L')).sort((a,b)=>ownList(b.id).length-ownList(a.id).length);if(!cands.length)return;
+  case'fealty':if(F(tg).alive&&F(tg).overlord<0&&!F(tg).lord){grantTitle(F(tg),0,[]);L(2)}break;case'repay':if(f.cr>=120){f.cr-=120;for(const c of G.fac)if(c.arch==='merchant')c.gift[SOL]=Math.min(30,(c.gift[SOL]||0)+15)}break;case'default':L(-2);for(const c of G.fac)if(c.arch==='merchant')c.grudge[SOL]=(c.grudge[SOL]||0)-25;break}}
+function lastCrisis(){const f=G.fac[SOL];if(!f.alive)return;const cands=G.fac.filter(c=>c.alive&&c.kind==='clique'&&(c.overlord===SOL||c.lord||c.stance==='L')).sort((a,b)=>ownList(b.id).length-ownList(a.id).length);if(!cands.length)return;
  if(isH(SOL))addCard({kind:'succession',to:SOL,cands:cands.slice(0,3).map(c=>c.id),dur:25});else heir(cands[0].id)}
-function heir(id){const c=F(id);if(!c.alive)return;if(c.overlord!==SOL)makeSubject(id,SOL,'Heir-Protector');c.loyal=100;c.heir=true;G.fac[SOL].leg=clamp(G.fac[SOL].leg+10,0,100);log('The court names the '+c.name+' Heir-Protector.','pol',c.cap,[SOL])}
+function heir(id){const c=F(id);if(!c.alive)return;if(c.overlord!==SOL&&!c.lord){if(atWar(SOL,id))makePeace(SOL,id,true);c.lord=true;c.stip=0}c.loyal=100;c.heir=true;G.fac[SOL].leg=clamp(G.fac[SOL].leg+10,0,100);log('The court names the '+c.name+' Heir-Protector.','pol',c.cap,[SOL])}
 
 /* ---------- actions (shared by human and AI) ---------- */
-const COST={war:20,warC:15,title:40,mediate:25,summons:30,charter:25,guar:20,invite:20,integ:40,incite:30,manifesto:40,recog:20,tribute:20,agitate:30,restore:30,stance:10};
+const COST={war:20,warC:15,charter:25,guar:20,invite:20,integ:40,incite:30,manifesto:40,recog:20,tribute:20,agitate:30,stance:10};
 function act(i,name,arg,dry){const f=G.fac[i];const r=ACT[name](f,arg);if(!r.ok||dry)return r;r.run();return r}
 const no=why=>({ok:false,why});
 // Calm unrest: pay 50 credits per colony level to lower a system's unrest by 25 (owner's rule, 2026-11-28).
-function calmUnrest(i,sid){const f=G.fac[i],s=G.sys[sid];if(!s||s.owner!==i)return no('Not yours');const lo=i===SOL&&f.edicts<1?20:0;if(s.unrest<lo+1)return no(lo?'Stays at 20 until Edict I':'No unrest here');const cost=50*s.dev;if(f.cr<cost)return no('Needs '+cost+' ₵');return{ok:true,cost:cost+' ₵',run(){f.cr-=cost;s.unrest=Math.max(lo,s.unrest-25)}}}
+function calmUnrest(i,sid){const f=G.fac[i],s=G.sys[sid];if(!s||s.owner!==i)return no('Not yours');const lo=i===SOL&&f.edicts<1?20:0;if(s.unrest<lo+1)return no(lo?'Stays at 20 until Reform I':'No unrest here');const cost=50*s.dev;if(f.cr<cost)return no('Needs '+cost+' ₵');return{ok:true,cost:cost+' ₵',run(){f.cr-=cost;s.unrest=Math.max(lo,s.unrest-25)}}}
+function titleOk(f,t){if(f.id!==SOL)return no('');const T=G.fac[t];if(!isProv(T))return no('Not a province');if(T.lord)return no('Already your lord');if(T.overlord>=0||T.union)return no('Bound to another power');if(G.lock)return no('Locked');return null}
 const ACT={
  war(f,t){const T=G.fac[t];if(!T||!T.alive||t===f.id)return no('No target');if(atWar(f.id,t))return no('Already at war');if(G.lock)return no('Diplomacy is locked');if((G.truce[key(f.id,t)]||0)>G.t)return no('Truce for '+Math.ceil((G.truce[key(f.id,t)]-G.t)/YEAR)+' yrs');if(T.overlord===f.id||(f.id===KOR&&T.union))return no('Your own subject');if(T.sworn)return no('Sworn to the Horde');
   const c=isP(t)?COST.war:G._border[key(f.id,t)]?COST.warC:25;if(f.inf<c)return no('Needs '+c+' ◆');return{ok:true,cost:c+' ◆',run(){f.inf-=c;declareWar(f.id,t)}}},
@@ -553,17 +574,12 @@ const ACT={
   return{ok:true,cost:'30 ◆',run(){f.inf-=30;T.agT=G.t+90;if(T.overlord>=0)T.loyal-=20;else if(T.union)T.dep=Math.max(0,T.dep-15);else if(T.sworn&&G.fac[RAV].dread<30)breakOath(T,'agitated by '+f.name);log(f.name+' agitates the '+T.name+'.','pol',T.cap,[f.id,owner])}}},
  stance(f,s){if(f.id!==KOR&&f.id!==RAV)return no('Korva and Ravagers only');if(s!=='L'&&s!=='N'&&s!=='R')return no('Not possible');if(G.lock)return no('Locked');if(f.inf<10)return no('Needs 10 ◆');if(G.t-f.stanceT<54)return no('Cooldown');return{ok:true,run(){f.inf-=10;f.stance=s;f.stanceT=G.t;if(s==='R'&&!f.recDone){f.recDone=true;G.fac[DEX].leg=clamp(G.fac[DEX].leg+8,0,100)}log(f.name+' now '+({L:'backs the Throne',N:'stays neutral in the Claim',R:'recognises Dexar'})[s]+'.','pol',-1,[f.id])}}},
  // Solaris
- title(f,t){if(f.id!==SOL)return no('');const T=G.fac[t];if(T.kind!=='clique'||!T.alive||T.arch==='nomad')return no('Not eligible');if(T.overlord>=0||T.union)return no('Already bound');if(atWar(SOL,t))return no('At war with you');if(T.stance==='R')return no('Recognises Dexar');if(f.leg<40)return no('Needs Legitimacy 40');if(G.lock)return no('Locked');
-  const cost=T.arch==='loyalist'?35:60;const thr=enemiesOf(t).some(e=>G.fac[e].mil>T.mil)||[0,1,2,3].some(p=>p!==SOL&&G.fac[p].infamy>=20&&G._border[key(p,t)]);const am={loyalist:15,zealot:0,merchant:-15,warlord:-35,reformist:-45,free:-10}[T.arch];
-  const sc=opinion(t,SOL)+(f.leg-40)+(thr?20:0)+am-3*ownList(t).length;if(f.inf<cost)return no('Needs '+cost+' ◆',sc);const r={ok:sc>=0,score:sc,cost:cost+' ◆',why:sc<0?'Would refuse (score '+sc+')':'',run(){f.inf-=cost;makeSubject(t,SOL,'imperial title');f.leg=clamp(f.leg+3,0,100)}};return r},
- mediate(f,t){if(f.id!==SOL)return no('');const T=G.fac[t];const ws=enemiesOf(t).filter(e=>e>=4);if(!ws.length)return no('Not at war with a clique');if(enemiesOf(t).includes(SOL))return no('At war with you');if(f.leg<30)return no('Needs Legitimacy 30');if(f.inf<25)return no('Needs 25 ◆');if((f.cool.med||0)>G.t)return no('Cooldown');if(G.lock)return no('Locked');
-  return{ok:true,cost:'25 ◆',run(){f.inf-=25;f.cool.med=G.t+54;for(const e of ws){makePeace(t,e,true);G.truce[key(t,e)]=G.t+180;G.fac[e].med[SOL]=15}T.med[SOL]=15;f.leg=clamp(f.leg+3,0,100);log('Solaris mediates peace for the '+T.name+'.','pol',T.cap,[SOL])}}},
- summons(f,t){if(f.id!==SOL)return no('');if(!atWar(SOL,t))return no('Not at war with you');if(f.leg<40)return no('Needs Legitimacy 40');if(f.inf<30)return no('Needs 30 ◆');if((f.cool.sum||0)>G.t)return no('Cooldown');if(G.lock)return no('Locked');
-  return{ok:true,cost:'30 ◆',run(){f.inf-=30;f.cool.sum=G.t+90;let n=0;for(const c of G.fac)if(c.kind==='clique'&&c.alive&&c.stance==='L'&&opinion(c.id,SOL)>=0&&nearFac(SOL,c.id,6)&&c.id!==t){if(declareWar(c.id,t,true,true))n++}log('Imperial Summons: '+n+' loyal cliques march on '+G.fac[t].name+'.','pol',-1,[SOL,t])}}},
- edict(f){if(f.id!==SOL)return no('');if(f.edicts>=3)return no('All edicts done');if(f.job)return no('Edict in progress');const n=f.edicts+1;const c=[0,[200,20],[300,25],[400,30]][n];if(n===3&&G.phase<2)return no('Phase II or later');if(f.cr<c[0]||f.inf<c[1])return no('Needs '+c[0]+' ₵ + '+c[1]+' ◆');
-  return{ok:true,cost:c[0]+' ₵ + '+c[1]+' ◆',run(){f.cr-=c[0];f.inf-=c[1];f.job={k:'edict',n,end:G.t+(n===3?72:54)}}}},
- restore(f,t){if(f.id!==SOL)return no('');const T=G.fac[t];if(T.overlord!==SOL)return no('Not your subject');if(G.t-T.subT<90)return no('Subject for 5 yrs first');if(T.loyal<70)return no('Loyalty below 70');if(T.restore)return no('Under way');if(f.inf<30)return no('Needs 30 ◆');if(G.lock)return no('Locked');
-  return{ok:true,cost:'30 ◆',run(){f.inf-=30;T.restore=G.t+36}}},
+ titleM(f,t){const e=titleOk(f,t);if(e)return e;const st=stipendOf(t);return{ok:true,cost:st+' ₵ a year',run(){grantTitle(G.fac[t],st,[])}}},
+ titleL(f,t){const e=titleOk(f,t);if(e)return e;const L=titleLand(t);if(!L.length)return no('None of your stars touch them');return{ok:true,cost:L.map(id=>G.sys[id].name).join(' + '),run(){grantTitle(G.fac[t],0,L)}}},
+ bestow(f,t){if(f.id!==SOL)return no('');const T=G.fac[t];if(!T||!T.alive||!T.lord)return no('Not your lord');if(T.loyal>=100)return no('Loyalty is full');const c=30*ownList(t).length;if(f.cr<c)return no('Needs '+c+' ₵');return{ok:true,cost:c+' ₵',run(){f.cr-=c;T.loyal=Math.min(100,T.loyal+25)}}},
+ edict(f,pay){if(f.id!==SOL)return no('');if(f.edicts>=3)return no('All reforms done');if(f.job)return no('Reform in progress');const n=f.edicts+1;const c=[0,[200,20],[300,25],[400,30]][n];if(n===3&&G.phase<2)return no('Phase II or later');if(f.cr<c[0]||f.inf<c[1])return no('Needs '+c[0]+' ₵ + '+c[1]+' ◆');
+  const lds=G.fac.filter(g=>g.alive&&g.lord);if(pay==='loy'&&!lds.length)return no('You have no lords');if(pay!=='loy'&&f.leg<10)return no('Needs 10 Legitimacy');
+  return{ok:true,cost:c[0]+' ₵ + '+c[1]+' ◆',run(){f.cr-=c[0];f.inf-=c[1];if(pay==='loy')for(const g of lds)g.loyal=Math.max(0,g.loyal-20);else f.leg=clamp(f.leg-10,0,100);f.job={k:'edict',n,end:G.t+(n===3?72:54)}}}},
  // Korva
  charter(f,t){if(f.id!==KOR)return no('');const T=G.fac[t];if(T.kind!=='clique'||!T.alive||T.arch==='nomad')return no('Not eligible');if(T.charter)return no('Already chartered');if(atWar(KOR,t))return no('At war');if(G.fac.filter(c=>c.charter&&c.alive).length>=6)return no('6 charters max');if(!routeTo(T))return no('No open trade route');if(f.inf<25)return no('Needs 25 ◆');if(G.lock)return no('Locked');
   return{ok:true,cost:'25 ◆',run(){f.inf-=25;T.charter=true;log('Trade Charter signed with the '+T.name+'.',tn(KOR,-9),T.cap,[KOR])}}},
@@ -608,7 +624,7 @@ function buildJob(i,sid,k){const f=G.fac[i],s=G.sys[sid];if(s.owner!==i)return n
  return no('')}
 
 /* ---------- victory ---------- */
-function domain(i){let n=ownList(i).length;for(const g of G.fac){if(!g.alive)continue;if(g.overlord===i)n+=ownList(g.id).length;if(isP(g.id)&&g.subdued===i)n+=ownList(g.id).length}return n}
+function domain(i){let n=ownList(i).length;for(const g of G.fac){if(!g.alive)continue;if(g.overlord===i||(i===SOL&&g.lord))n+=ownList(g.id).length;if(isP(g.id)&&g.subdued===i)n+=ownList(g.id).length}return n}
 function recogShare(){let tot=0,rec=0;for(const s of G.sys){if(s.owner<0||s.owner===DEX)continue;tot++;const o=G.fac[s.owner];let r=false;if(o.kind==='clique')r=o.stance==='R'||o.overlord===DEX||(o.union&&G.fac[KOR].stance==='R');else if(s.owner===SOL)r=o.subdued===DEX;else{const st=stanceOfFac(s.owner);r=st==='R'||o.subdued===DEX}if(r)rec++}return tot?rec/tot:0}
 function unified(){return G.fac.filter(c=>c.arch==='nomad').every(c=>!c.alive||c.sworn)}
 function evalTiers(final){
@@ -655,15 +671,16 @@ function aiDev(f,reserve){const i=f.id;if(f.cr<reserve)return;if(isP(i)&&f.cap>=
 function aiPlayer(f){const i=f.id;if(!f.alive)return;const t=G.t;mergeAt(i);
  const army=armyOf(i);const target=[1150,1900,2700][G.phase-1]*(G.Q||1)*(i===RAV?1.6:i===DEX?1.1:i===SOL?0.7:1);
  const mix=i===RAV?['L','L','L','N','S']:i===DEX?['N','N','L','S']:['N','N','L','S','L'];
- if(i===SOL&&!f.job&&f.edicts<3){const r=act(i,'edict',null,true);if(r.ok)r.run()}
+ if(i===SOL&&!f.job&&f.edicts<3){const r=act(i,'edict',f.leg>=40||!G.fac.some(g=>g.alive&&g.lord&&g.loyal>=60)?'leg':'loy',true);if(r.ok)r.run()}
  aiBuild(f,f.cr>650?target*1.35:target,mix);aiDev(f,i===RAV?400:i===KOR?220:260);
  if(f.flagLost&&i!==RAV&&f.cap>=0&&G.sys[f.cap].owner===i){const r=buildJob(i,f.cap,'flag');if(r.ok)r.run()}
  const cl=G.fac.filter(c=>c.kind==='clique'&&c.alive);
  // signature
- if(i===SOL){for(const c of cl.sort((a,b)=>ownList(b.id).length-ownList(a.id).length)){const r=act(i,'title',c.id,true);if(r.ok){r.run();break}}
-  if(f.inf>60)for(const c of cl){const w=enemiesOf(c.id).filter(e=>e>=4);if(w.length&&c.stance!=='L'&&G.fac[w[0]].mil>c.mil*1.5){const r=act(i,'mediate',c.id,true);if(r.ok){r.run();break}}}
-  for(const e of enemiesOf(i)){if(isP(e)){const r=act(i,'summons',e,true);if(r.ok){r.run();break}}}
-  for(const c of cl)if(c.overlord===SOL&&G.phase===3){const r=act(i,'restore',c.id,true);if(r.ok&&adminUse(i)+ownList(c.id).length<=adminCap(i)){r.run();break}}}
+ if(i===SOL){
+  // buy peace from an attacking province while the stipends stay small; keep lords loyal; call loyal lords against the powers
+  for(const e of enemiesOf(i)){const c=G.fac[e];if(!isProv(c))continue;if(c.mil>f.mil*0.25&&stipends()+stipendOf(e)<=0.15*Math.max(30,f.inc)){const r=act(i,'titleM',e,true);if(r.ok){r.run();break}}}
+  for(const c of cl)if(c.lord&&c.loyal<35){const r=act(i,'bestow',c.id,true);if(r.ok&&f.cr-parseInt(r.cost)>=150){r.run();break}}
+  for(const e of enemiesOf(i))if(isP(e)){let done=false;for(const c of cl)if(c.lord&&c.loyal>=60&&G._border[key(c.id,e)]){const r=callToArms(c.id,e);if(r.ok){r.run();done=true;break}}if(done)break}}
  if(i===KOR){const cand=cl.filter(c=>c.arch!=='nomad'&&c.overlord<0).sort((a,b)=>b.dep-a.dep+(b.arch==='merchant')-(a.arch==='merchant'));
   for(const c of cand){if(!c.union){const r=act(i,'invite',c.id,true);if(r.ok){r.run();break}}}
   for(const c of cand.slice(0,8)){if(!c.charter){const r=act(i,'charter',c.id,true);if(r.ok){r.run();break}}}
@@ -692,7 +709,7 @@ function aiPlayer(f){const i=f.id;if(!f.alive)return;const t=G.t;mergeAt(i);
   const off=en.filter(e=>!isP(e)&&G.fac[e].mil<f.mil);
   if(off.length===0&&f.inf>=30&&f.infamy<22&&t>25&&army){let cand=[];
    for(const c of cl){if(c.overlord===i||(i===KOR&&c.union)||c.sworn||atWar(i,c.id))continue;if(i!==KOR&&(c.union||c.guar))continue;if((G.truce[key(i,c.id)]||0)>t)continue;if(c.overlord>=0&&isP(c.overlord))continue;const near=G._border[key(i,c.id)]||(i===RAV&&nearFac(RAV,c.id,4));if(!near)continue;
-    let w=f.mil/Math.max(60,c.mil);if(i===SOL&&(c.stance==='L'||f.edicts<1||f.infamy>8||G.phase<2||!(c.stance==='R'||G.pret===c.id||atWar(c.id,SOL))))continue;if(i===KOR&&(c.arch==='merchant'||c.union||t<200))continue;if(i===DEX&&c.stance==='R')continue;if(i===RAV){if(f.oath&&f.oath.clan===c.id)continue;if(c.arch==='nomad')w*=3;else if(!unified()&&t<300)continue}
+    let w=f.mil/Math.max(60,c.mil);if(i===SOL&&c.lord)continue;if(i===SOL&&(c.stance==='L'||f.edicts<1||f.infamy>8||G.phase<2||!(c.stance==='R'||G.pret===c.id||atWar(c.id,SOL))))continue;if(i===KOR&&(c.arch==='merchant'||c.union||t<200))continue;if(i===DEX&&c.stance==='R')continue;if(i===RAV){if(f.oath&&f.oath.clan===c.id)continue;if(c.arch==='nomad')w*=3;else if(!unified()&&t<300)continue}
     if(w>=(i===DEX?1.35:1.8))cand.push([w+(c.arch==='nomad'?5:0),c.id])}
    cand.sort((a,b)=>b[0]-a[0]);if(cand.length){const r=act(i,'war',cand[0][1],true);if(r.ok)r.run()}}}
  // armies
@@ -728,7 +745,7 @@ function aiClique(c){const i=c.id;if(!c.alive)return;const t=G.t;
 function aiSec(){const t=Math.floor(G.t);for(const f of G.fac){if(!f.alive||isH(f.id))continue;if((t+f.id)%2!==0)continue;if(f.kind==='player')aiPlayer(f);else aiClique(f)}}
 
 /* ---------- master step ---------- */
-function stepSecond(){refresh();combatSec();refresh();siegeSec();plunderSec();economySec();politicsSec();phaseSec();aiSec();
+function stepSecond(){refresh();combatSec();refresh();siegeSec();plunderSec();economySec();politicsSec();provSec();phaseSec();aiSec();
  for(const c of G.cards.slice()){if(G.t>=c.end)resolveCard(c,null)}
  if(!G.res&&Math.floor(G.t)%2===0){medalSec();const T=evalTiers(false);if(G.res){}else if(G.humans.length&&G.humans.every(h=>!G.fac[h].alive)){G.res=T;G.over=true;G.winner=-1;log(G.humans.length>1?'Every human faction has been destroyed.':'Your faction has been destroyed.','phase')}}
  if(Math.floor(G.t)%5===0){(G.hist=G.hist||[]).push({t:G.t,s:[0,1,2,3].map(i=>G.fac[i].alive?ownList(i).length:0)})}
@@ -749,6 +766,7 @@ function applyCmd0(i,c){const f=G.fac[i];if(!f||!c)return no('Unknown command');
  case'act':{if(typeof c.n!=='string'||!Object.prototype.hasOwnProperty.call(ACT,c.n)||c.n==='peace'||c.n==='loan')return no('Unknown action');if(!(c.x==null||typeof c.x==='number'||(typeof c.x==='string'&&c.x.length<=3)))return no('Not a valid target');r=act(i,c.n,typeof c.x==='string'&&/^\d+$/.test(c.x)?+c.x:c.x,true);if(!r.ok)return r;r.run();return c.n==='oath'?{ok:true,msg:'The oath ceremony begins. Keep the Ordu there for 1 year.'}:{ok:true}}
  case'peace':{const t=+c.t;if(!G.fac[t]||!['white','subject','union','recog','tribute','buy'].includes(c.dem||'white'))return no('Not possible');if(c.dem==='buy'&&isP(t)&&isH(t))return no('Not possible');if(isP(t)&&isH(t)&&t!==i){if(!atWar(i,t))return no('Not at war');if(G.lock)return no('Diplomacy is locked');if(G.cards.some(k=>k.kind==='peace'&&k.from===i&&k.to===t))return no('Proposal already sent');G.peaceCD=G.peaceCD||{};const cd=(G.peaceCD[i+'>'+t]||0)-G.t;if(cd>0)return no('You can propose peace again in '+Math.ceil(cd/YEAR)+' yrs');G.peaceCD[i+'>'+t]=G.t+5*YEAR;addCard({kind:'peace',from:i,to:t,human:true,dur:30});return{ok:true,msg:'Peace proposal sent to '+G.fac[t].name}}
   r=act(i,'peace',{t,dem:c.dem||'white'},true);if(!r.ok)return r;r.run();return{ok:true,msg:'Peace signed'}}
+ case'arms':{if(i!==SOL)return no('Solaris only');r=callToArms(+c.t,+c.e);if(!r.ok)return r;const joined=r.run();return{ok:true,msg:G.fac[+c.t].name+(joined?' joins the war':' breaks away')}}
  case'loan':{if(!G.fac[+c.t])return no('Not possible');r=act(i,'loan',{t:+c.t,amt:200},true);if(!r.ok)return r;r.run();return{ok:true,msg:'Credit line extended'}}
  case'build':{if(!['L','N','S'].includes(c.x))return no('Unknown ship');if(c.id!=='ordu'&&!G.sys[+c.id])return no('No such system');r=buildShip(i,c.id==='ordu'?'ordu':+c.id,c.x);if(!r.ok)return r;r.run();return{ok:true,msg:SHIP[c.x].name+' queued'+(c.id==='ordu'?' at the Ordu':''),snd:'build'}}
  case'job':{if(!['dev','sb','yard','flag','adm'].includes(c.x)||!G.sys[+c.id])return no('Not possible');r=buildJob(i,+c.id,c.x);if(!r.ok)return r;r.run();return{ok:true,msg:'Construction started at '+G.sys[+c.id].name,snd:'build'}}

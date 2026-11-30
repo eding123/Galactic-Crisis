@@ -182,3 +182,27 @@ ZH_RE.push(R_('([\\d.]+) years',y=>y+' 年'),R_('([\\d.]+) yrs',y=>y+' 年'),
  R_(D+' years · (\\w+) galaxy',(n,z)=>n+' 年 · '+(ZH[z]||z)+'星系'),
  R_('Economy rank '+D+', military rank '+D,(a,b)=>'经济排名 '+a+'，军事排名 '+b),
  R_('Sent. You are number '+D+' on the (\\w+) leaderboard.',(n,z)=>'已发送。你在'+(ZH[z]||z)+'排行榜上排第 '+n+' 名。'));
+// Solaris lords (2026-11-30)
+Object.assign(ZH,{'Grant title: money':'封爵：付钱','Grant title: land':'封爵：割地','They never attack you. +5 Legitimacy':'对方永不再攻击你。正统性 +5','Bestow gifts: +25 loyalty':'赏赐：忠诚 +25','They join. −20 loyalty':'对方参战。忠诚 −20','50%: they join or break away':'50%：参战或脱离','They break away':'对方脱离帝国','Joins':'参战','50% joins':'50% 参战','Breaks away':'脱离',
+'Loyalty':'忠诚','Falls 5 a year. Loyal (60+) joins a call to arms; Wavering (30 to 59): 50% joins, 50% breaks away; Restless (under 30) breaks away.':'每年下降 5。忠心（60 以上）应召参战；动摇（30 至 59）：50% 参战，50% 脱离；不安（30 以下）脱离。',
+'10% a year to attack you':'每年有 10% 的几率攻击你','Not a province':'不是行省','Already your lord':'已是你的封臣','Bound to another power':'已依附其他势力','None of your stars touch them':'你没有与其接壤的星系','Not your lord':'不是你的封臣','Loyalty is full':'忠诚已满','You are not at war with them':'你没有与其交战','Already at war with them':'已与其交战','They have a truce with them':'对方与其有停战协议','You have no lords':'你没有封臣','Needs 10 Legitimacy':'需要 10 点正统性','All reforms done':'改制已全部完成','Reform in progress':'改制进行中','Stays at 20 until Reform I':'完成改制一之前保持在 20','Solaris only':'仅限皇室',
+'Start Reform I':'开始改制一','Start Reform II':'开始改制二','Start Reform III':'开始改制三','Start Reform I at once to end Imperial Decay':'立刻开始改制一，终结帝国衰败','Provinces next to you may attack: grant them a title for money or land':'相邻的行省可能来攻：用钱或土地为其封爵','All reforms done (−10 Legitimacy)':'改制已全部完成',
+'Reform I: Administration':'改制一：行政','Reform II: Fleet':'改制二：舰队','Reform III: Industry':'改制三：工业','Cheaper colony upgrades':'殖民地升级更便宜','+1 tech level':'科技等级 +1',
+'Factions at war with you now have red stripes over their territory on the map.':'与你交战的势力，其领土在地图上会显示红色斜纹。',
+'Solaris: the small factions are your old provinces. Each one next to you has a 10% chance a year to attack you. Grant it a title, paid in money every year or in land once, and it never attacks you. Keep lords loyal with gifts and call them to your wars. Edicts are now Reforms, paid with Legitimacy or with your lords’ loyalty. Mediate, Imperial Summons and Restore are gone.':'皇室：小势力是你旧日的行省。每个与你相邻的行省每年有 10% 的几率攻击你。为其封爵（每年付钱，或一次性割地），它就永不再攻击你。用赏赐维持封臣的忠诚，并征召他们参战。敕令改为改制，以正统性或封臣的忠诚支付。调停、帝国召集和收复已移除。'});
+ZH_RE.push(R_('Loyalty '+D+' → '+D,(a,b)=>'忠诚 '+a+' → '+b),R_('Call to arms: '+N,x=>'征召：'+trn(x)),R_(D+' ₵ a year',n=>'每年 '+n+' ₵'),
+ R_('Lord · (Loyal|Wavering|Restless) '+D,(b,n)=>'封臣 · '+({Loyal:'忠心',Wavering:'动摇',Restless:'不安'})[b]+' '+n),
+ R_('Pay for buildings and ships\\. The small number is your profit per year\\. Stipends to lords: −'+D+' a year\\.',n=>'用于建筑与舰船。小数字是你每年的利润。封臣俸禄：每年 −'+n+'。'),
+ R_('(Reform (?:I|II|III): \\w+) \\(−10 Legitimacy\\)',x=>(ZH[x]||x)+'（正统性 −10）'),
+ R_('(Reform (?:I|II|III): \\w+) \\(−20 loyalty from '+D+' lords?\\)',(x,n)=>(ZH[x]||x)+'（'+n+' 位封臣忠诚 −20）'),
+ R_('Grant the '+N+' a title',x=>'为'+trn(x)+'封爵'),R_('Ends their attack: '+D+' ₵ a year, or land',n=>'结束其进攻：每年 '+n+' ₵，或割地'),
+ R_(N+' joins the war',x=>trn(x)+' 参战'),R_(N+' breaks away',x=>trn(x)+' 脱离帝国'),
+ R_(N+' becomes a lord of the Empire for '+D+' credits a year\\.',(x,n)=>trn(x)+' 受封为帝国封臣，每年俸禄 '+n+' 信用点。'),
+ R_(N+' becomes a lord of the Empire and receives (.+)\\.',(x,l)=>trn(x)+' 受封为帝国封臣，获得 '+l.split(', ').map(trn).join('、')+'。'),
+ R_(N+' becomes a lord of the Empire\\.',x=>trn(x)+' 受封为帝国封臣。'),
+ R_(N+' answers the call to arms against '+N+'\\.',(a,b)=>trn(a)+' 应召出兵攻打'+trn(b)+'。'),
+ R_(N+' refuses the call to arms and breaks away from the Empire\\.',x=>trn(x)+' 拒绝征召，脱离帝国。'),
+ R_(N+' loses its title: Solaris attacked it\\.',x=>trn(x)+' 失去爵位：皇室攻击了它。'));
+Object.assign(ZH,{'The last emperor, weakest in economy and arms, and the hardest faction. Start Reform I at once. The small factions are your old provinces: each one next to you has a 10% chance a year to attack. Grant it a title, paid in money every year or in land once, and it never attacks you. A lord’s loyalty falls 5 a year; gifts raise it, and it decides whether the lord answers a call to arms.':'末代皇帝，经济与军力最弱，也是最难的势力。立刻开始改制一。小势力是你旧日的行省：每个与你相邻的行省每年有 10% 的几率来攻。为其封爵（每年付钱，或一次性割地），它就永不再攻击你。封臣的忠诚每年下降 5；赏赐可以提高忠诚，忠诚决定封臣是否应召参战。'});
+Object.assign(ZH,{'Ends Imperial Decay · −10 Legitimacy':'终结帝国衰败 · 正统性 −10','Nothing here.':'这里没有内容。','Devoted to the throne':'效忠王座','Loyalist. Devoted to the throne':'保皇派。效忠王座'});
+ZH_RE.push(R_('(.+? \\+ .+)',l=>l.split(' + ').map(trn).join('、')),R_(N+' '+D+' → '+D,(x,a,b)=>trn(x)+' '+a+' → '+b));

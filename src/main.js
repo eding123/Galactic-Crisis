@@ -158,6 +158,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  const num=v=>v!=null&&/^-?\d+$/.test(v)?+v:v;const d=el.dataset;
  if(a==='act'){const lbl=el.querySelector('b')?el.querySelector('b').textContent:'Done';cmd({a:'act',n:d.n,x:num(d.x)},r=>done(r,lbl+': done'));return}
  if(a==='peace'){cmd({a:'peace',t:+d.x,dem:d.d},r=>done(r));return}
+ if(a==='arms'){cmd({a:'arms',t:+d.x,e:+d.e},r=>done(r));return}
  if(a==='loan'){cmd({a:'loan',t:+d.x},r=>done(r));return}
  if(a==='build'){cmd({a:'build',id:+d.id,x:d.x},r=>done(r));return}
  if(a==='buildordu'){cmd({a:'build',id:'ordu',x:d.c},r=>done(r));return}
