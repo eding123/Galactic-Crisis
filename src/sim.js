@@ -643,12 +643,11 @@ function evalTiers(final){
  out[RAV]=[[['Military rank ≤ 2',mr[RAV]<=2,'rank '+mr[RAV],null],['Clans unified',unified(),nu+' / '+clans.length,null]],[['Military rank 1',mr[RAV]===1,'rank '+mr[RAV],null],['Clans unified',unified(),nu+' / '+clans.length,null],['Economy rank ≤ 2',er[RAV]<=2,'rank '+er[RAV],null]],[['Horde Control ≥ '+GD,hc>=GD,hc,GD]]];
  for(let i=0;i<4;i++)out[i].push(red(i));
  return out.map((tiers,i)=>{let cur=0;tiers.forEach((c,k)=>{if(c.every(x=>x[1]))cur=Math.max(cur,k+1)});if(!G.fac[i].alive){cur=i===DEX&&dex.banked?1:0}if(i!==RAV&&G.fac[i].subdued>=0&&cur===3)cur=2;
-  const won=(G.medal&&G.medal[i])||0;return{tier:Math.max(won,cur),cur,tiers,at:(G.medalT&&G.medalT[i])||[],eco:eco[i],mil:mil[i],er:er[i],mr:mr[i]}})}
+  const won=(G.medal&&G.medal[i])||0;if(G.fogged&&cur===4&&won<4)cur=3;return{tier:Math.max(won,cur),cur,tiers,at:(G.medalT&&G.medalT[i])||[],eco:eco[i],mil:mil[i],er:er[i],mr:mr[i]}})}
 const MEDAL=['','Blue','Purple','Gold','Red'];
 function medalSec(){if(!G.medal){G.medal=[0,0,0,0];G.medalT=[[],[],[],[]]}const T=evalTiers(false);
  for(let i=0;i<4;i++){const c=T[i].cur;if(c<=G.medal[i])continue;for(let k=G.medal[i]+1;k<=c;k++)G.medalT[i][k]=G.t;G.medal[i]=c;
-  log(G.fac[i].name+' earns '+MEDAL[c]+(c===4?': total control of the galaxy.':'.'),tn(i,-9,'phase'),-1,[i]);
-  if(c===4&&!G.res){G.res=evalTiers(true);G.over=true;G.winner=i}}}
+  log(G.fac[i].name+' earns '+MEDAL[c]+(c===4?': total control of the galaxy.':'.'),tn(i,-9,'phase'),-1,[i]);}}
 
 /* ---------- AI ---------- */
 function canSiege(fl){return siegeOf(fl)>0.4}

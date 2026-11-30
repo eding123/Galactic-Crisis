@@ -119,7 +119,7 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='loadmenu'){openModal('saves','load');return}
  if(a==='savemenu'){openModal('saves','save');return}
  if(a==='settings'){openModal('settings');return}
- if(a==='leaders'){if(el.dataset.v)LBSIZE=el.dataset.v;LBDATA=null;lbFetch();openModal('leaders');return}if(a==='lbsize'){LBSIZE=el.dataset.v;drawModal();return}if(a==='lbsend'){lbSend();return}if(a==='lbskip'){const b=$('#lbsend');if(b)b.remove();return}if(a==='howto'){openModal('howto');return}if(a==='changes'){openModal('changes');return}
+ if(a==='leaders'){if(el.dataset.v)LBSIZE=el.dataset.v;LBDATA=null;lbFetch();openModal('leaders');return}if(a==='lbsize'){LBSIZE=el.dataset.v;drawModal();return}if(a==='lbsend'){lbSend();return}if(a==='lbskip'){LBSENT=lbGid();if(mstack.length&&mstack[mstack.length-1][0]==='lbred'){closeModal(true);return}const b=$('#lbsend');if(b)b.remove();return}if(a==='howto'){openModal('howto');return}if(a==='changes'){openModal('changes');return}
  if(a==='howtab'){howTab=el.dataset.k;drawModal();return}
  if(a==='mclose'){closeModal(true);return}
  if(a==='mback'){closeModal();return}
@@ -207,17 +207,18 @@ function eventSounds(){const me=H_();let snd=null,msg=null,bad=false;for(const e
   if(e.k==='good'){snd=/captures|joins|swears|Union|outpost|founded/i.test(e.txt)?'capture':(snd||'good');msg=e.txt}else if(e.k==='bad'||e.k==='crit'){snd='bad';msg=e.txt;bad=true}else if(e.k==='war'&&!snd)snd='battle'}
  lastEvN=G.evn||lastEvN;if(snd)AU.play(snd);if(msg&&snd!=='battle')toast(msg,false);
  for(const c of G.cards)if(!seenCards.has(c.id)){seenCards.add(c.id);if(quietCard(c)){const w=G.war[key(c.from,c.to)],k=c.from+':'+(w?w.t0:0);if(!seenPeace.has(k)){seenPeace.add(k);toast(G.fac[c.from].name+' offers peace. See At war at the top.')}}else if(c.kind!=='info'||c.title!=='Quick start')AU.play('card')}}
-const seenPeace=new Set();
+const seenPeace=new Set();let redAsked='';
+function redCheck(){if(!G||G.demo||screen!=='game'||G.over||!lbOk())return;const k=lbGid();if(redAsked===k||modalOpen())return;redAsked=k;openModal('lbred')}
 /* ---------- loop ---------- */
 function frame(ts){try{frameBody(ts)}catch(err){console.error(err)}requestAnimationFrame(frame)}
 function frameBody(ts){const dt=Math.min(0.25,last?(ts-last)/1000:0);last=ts;
  if(NET.on&&G&&!G.demo){if(screen==='game'&&!G.over&&!gamePaused()){const lim=NET.snapT?(performance.now()-NET.snapT)/1000*Math.max(1,G.speed)+0.5:0;if(lim<3)G.t+=dt*G.speed}
-  if(running&&G&&screen==='game'){eventSounds();if((G.thrN||0)!==lastThr){lastThr=G.thrN||0;throneFall()}if(G.phase!==lastPhase){lastPhase=G.phase;AU.play('phase');banner(['','','Phase II · The Contest','Phase III · The Reckoning'][G.phase],G.phase===2?'Every faction gains a tech level. Dexar’s Rising is judged.':'Capital defences halve. Reach Gold to win, or end the game while you are ahead.')}}}
+  if(running&&G&&screen==='game'){eventSounds();redCheck();if((G.thrN||0)!==lastThr){lastThr=G.thrN||0;throneFall()}if(G.phase!==lastPhase){lastPhase=G.phase;AU.play('phase');banner(['','','Phase II · The Contest','Phase III · The Reckoning'][G.phase],G.phase===2?'Every faction gains a tech level. Dexar’s Rising is judged.':'Capital defences halve. Reach Gold to win, or end the game while you are ahead.')}}}
  else if(G&&G.demo&&screen!=='game'){acc+=dt*1.5;let n=0;while(acc>=0.1&&n<40){step(0.1);acc-=0.1;n++}if(G.over||G.t>840)startDemo();cam.x+=Math.sin(ts/9000)*0.15;cam.y+=Math.cos(ts/11000)*0.1}
  else if(running&&SIMG&&!SIMG.over&&screen==='game'&&!modalOpen()&&SIMG.speed>0){acc+=dt*SIMG.speed;let n=0;G=SIMG;while(acc>=0.1&&n<80){step(0.1);acc-=0.1;n++}
   if(VIEW||SIMG.fog){if(!VIEW||performance.now()-viewT>=90||SIMG.over)rebuildView();else G=VIEW}if(G!==SIMG)G.t=SIMG.t+acc;
   autoT+=dt*SIMG.speed;if(SET.autosave&&autoT>=54){autoT=0;writeSave('auto')}
-  eventSounds();
+  eventSounds();redCheck();
   if((G.thrN||0)!==lastThr){lastThr=G.thrN||0;throneFall()}if(G.phase!==lastPhase){lastPhase=G.phase;AU.play('phase');banner(['','','Phase II · The Contest','Phase III · The Reckoning'][G.phase],G.phase===2?'Every faction gains a tech level. Dexar’s Rising is judged.':'Capital defences halve. Reach Gold to win, or end the game while you are ahead.')}
   if(G.over){running=false;setTimeout(showResults,1200)}}
  if(running&&G&&G.over&&screen==='game'&&!G.demo){running=false;setTimeout(showResults,1200)}

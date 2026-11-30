@@ -194,7 +194,7 @@ function renderTop(){const me=H_(),f=G.fac[me];const net=f.inc-(f._paid||0)-f.up
 /* goal: where you stand and the very next thing to reach */
 function nextGoal(){const T=tiers[H_()];const k=T.tier;if(k>=4)return null;const cs=T.tiers[k];const open=cs.filter(c=>!c[1]);return{k:k+1,cs,open}}
 function renderGoal(){const T=tiers[H_()];const n=nextGoal();let h=`<div class="gw-now">${badge(T.tier,22)}<b style="color:${TIERC[T.tier]}">${TIERN[T.tier]}</b>`;let tip='Your best medal so far. Medals are kept once earned.';
- if(n){const c=n.open[0]||n.cs[0];const pct=c[3]?clamp(c[2]/c[3],0,1):(c[1]?1:0);h+=`<span class="gw-to">→ ${badge(n.k,16)}</span><span class="gw-c">${esc(c[0])}</span><b class="gw-v">${typeof c[2]==='number'&&c[3]?c[2]+'/'+c[3]:esc(c[2])}</b></div>${c[3]?`<div class="bar"><span style="width:${pct*100}%;background:${TIERC[n.k]}"></span></div>`:''}`;tip+=' Next: '+TIERN[n.k]+(n.k===4?' (ends the game in total victory)':'')+'. Still needed: '+n.open.map(x=>x[0]).join('; ')+'. Click for all goals.'}
+ if(n){const c=n.open[0]||n.cs[0];const pct=c[3]?clamp(c[2]/c[3],0,1):(c[1]?1:0);h+=`<span class="gw-to">→ ${badge(n.k,16)}</span><span class="gw-c">${esc(c[0])}</span><b class="gw-v">${typeof c[2]==='number'&&c[3]?c[2]+'/'+c[3]:esc(c[2])}</b></div>${c[3]?`<div class="bar"><span style="width:${pct*100}%;background:${TIERC[n.k]}"></span></div>`:''}`;tip+=' Next: '+TIERN[n.k]+('')+'. Still needed: '+n.open.map(x=>x[0]).join('; ')+'. Click for all goals.'}
  else h+='</div>';
  setH($('#goal'),`<button class="gw" data-a="view" data-v="goals"${tipA('Goal',tip)}>${h}</button>`)}
 function goalsPanel(){const me=H_();const T=tiers[me];let h=`<p class="lead">Meet every condition once to earn a medal. You keep it, and the game goes on.</p>`;
