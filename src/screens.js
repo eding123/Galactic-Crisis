@@ -85,6 +85,7 @@ const HOWTO=[
 /* ---------- What's new: player-facing changelog, newest first. Add an entry for every change players can notice. ---------- */
 const CHANGES=[
  {d:'2026-11-29',v:'1.3.0',items:[
+  'On iPhone and iPad in the browser, the map is no longer stretched tall when the address bar is showing.',
   'New: a Discord link on the title screen, next to What’s new. Join to report bugs, find players and follow updates.',
  ]},
  {d:'2026-11-28',v:'1.3.0',items:[

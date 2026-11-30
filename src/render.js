@@ -15,7 +15,7 @@ const toS=(x,y)=>[(x-cam.x)*cam.z+W/2,(y-cam.y)*cam.z+H/2];
 const toW=(x,y)=>[(x-W/2)/cam.z+cam.x,(y-H/2)/cam.z+cam.y];
 const ZMIN=0.14,ZMAX=2.8;
 function mix(a,b,k){const A=hex2rgb(a),B=hex2rgb(b);return`rgb(${Math.round(A[0]+(B[0]-A[0])*k)},${Math.round(A[1]+(B[1]-A[1])*k)},${Math.round(A[2]+(B[2]-A[2])*k)})`}
-function resize(){W=window.innerWidth;H=window.innerHeight;DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);makeBg()}
+function resize(){W=window.innerWidth;H=window.innerHeight;DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';makeBg()}
 function makeBg(){bgC=document.createElement('canvas');bgC.width=cv.width;bgC.height=cv.height;const b=bgC.getContext('2d');const w=bgC.width,h=bgC.height;
  b.fillStyle='#050912';b.fillRect(0,0,w,h);
  for(const[x,y,r,c]of[[0.72,0.22,0.55,'rgba(25,70,140,0.35)'],[0.2,0.78,0.5,'rgba(10,95,105,0.28)'],[0.55,0.6,0.35,'rgba(120,55,35,0.14)'],[0.1,0.15,0.4,'rgba(40,60,120,0.22)']]){const g=b.createRadialGradient(x*w,y*h,0,x*w,y*h,r*Math.max(w,h));g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');b.fillStyle=g;b.fillRect(0,0,w,h)}

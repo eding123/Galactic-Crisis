@@ -25,7 +25,7 @@ input,select{font:inherit}
 .num{font-variant-numeric:tabular-nums;font-weight:600}
 .sub{color:var(--mute);font-size:13px}
 .ok{color:var(--good)}.no{color:var(--bad)}
-#map{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:default}
+#map{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;cursor:default}
 #map.drag{cursor:grabbing}
 #fx{display:none}
 .scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent;overscroll-behavior:contain}
@@ -443,9 +443,9 @@ body:has(#win:not(.hidden)) #banner{opacity:0!important;transition:opacity .2s}
 #lanlist{max-height:420px}
 /* modal */
 #modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(3,6,14,.66);backdrop-filter:blur(3px);zoom:var(--uis)}
-.mbox{width:min(540px,92vw);max-height:88vh;display:flex;flex-direction:column}
+.mbox{width:min(540px,92vw);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column}
 #modal.anim .mbox{animation:mIn .2s ease-out}
-.mbox.wide{width:min(980px,94vw);height:min(680px,88vh)}
+.mbox.wide{width:min(980px,94vw);height:min(680px,88vh);height:min(680px,88dvh)}
 @keyframes mIn{from{opacity:0;transform:scale(.97)}}
 .mbody{padding:18px 22px 22px}
 .mbody h2{margin:0 0 6px;font-size:24px;font-weight:800}
@@ -550,7 +550,7 @@ select.inp option{background:#0b1326}
 .empty.radar i::before{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(232,237,247,.35),transparent 22%);animation:spin 2.4s linear infinite;border-radius:50%}
 .scan{width:8px;height:8px;border-radius:50%;background:var(--good);animation:pulse 1.4s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.tables{width:min(640px,100%);display:flex;flex-direction:column;gap:18px}.tables .scroll{max-height:56vh;overflow:auto}.tables>.btn{align-self:flex-start}
+.tables{width:min(640px,100%);display:flex;flex-direction:column;gap:18px}.tables .scroll{max-height:56vh;max-height:56dvh;overflow:auto}.tables>.btn{align-self:flex-start}
 .lobgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;flex:1;min-height:0}
 
 .seats{display:flex;flex-direction:column;gap:6px}
@@ -593,7 +593,7 @@ select.inp option{background:#0b1326}
 .mcard .mhint code{font:600 13.5px var(--font);color:var(--ink);padding:2px 8px;border-radius:6px;border:1px solid var(--line2);background:var(--panel3);user-select:all}
 .mcard h3{margin:6px 0 4px;font-size:17px;display:flex;align-items:center;gap:10px}
 .mcard .joinrow{margin:8px 0}
-.tlist{max-height:46vh;overflow:auto}
+.tlist{max-height:46vh;max-height:46dvh;overflow:auto}
 .tlist .empty{padding:16px 0;gap:8px}
 .trow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .trow b{font-size:16px}
@@ -718,7 +718,7 @@ ul.chg{margin:0 0 6px;padding-left:20px;color:var(--ink2);line-height:1.5}ul.chg
  #tut h3{font-size:16px;margin-bottom:6px}#tut .tbody p{font-size:13.5px;margin-bottom:5px}#tut .tbody p.big{font-size:15px}#tut .tbody .tsm{font-size:12.5px}
  #tut .tdots{margin-bottom:6px}#tut .tb{margin-top:6px}#tut .eq{margin-bottom:6px}#tut .eq>span{padding:3px 8px;font-size:13px}#tut .tl{padding:3px 0;font-size:13px}
  .screen{overflow-y:auto}
- .mbox,.mbox.wide{max-height:calc(100vh - 16px);height:auto;overflow-y:auto}.mbody{padding:12px 16px 14px}.pmenu .btn{min-height:40px}
+ .mbox,.mbox.wide{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);height:auto;overflow-y:auto}.mbody{padding:12px 16px 14px}.pmenu .btn{min-height:40px}
  .pick{grid-template-columns:210px minmax(0,1fr)}
  .pklist{padding:12px 8px 8px 12px;gap:2px;overflow-y:auto}.pklist h1{font-size:17px;margin:0 0 6px 8px}
  .pk{gap:10px;padding:7px 10px}.pk svg{width:28px;height:28px}.pk b{font-size:15px}.stars{font-size:11px;letter-spacing:1px}
