@@ -205,7 +205,8 @@ function langLocked(){return running&&G&&!G.demo}
 function eventSounds(){const me=H_();let snd=null,msg=null,bad=false;for(const e of G.ev){if(!e.n||e.n<=lastEvN)continue;if(e.k==='phase')continue;const mine=e.who.includes(me);if(!mine&&e.k!=='crit')continue;
   if(e.k==='good'){snd=/captures|joins|swears|Union|outpost|founded/i.test(e.txt)?'capture':(snd||'good');msg=e.txt}else if(e.k==='bad'||e.k==='crit'){snd='bad';msg=e.txt;bad=true}else if(e.k==='war'&&!snd)snd='battle'}
  lastEvN=G.evn||lastEvN;if(snd)AU.play(snd);if(msg&&snd!=='battle')toast(msg,false);
- for(const c of G.cards)if(!seenCards.has(c.id)){seenCards.add(c.id);if(c.kind!=='info'||c.title!=='Quick start')AU.play('card')}}
+ for(const c of G.cards)if(!seenCards.has(c.id)){seenCards.add(c.id);if(quietCard(c)){const w=G.war[key(c.from,c.to)],k=c.from+':'+(w?w.t0:0);if(!seenPeace.has(k)){seenPeace.add(k);toast(G.fac[c.from].name+' offers peace. See At war at the top.')}}else if(c.kind!=='info'||c.title!=='Quick start')AU.play('card')}}
+const seenPeace=new Set();
 /* ---------- loop ---------- */
 function frame(ts){try{frameBody(ts)}catch(err){console.error(err)}requestAnimationFrame(frame)}
 function frameBody(ts){const dt=Math.min(0.25,last?(ts-last)/1000:0);last=ts;

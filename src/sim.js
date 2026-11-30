@@ -712,7 +712,7 @@ function aiClique(c){const i=c.id;if(!c.alive)return;const t=G.t;
  // peace
  for(const e of en){const w=G.war[key(i,e)];const age=t-w.t0;const sc=warScore(i,e);
   if(!isP(e)){if((age>108&&Math.abs(sc)<20)||sc<=-50||age>220)makePeace(i,e,true)}
-  else if(!G.lock&&sc<=-20&&age>=54&&!(G.fac[e].overlord===i)){if(isH(e)){if(!G.cards.some(k=>k.kind==='peace'&&k.from===i&&k.to===e)&&(c.peaceAsk||0)<t){c.peaceAsk=t+60;addCard({kind:'peace',from:i,to:e,dur:20})}}else{const ws=warScore(e,i);if(ws>=20||age>90)makePeace(i,e)}}}
+  else if(!G.lock&&sc<=-20&&age>=54&&!(G.fac[e].overlord===i)){if(isH(e)){if(!G.cards.some(k=>k.kind==='peace'&&k.from===i&&k.to===e)&&(c.peaceAsk||0)<t){c.peaceAsk=t+60;addCard({kind:'peace',from:i,to:e,dur:60})}}else{const ws=warScore(e,i);if(ws>=20||age>90)makePeace(i,e)}}}
  // war
  if(!G.lock&&c.overlord<0&&!c.union&&t>15&&A.thr<99){if(en.length===0&&R()<0.12){const cand=[];for(let j=0;j<G.fac.length;j++){if(j===i||!G.fac[j].alive||!G._border[key(i,j)])continue;const J=G.fac[j];if((G.truce[key(i,j)]||0)>t)continue;if(J.overlord===i)continue;if(isP(j))continue;if(c.arch==='loyalist'&&!(J.stance==='R'||G.pret===j))continue;
    const op=(isP(j)?opinion(i,j):-10+((c.stance==='L'&&J.stance==='R')||(c.stance==='R'&&J.stance==='L')?-20:0)+(c.grudge[j]||0));if(op>=0)continue;const loc=J.mil;if(c.mil/Math.max(40,loc)>=A.thr)cand.push([c.mil/Math.max(40,loc),j])}

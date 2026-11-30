@@ -85,6 +85,8 @@ const HOWTO=[
 /* ---------- What's new: player-facing changelog, newest first. Add an entry for every change players can notice. ---------- */
 const CHANGES=[
  {d:'2026-11-30',v:'1.3.0',items:[
+  'Factions at war with you now have red stripes over their territory on the map.',
+  'Peace offers no longer pop up. A green dot on the faction in the At war list shows the offer; accept it in its diplomacy window.',
   'Chinese: taking an empty system is now called 殖民.',
   'The language can be changed on the title screen again after leaving a game.',
   'Ships are now called cruisers, battleships and siege ships.',

@@ -45,14 +45,23 @@ function terrBase(){const key=terrKey();if(terrMap&&terrMap.key===key)return ter
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const L=grid.get(gx+i+(gy+j)*gw);if(!L)continue;for(const s of L){const d=(s.x-wx)**2+(s.y-wy)**2;if(d<bd){bd=d;bs=s.id}}}
   near[px+py*w]=bs}}
  terrMap={key,w,h,near,own:new Int16Array(w*h),img:new ImageData(w,h)};return terrMap}
-function terrLayer(){const sig=G.sys.map(s=>s.owner+(s.fog?'f':'')).join(',');if(terrC&&sig===terrSig&&terrMap&&terrMap.key===terrKey())return terrC;terrSig=sig;
- const M=terrBase(),{w,h,near,own}=M,D=M.img.data;const so=G.sys.map(s=>s.owner),sf=G.sys.map(s=>s.fog?1:0);
+function terrLayer(){const me=H_(),foe=G.fac.map(f=>atWar(me,f.id));const sig=G.sys.map(s=>s.owner+(s.fog?'f':'')).join(',')+'|'+foe.map(Number).join('');if(terrC&&sig===terrSig&&terrMap&&terrMap.key===terrKey())return terrC;terrSig=sig;
+ const M=terrBase(),{w,h,near,own}=M,D=M.img.data;if(!M.war)M.war=new ImageData(w,h);const WD=M.war.data;terrFoe=foe.some(Boolean);const so=G.sys.map(s=>s.owner),sf=G.sys.map(s=>s.fog?1:0);
  for(let i=0;i<w*h;i++){const n=near[i];own[i]=n<0?-1:so[n]}
  const rgb=G.fac.map(f=>{const n=parseInt(f.color.slice(1),16);return[n>>16,(n>>8)&255,n&255]});const fa=G.fac.map(f=>isP(f.id)?0.17:0.13);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=x+y*w,o=own[i];if(o<0){D[i*4+3]=0;continue}const edge=x===0||y===0||x===w-1||y===h-1||own[i-1]!==o||own[i+1]!==o||own[i-w]!==o||own[i+w]!==o;
-  const c=rgb[o],a=fa[o]*(sf[near[i]]?0.5:1);D[i*4]=c[0];D[i*4+1]=c[1];D[i*4+2]=c[2];D[i*4+3]=a*255|0}
+  const c=rgb[o],a=fa[o]*(sf[near[i]]?0.5:1);D[i*4]=c[0];D[i*4+1]=c[1];D[i*4+2]=c[2];D[i*4+3]=a*255|0;
+  WD[i*4+3]=foe[o]?(sf[near[i]]?130:255):0}
  terrPaths=terrBorders(M);
- if(!terrC)terrC=document.createElement('canvas');if(terrC.width!==w||terrC.height!==h){terrC.width=w;terrC.height=h}terrC.getContext('2d').putImageData(M.img,0,0);return terrC}
+ if(!terrC)terrC=document.createElement('canvas');if(terrC.width!==w||terrC.height!==h){terrC.width=w;terrC.height=h}terrC.getContext('2d').putImageData(M.img,0,0);
+ if(!terrW)terrW=document.createElement('canvas');if(terrW.width!==w||terrW.height!==h){terrW.width=w;terrW.height=h}terrW.getContext('2d').putImageData(M.war,0,0);return terrC}
+// red stripes over the land of everyone you are at war with, drawn in screen space so they stay crisp at any zoom
+let terrW=null,terrFoe=false,warS=null,warPat=null;
+function drawWarStripes(){if(!terrFoe||!terrW)return;const w=Math.round(W*DPR),h=Math.round(H*DPR);if(!warS)warS=document.createElement('canvas');if(warS.width!==w||warS.height!==h){warS.width=w;warS.height=h}
+ const g=warS.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.setTransform(DPR,0,0,DPR,0,0);g.imageSmoothingEnabled=true;const[x,y]=toS(terr.x0,terr.y0);g.drawImage(terrW,x,y,terr.w*cam.z,terr.h*cam.z);
+ if(!warPat){const p=document.createElement('canvas');p.width=p.height=12;const q=p.getContext('2d');q.strokeStyle='rgba(255,70,70,0.55)';q.lineWidth=3;q.beginPath();for(const o of[-12,0,12]){q.moveTo(o,12);q.lineTo(o+12,0)}q.stroke();warPat=g.createPattern(p,'repeat')}
+ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle=warPat;g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(warS,0,0);ctx.restore()}
 /* ---------- draw ---------- */
 function draw(){if(!bgC||!W)return;const t=performance.now()/1000;
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(bgC,0,0);ctx.setTransform(DPR,0,0,DPR,0,0);if(!G)return;
@@ -63,7 +72,7 @@ function draw(){if(!bgC||!W)return;const t=performance.now()/1000;
  for(const k in REG){const r=REG[k];const[x,y]=toS(r.cx,r.cy-(k==='expanse'?0:r.ry*0.15));ctx.fillText(r.name,x,y)}
  if('fontStretch' in ctx)ctx.fontStretch='normal';
  // territory
- if(SET.terr&&mode==='pol'){const c=terrLayer();const[x,y]=toS(terr.x0,terr.y0);ctx.imageSmoothingEnabled=true;ctx.drawImage(c,x,y,terr.w*cam.z,terr.h*cam.z);
+ if(SET.terr&&mode==='pol'){const c=terrLayer();const[x,y]=toS(terr.x0,terr.y0);ctx.imageSmoothingEnabled=true;ctx.drawImage(c,x,y,terr.w*cam.z,terr.h*cam.z);drawWarStripes();
   ctx.save();ctx.translate(W/2-cam.x*cam.z,H/2-cam.y*cam.z);ctx.scale(cam.z,cam.z);ctx.lineWidth=1.6/cam.z;ctx.lineCap='round';for(const b of terrPaths){ctx.strokeStyle=G.fac[b.f].color;ctx.globalAlpha=b.fz?0.4:0.85;ctx.stroke(b.p)}ctx.restore();ctx.globalAlpha=1}
  // lanes
  for(const l of G.lanes){const a=G.sys[l[0]],b=G.sys[l[1]];const[x1,y1]=toS(a.x,a.y),[x2,y2]=toS(b.x,b.y);if(Math.max(x1,x2)<-20||Math.min(x1,x2)>W+20||Math.max(y1,y2)<-20||Math.min(y1,y2)>H+20)continue;

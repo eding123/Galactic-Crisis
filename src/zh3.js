@@ -169,3 +169,7 @@ Object.assign(ZH,{'Cruiser':'巡洋舰','Cruisers':'巡洋舰','Battleship':'战
 Object.assign(ZH,{'Ships are now called cruisers, battleships and siege ships.':'舰船改名为巡洋舰、战列舰和攻城舰。','A fully upgraded colony no longer shows "+0 credits a year".':'已满级的殖民地不再显示“每年 +0 信用点”。'});
 Object.assign(ZH,{'Chinese: taking an empty system is now called 殖民.':'中文：占领空星系现在叫“殖民”。'});
 Object.assign(ZH,{'The language can be changed on the title screen again after leaving a game.':'离开对局后，又可以在标题画面切换语言了。'});
+Object.assign(ZH,{'Factions at war with you now have red stripes over their territory on the map.':'与你交战的势力，其领土在地图上会显示红色斜纹。','Peace offers no longer pop up. A green dot on the faction in the At war list shows the offer; accept it in its diplomacy window.':'议和提议不再弹窗。“交战中”列表里该势力旁的绿点表示对方提议议和；在其外交窗口中接受。','Accept their peace offer':'接受对方的议和提议','They offer peace. Both sides keep what they hold now.':'对方提议议和。双方保留各自现有的领土。','They offer peace.':'对方提议议和。'});
+ZH_RE.push(R_(N+' offers peace\\. See At war at the top\\.',x=>trn(x)+' 提议议和。见顶部的“交战中”。'));
+Object.assign(ZH,{'infamy':'恶名','Nothing you can do with them right now.':'目前对他们无可执行的行动。'});
+ZH_RE.push(R_('Truce · '+D+' yrs?',n=>'停战 · '+n+' 年'));
