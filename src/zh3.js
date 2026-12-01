@@ -208,3 +208,7 @@ Object.assign(ZH,{'Ends Imperial Decay · −10 Legitimacy':'终结帝国衰败 
 ZH_RE.push(R_('(.+? \\+ .+)',l=>l.split(' + ').map(trn).join('、')),R_(N+' '+D+' → '+D,(x,a,b)=>trn(x)+' '+a+' → '+b));
 // Red no longer ends the game (2026-11-30)
 Object.assign(ZH,{'The red medal no longer ends the game. When you earn it, you are asked to send your time to the leaderboard, and you can play on.':'红色勋章不再结束游戏。获得时会询问是否将用时提交到排行榜，之后可以继续游戏。','Red medal':'红色勋章','You control every system. The game goes on.':'你控制了所有星系。游戏继续。',', every system, is the top medal.':'，控制所有星系，是最高勋章。','Control every system in the galaxy.':'控制银河中的所有星系。','Medals are kept once earned, and play goes on, even after Red.':'勋章一经获得永久保留，游戏继续，获得红色勋章后也是如此。','End the game from the menu whenever you like. Every faction then receives the badge it has earned.':'随时可以从菜单结束游戏。届时每个势力获得其已赢得的勋章。'});
+// Saves (2026-11-30)
+Object.assign(ZH,{'Saves: each game keeps its own autosave (your last three games), the autosave stays after a game ends, and the game saves when you close the page. You can also save a game to a file and load it again.':'存档：每局游戏都有自己的自动存档（保留最近三局），游戏结束后自动存档仍会保留，关闭页面时也会自动存档。你还可以把游戏存成文件，之后再读取。','Download':'下载','Save to a file':'存为文件','Load from a file':'从文件读取','That file is not a Galactic Crisis save':'这个文件不是银河危机的存档'});
+ZH_RE.push(R_('Saved to your Downloads folder: (.+)',n=>'已保存到你的下载文件夹：'+n));
+

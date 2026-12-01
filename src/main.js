@@ -127,11 +127,14 @@ document.addEventListener('click',e=>{AU.resume();const el=e.target.closest('[da
  if(a==='setv'){let v=el.dataset.v;v=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;SET[el.dataset.k]=v;applySettings();saveSettings();drawModal();if(el.dataset.k==='uiScale'){resize();terr.sig=''}return}
  if(a==='dosave'){if(writeSave(el.dataset.k)){toast('Game saved');AU.play('build');drawModal()}else toast('Could not save: browser storage is full or blocked',true);return}
  if(a==='doload'){loadSave(el.dataset.k);return}
+ if(a==='dlsave'){const d=readSave(el.dataset.k);if(d)fileSave(d);return}
+ if(a==='dlgame'){if(NET.on||!SIMG||SIMG.demo)return;fileSave(saveData());return}
+ if(a==='loadfile'){pickSaveFile();return}
  if(a==='delsave'){const id=el.dataset.k;openModal('confirm',{title:'Delete this save?',text:'This cannot be undone.',ok:'Delete',warn:true,fn:()=>{try{localStorage.removeItem(SKEY(id))}catch(e){}openModal('saves',screen==='game'?'save':'load')}});return}
  if(a==='pausemenu'){openModal('pause');return}
  if(a==='resume'){setSpeed(lastSpd||SET.speed||1);AU.play('click');renderUI();return}
  if(a==='endask'){openModal('confirm',{title:'End the game now?',text:'Every faction is scored on the badge it holds right now.',ok:'End and score',warn:true,fn:()=>{if(NET.on){netSend({t:'end'});return}simRun(()=>endGame());rebuildView();running=false;showResults()}});return}
- if(a==='exitask'){if(NET.on){openModal('confirm',{title:'Leave this multiplayer game?',text:'The AI takes command of your faction. You can rejoin from the same browser while the game runs.',ok:'Leave',fn:()=>leaveNet()});return}openModal('confirm',{title:'Exit to the title screen?',text:'Your game is autosaved first, so you can continue it later.',ok:'Exit',fn:()=>{writeSave('auto');startDemo();renderTitle()}});return}
+ if(a==='exitask'){if(NET.on){openModal('confirm',{title:'Leave this multiplayer game?',text:'The AI takes command of your faction. You can rejoin from the same browser while the game runs.',ok:'Leave',fn:()=>leaveNet()});return}openModal('confirm',{title:'Exit to the title screen?',text:'Your game is autosaved first, so you can continue it later.',ok:'Exit',fn:()=>{writeAuto();startDemo();renderTitle()}});return}
  if(!G||me<0)return;
  // game
  if(a==='speed'){const s=+el.dataset.s;if(NET.on&&s>0&&!NET.host&&!NET.paused){toast('Only the host changes the game speed',true);return}setSpeed(s);return}
@@ -207,7 +210,9 @@ function eventSounds(){const me=H_();let snd=null,msg=null,bad=false;for(const e
   if(e.k==='good'){snd=/captures|joins|swears|Union|outpost|founded/i.test(e.txt)?'capture':(snd||'good');msg=e.txt}else if(e.k==='bad'||e.k==='crit'){snd='bad';msg=e.txt;bad=true}else if(e.k==='war'&&!snd)snd='battle'}
  lastEvN=G.evn||lastEvN;if(snd)AU.play(snd);if(msg&&snd!=='battle')toast(msg,false);
  for(const c of G.cards)if(!seenCards.has(c.id)){seenCards.add(c.id);if(quietCard(c)){const w=G.war[key(c.from,c.to)],k=c.from+':'+(w?w.t0:0);if(!seenPeace.has(k)){seenPeace.add(k);toast(G.fac[c.from].name+' offers peace. See At war at the top.')}}else if(c.kind!=='info'||c.title!=='Quick start')AU.play('card')}}
-const seenPeace=new Set();let redAsked='';
+const seenPeace=new Set();
+function saveOnLeave(){if(SET.autosave&&running&&screen==='game'&&SIMG&&!SIMG.over&&!SIMG.demo&&!NET.on)writeAuto()}
+addEventListener('pagehide',saveOnLeave);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveOnLeave()});let redAsked='';
 function redCheck(){if(!G||G.demo||screen!=='game'||G.over||!lbOk())return;const k=lbGid();if(redAsked===k||modalOpen())return;redAsked=k;openModal('lbred')}
 /* ---------- loop ---------- */
 function frame(ts){try{frameBody(ts)}catch(err){console.error(err)}requestAnimationFrame(frame)}
@@ -217,7 +222,7 @@ function frameBody(ts){const dt=Math.min(0.25,last?(ts-last)/1000:0);last=ts;
  else if(G&&G.demo&&screen!=='game'){acc+=dt*1.5;let n=0;while(acc>=0.1&&n<40){step(0.1);acc-=0.1;n++}if(G.over||G.t>840)startDemo();cam.x+=Math.sin(ts/9000)*0.15;cam.y+=Math.cos(ts/11000)*0.1}
  else if(running&&SIMG&&!SIMG.over&&screen==='game'&&!modalOpen()&&SIMG.speed>0){acc+=dt*SIMG.speed;let n=0;G=SIMG;while(acc>=0.1&&n<80){step(0.1);acc-=0.1;n++}
   if(VIEW||SIMG.fog){if(!VIEW||performance.now()-viewT>=90||SIMG.over)rebuildView();else G=VIEW}if(G!==SIMG)G.t=SIMG.t+acc;
-  autoT+=dt*SIMG.speed;if(SET.autosave&&autoT>=54){autoT=0;writeSave('auto')}
+  autoT+=dt*SIMG.speed;if(SET.autosave&&autoT>=54){autoT=0;writeAuto()}
   eventSounds();redCheck();
   if((G.thrN||0)!==lastThr){lastThr=G.thrN||0;throneFall()}if(G.phase!==lastPhase){lastPhase=G.phase;AU.play('phase');banner(['','','Phase II · The Contest','Phase III · The Reckoning'][G.phase],G.phase===2?'Every faction gains a tech level. Dexar’s Rising is judged.':'Capital defences halve. Reach Gold to win, or end the game while you are ahead.')}
   if(G.over){running=false;setTimeout(showResults,1200)}}
